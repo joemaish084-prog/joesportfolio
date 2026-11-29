@@ -2,9 +2,11 @@ import { STATIC_HEADS, type PageHead } from "@/seo/heads";
 /* eslint-disable react-refresh/only-export-components -- build-time module, never hot-reloaded */
 import { Suspense, type ReactNode } from "react";
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
+import { Route, Routes } from "react-router-dom";
 import { StaticRouter } from "react-router-dom/server.js";
 import { shopifyProject } from "@/data/shopify";
 import AgencyBlog from "@/pages/AgencyBlog";
+import AgencyBlogHub from "@/pages/AgencyBlogHub";
 import Agency from "@/pages/Agency";
 import AgencyHome from "@/pages/AgencyHome";
 import AgencyResults from "@/pages/AgencyResults";
@@ -17,7 +19,7 @@ import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "next-themes";
 import { blogPosts, AUTHOR, type BlogPost } from "@/data/blogPosts";
 import type { BlogSummary } from "@/data/blogSummaries";
-import { blogHubs, getHubPosts, getRelatedByHub, getPrimaryHubForPost, hubServiceLinkLabel, resolveHubServiceHref } from "@/data/blogHubs";
+import { blogHubs, getHubPosts, getRelatedByHub, getPrimaryHubForPost } from "@/data/blogHubs";
 import { getLiveServicePages, servicePages } from "@/data/servicePages";
 import { getServiceForPost, serviceLinkLabel } from "@/data/postServices";
 import { brands, type Brand } from "@/data/brands";
@@ -412,29 +414,11 @@ export function getPrerenderRoutes(): PrerenderRoute[] {
     routes.push({
       path: head.path,
       head,
-      body: html(
-        <Shell>
-          <p>
-            <a href="/agency/blog">Blog</a> › {hub.name}
-          </p>
-          <h1>{hub.metaTitle}</h1>
-          {hub.intro.map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
-          <ul>
-            {posts.map((p) => (
-              <PostLink key={p.slug} post={p} />
-            ))}
-          </ul>
-          <h2>Related service: {hub.service.name}</h2>
-          <p>{hub.service.blurb}</p>
-          <p>
-            <a href={resolveHubServiceHref(hub)}>{hubServiceLinkLabel(hub)}</a>
-          </p>
-          <p>
-            <a href={hub.cta.href}>{hub.cta.label}</a>
-          </p>
-        </Shell>,
+      body: renderPrimary(
+        head.path,
+        <Routes>
+          <Route path="/agency/blog/topics/:hub" element={<AgencyBlogHub />} />
+        </Routes>,
       ),
       card: { eyebrow: "Topic guide", title: hub.name, meta: hub.tagline },
       sitemap: { priority: 0.8, changefreq: "weekly", lastmod: newest(posts) },
