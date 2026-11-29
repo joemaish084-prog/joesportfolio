@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "I would only click the Free Audit card, because it costs me nothing and gives me one of the three quotes I always collect before paying anyone. The line that put me off was 'Meta Ads (from KES 40,000/month)', because that is before I have spent a single shilling on the ads themselves, and for a business my size that is a big chunk of my month.",
+  "objection": "KES 40,000 a month in management fees plus ad spend is too much for a one-person business, and those 41x ROAS numbers come from clients I can't see, so I don't know if they were anything like my size. I worry the free audit is just a sales call to push me into the 40k package.",
+  "would_change_my_mind": "Small local business? Start from KES 15,000 a month, see results from a business like yours, and cancel any month.",
+  "price_too_cheap": 5000,
+  "price_cheap": 12000,
+  "price_expensive": 25000,
+  "price_too_expensive": 40000
+}

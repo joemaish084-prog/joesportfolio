@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "If anything I'd tap the Meta Ads card first, but there's no WhatsApp button, just 'book a call' or a form, and nothing on the page tells me Joseph runs my account himself and not some junior. The 'client not named' line put me off most. At my spend I'm not handing my ads to an agency whose biggest result I can't check.",
+  "objection": "Will Joseph personally touch my ad account, or does he sell it and pass it to an intern? And a 41x ROAS from a client nobody can name sounds like a number I can't verify.",
+  "would_change_my_mind": "Something like 'WhatsApp Joseph directly. He runs your Meta ads himself, here is a Shopify brand you can call', with a WhatsApp button right there.",
+  "price_too_cheap": 30000,
+  "price_cheap": 60000,
+  "price_expensive": 150000,
+  "price_too_expensive": 300000
+}

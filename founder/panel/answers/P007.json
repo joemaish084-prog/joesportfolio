@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "If I clicked anything it would be Google Ads, because that's where B2B buyers search, but I wouldn't book this week. The line that put me off was 'Free Audit (free for now)'. It reads like a sales call with a countdown on it, and the ROAS figures from unnamed clients look like consumer e-commerce wins, not a firm like mine.",
+  "objection": "This is a one-person agency. I need someone who will run it without me chasing them and send me a short weekly report tied to leads and revenue. Nothing on the page shows me what that report looks like, who covers when the founder is busy, or any proof from a B2B client my size.",
+  "would_change_my_mind": "We run your Google Ads and send you a one-page weekly report of leads and cost per lead. Here is a real B2B client report.",
+  "price_too_cheap": 20000,
+  "price_cheap": 45000,
+  "price_expensive": 100000,
+  "price_too_expensive": 160000
+}

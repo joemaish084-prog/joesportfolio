@@ -1,0 +1,222 @@
+[
+ {
+  "id": "P001",
+  "name": "Jordan",
+  "age": 28,
+  "segment": "Solo owner of a local business (salon, clinic, restaurant, repairs)",
+  "income": 1111000,
+  "behaviour": "DIY boosted-post owner",
+  "behaviour_how": "Boosts posts from the phone every few weeks and wonders why the enquiries do not come.",
+  "objection": "A free audit is just a sales call in disguise",
+  "habit": "you pay suppliers by M-Pesa and watch cash flow weekly"
+ },
+ {
+  "id": "P002",
+  "name": "Ben",
+  "age": 51,
+  "segment": "Marketing lead or director at an established SME or B2B firm",
+  "income": 6118000,
+  "behaviour": "WhatsApp first",
+  "behaviour_how": "Decides by chatting on WhatsApp; ignores long web pages and forms.",
+  "objection": "A free audit is just a sales call in disguise",
+  "habit": "you check business WhatsApp before anything else in the morning"
+ },
+ {
+  "id": "P003",
+  "name": "Tess",
+  "age": 45,
+  "segment": "Solo owner of a local business (salon, clinic, restaurant, repairs)",
+  "income": 1419000,
+  "behaviour": "Burned before",
+  "behaviour_how": "Paid an agency or freelancer before and got pretty posts but no sales; now suspicious of every agency.",
+  "objection": "Those big revenue numbers are someone else's business, not mine",
+  "habit": "you got this link from a friend in a business WhatsApp group"
+ },
+ {
+  "id": "P004",
+  "name": "Emil",
+  "age": 33,
+  "segment": "Solo owner of a local business (salon, clinic, restaurant, repairs)",
+  "income": 1355000,
+  "behaviour": "WhatsApp first",
+  "behaviour_how": "Decides by chatting on WhatsApp; ignores long web pages and forms.",
+  "objection": "Will Joseph himself work on my account or an intern?",
+  "habit": "you check business WhatsApp before anything else in the morning"
+ },
+ {
+  "id": "P005",
+  "name": "Mira",
+  "age": 43,
+  "segment": "Solo owner of a local business (salon, clinic, restaurant, repairs)",
+  "income": 2558000,
+  "behaviour": "DIY boosted-post owner",
+  "behaviour_how": "Boosts posts from the phone every few weeks and wonders why the enquiries do not come.",
+  "objection": "Will Joseph himself work on my account or an intern?",
+  "habit": "you got this link from a friend in a business WhatsApp group"
+ },
+ {
+  "id": "P006",
+  "name": "Yara",
+  "age": 35,
+  "segment": "Online shop or consumer brand owner (Instagram/TikTok/Shopify seller)",
+  "income": 1490000,
+  "behaviour": "Price comparer",
+  "behaviour_how": "Gets three quotes and asks friends what they pay before deciding.",
+  "objection": "I've paid for marketing before and saw nothing",
+  "habit": "you scroll Instagram and TikTok in the evening and see competitors' ads"
+ },
+ {
+  "id": "P007",
+  "name": "Daniel",
+  "age": 40,
+  "segment": "Marketing lead or director at an established SME or B2B firm",
+  "income": 4483000,
+  "behaviour": "Busy and delegating",
+  "behaviour_how": "Has no time for marketing and wants someone to just handle it and report back.",
+  "objection": "A free audit is just a sales call in disguise",
+  "habit": "you pay suppliers by M-Pesa and watch cash flow weekly"
+ },
+ {
+  "id": "P008",
+  "name": "Levi",
+  "age": 51,
+  "segment": "Online shop or consumer brand owner (Instagram/TikTok/Shopify seller)",
+  "income": 4376000,
+  "behaviour": "Busy and delegating",
+  "behaviour_how": "Has no time for marketing and wants someone to just handle it and report back.",
+  "objection": "Those big revenue numbers are someone else's business, not mine",
+  "habit": "you got this link from a friend in a business WhatsApp group"
+ },
+ {
+  "id": "P009",
+  "name": "Raj",
+  "age": 43,
+  "segment": "Online shop or consumer brand owner (Instagram/TikTok/Shopify seller)",
+  "income": 2028000,
+  "behaviour": "WhatsApp first",
+  "behaviour_how": "Decides by chatting on WhatsApp; ignores long web pages and forms.",
+  "objection": "Will Joseph himself work on my account or an intern?",
+  "habit": "you got this link from a friend in a business WhatsApp group"
+ },
+ {
+  "id": "P010",
+  "name": "Marcus",
+  "age": 25,
+  "segment": "Solo owner of a local business (salon, clinic, restaurant, repairs)",
+  "income": 2253000,
+  "behaviour": "Burned before",
+  "behaviour_how": "Paid an agency or freelancer before and got pretty posts but no sales; now suspicious of every agency.",
+  "objection": "KES 40,000 a month before ad spend is a lot for a business my size",
+  "habit": "you scroll Instagram and TikTok in the evening and see competitors' ads"
+ },
+ {
+  "id": "P011",
+  "name": "Victor",
+  "age": 42,
+  "segment": "Property developer or real estate seller",
+  "income": 8217000,
+  "behaviour": "Proof seeker",
+  "behaviour_how": "Wants to see real results from a business like theirs before calling anyone.",
+  "objection": "Will Joseph himself work on my account or an intern?",
+  "habit": "you got this link from a friend in a business WhatsApp group"
+ },
+ {
+  "id": "P012",
+  "name": "Maya",
+  "age": 50,
+  "segment": "Online shop or consumer brand owner (Instagram/TikTok/Shopify seller)",
+  "income": 5950000,
+  "behaviour": "DIY boosted-post owner",
+  "behaviour_how": "Boosts posts from the phone every few weeks and wonders why the enquiries do not come.",
+  "objection": "I've paid for marketing before and saw nothing",
+  "habit": "you scroll Instagram and TikTok in the evening and see competitors' ads"
+ },
+ {
+  "id": "P013",
+  "name": "Felix",
+  "age": 44,
+  "segment": "Online shop or consumer brand owner (Instagram/TikTok/Shopify seller)",
+  "income": 4654000,
+  "behaviour": "Price comparer",
+  "behaviour_how": "Gets three quotes and asks friends what they pay before deciding.",
+  "objection": "Will Joseph himself work on my account or an intern?",
+  "habit": "you check business WhatsApp before anything else in the morning"
+ },
+ {
+  "id": "P014",
+  "name": "Ruby",
+  "age": 41,
+  "segment": "Solo owner of a local business (salon, clinic, restaurant, repairs)",
+  "income": 3108000,
+  "behaviour": "Price comparer",
+  "behaviour_how": "Gets three quotes and asks friends what they pay before deciding.",
+  "objection": "KES 40,000 a month before ad spend is a lot for a business my size",
+  "habit": "you scroll Instagram and TikTok in the evening and see competitors' ads"
+ },
+ {
+  "id": "P015",
+  "name": "Pablo",
+  "age": 43,
+  "segment": "Solo owner of a local business (salon, clinic, restaurant, repairs)",
+  "income": 2831000,
+  "behaviour": "Burned before",
+  "behaviour_how": "Paid an agency or freelancer before and got pretty posts but no sales; now suspicious of every agency.",
+  "objection": "KES 40,000 a month before ad spend is a lot for a business my size",
+  "habit": "you got this link from a friend in a business WhatsApp group"
+ },
+ {
+  "id": "P016",
+  "name": "Farah",
+  "age": 30,
+  "segment": "Online shop or consumer brand owner (Instagram/TikTok/Shopify seller)",
+  "income": 5244000,
+  "behaviour": "Proof seeker",
+  "behaviour_how": "Wants to see real results from a business like theirs before calling anyone.",
+  "objection": "KES 40,000 a month before ad spend is a lot for a business my size",
+  "habit": "you scroll Instagram and TikTok in the evening and see competitors' ads"
+ },
+ {
+  "id": "P017",
+  "name": "Amara",
+  "age": 49,
+  "segment": "Solo owner of a local business (salon, clinic, restaurant, repairs)",
+  "income": 2890000,
+  "behaviour": "DIY boosted-post owner",
+  "behaviour_how": "Boosts posts from the phone every few weeks and wonders why the enquiries do not come.",
+  "objection": "Will Joseph himself work on my account or an intern?",
+  "habit": "you scroll Instagram and TikTok in the evening and see competitors' ads"
+ },
+ {
+  "id": "P018",
+  "name": "Sol",
+  "age": 36,
+  "segment": "Property developer or real estate seller",
+  "income": 11155000,
+  "behaviour": "Busy and delegating",
+  "behaviour_how": "Has no time for marketing and wants someone to just handle it and report back.",
+  "objection": "I've paid for marketing before and saw nothing",
+  "habit": "you got this link from a friend in a business WhatsApp group"
+ },
+ {
+  "id": "P019",
+  "name": "Nora",
+  "age": 40,
+  "segment": "Marketing lead or director at an established SME or B2B firm",
+  "income": 8053000,
+  "behaviour": "Proof seeker",
+  "behaviour_how": "Wants to see real results from a business like theirs before calling anyone.",
+  "objection": "KES 40,000 a month before ad spend is a lot for a business my size",
+  "habit": "you scroll Instagram and TikTok in the evening and see competitors' ads"
+ },
+ {
+  "id": "P020",
+  "name": "Ravi",
+  "age": 26,
+  "segment": "Marketing lead or director at an established SME or B2B firm",
+  "income": 7686000,
+  "behaviour": "Burned before",
+  "behaviour_how": "Paid an agency or freelancer before and got pretty posts but no sales; now suspicious of every agency.",
+  "objection": "KES 40,000 a month before ad spend is a lot for a business my size",
+  "habit": "you scroll Instagram and TikTok in the evening and see competitors' ads"
+ }
+]

@@ -1,0 +1,35 @@
+{
+  "business": "JM Marketing, a founder-led digital marketing agency in Nairobi (Joseph Maina, Founder & CEO)",
+  "target": "Kenyan small and mid-size business owners and marketing leads in Nairobi who already spend, or are about to spend, money on online marketing",
+  "where": "Nairobi, Kenya (amounts in KES)",
+  "age": [24, 52],
+  "segments": [
+    {"name": "Solo owner of a local business (salon, clinic, restaurant, repairs)", "share": 0.40, "income": [900000, 3600000]},
+    {"name": "Online shop or consumer brand owner (Instagram/TikTok/Shopify seller)", "share": 0.30, "income": [1200000, 6000000]},
+    {"name": "Marketing lead or director at an established SME or B2B firm", "share": 0.20, "income": [2400000, 9000000]},
+    {"name": "Property developer or real estate seller", "share": 0.10, "income": [4000000, 15000000]}
+  ],
+  "behaviours": [
+    {"name": "Burned before", "share": 0.22, "how": "Paid an agency or freelancer before and got pretty posts but no sales; now suspicious of every agency."},
+    {"name": "DIY boosted-post owner", "share": 0.20, "how": "Boosts posts from the phone every few weeks and wonders why the enquiries do not come."},
+    {"name": "Price comparer", "share": 0.15, "how": "Gets three quotes and asks friends what they pay before deciding."},
+    {"name": "Proof seeker", "share": 0.15, "how": "Wants to see real results from a business like theirs before calling anyone."},
+    {"name": "Busy and delegating", "share": 0.15, "how": "Has no time for marketing and wants someone to just handle it and report back."},
+    {"name": "WhatsApp first", "share": 0.13, "how": "Decides by chatting on WhatsApp; ignores long web pages and forms."}
+  ],
+  "objections": [
+    "KES 40,000 a month before ad spend is a lot for a business my size",
+    "Every agency says ROAS; I don't know what that means for my till",
+    "I've paid for marketing before and saw nothing",
+    "Will Joseph himself work on my account or an intern?",
+    "I don't know which of these services I actually need",
+    "A free audit is just a sales call in disguise",
+    "Those big revenue numbers are someone else's business, not mine"
+  ],
+  "habits": [
+    "you check business WhatsApp before anything else in the morning",
+    "you scroll Instagram and TikTok in the evening and see competitors' ads",
+    "you pay suppliers by M-Pesa and watch cash flow weekly",
+    "you got this link from a friend in a business WhatsApp group"
+  ]
+}

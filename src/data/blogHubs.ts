@@ -79,6 +79,7 @@ export const blogHubs: BlogHub[] = [
       "These are the pieces I point clients to most often before we launch anything on Meta — what to spend, what to test, and what to stop doing.",
     ],
     postSlugs: [
+      "meta-ads-december-costs-kenya",
       "ugc-isnt-a-strategy-media-buyer-saves-money-kenya-2026",
       "meta-ad-library-competitor-ads-kenya-2026",
       "first-meta-ads-test-kes-10000-kenya-2026",
@@ -131,6 +132,7 @@ export const blogHubs: BlogHub[] = [
       "Start here if you are deciding between search and social, or trying to work out what a fair retainer looks like.",
     ],
     postSlugs: [
+      "google-ads-location-targeting-kenya",
       "bidding-on-competitor-names-google-ads-kenya-2026",
       "branded-vs-non-branded-google-ads-kenya",
       "google-ads-cost-kenya-2026",
@@ -182,6 +184,7 @@ export const blogHubs: BlogHub[] = [
       "These articles cover the diagnosis, the realistic cost of fixing it, and the local search work that moves the needle fastest.",
     ],
     postSlugs: [
+      "google-business-profile-holiday-hours-kenya",
       "google-your-business-name-what-customers-see-kenya-2026",
       "keyword-stuffed-business-name-google-profile-kenya-2026",
       "google-business-profile-service-area-nairobi",
@@ -226,6 +229,7 @@ export const blogHubs: BlogHub[] = [
       "This hub covers where leads come from, why ads get clicks but no calls, and what happens on WhatsApp after the lead lands.",
     ],
     postSlugs: [
+      "meta-lead-forms-vs-whatsapp-vs-landing-page-kenya",
       "look-trustworthy-online-scam-fears-kenya-2026",
       "reduce-appointment-no-shows-leads-kenya",
       "lead-generation-campaigns-kenya-2026",
@@ -273,6 +277,7 @@ export const blogHubs: BlogHub[] = [
       "These are the honest ones: what things cost, how to vet whoever you are about to hire, what an audit actually surfaces, and why I turn work down.",
     ],
     postSlugs: [
+      "monthly-marketing-report-what-to-expect-kenya",
       "black-friday-kenya-should-small-business-bother-2026",
       "changing-marketing-agency-handover-kenya",
       "seo-pricing-for-kenyan-smes-2026",
@@ -324,6 +329,7 @@ export const blogHubs: BlogHub[] = [
       "Here is how I think about platform choice, what a campaign that reached four million views actually looked like, and where the sale eventually closes.",
     ],
     postSlugs: [
+      "how-often-to-post-on-social-media-kenya",
       "ugc-isnt-a-strategy-media-buyer-saves-money-kenya-2026",
       "why-instagram-followers-dont-buy-kenya-2026",
       "fake-followers-bought-likes-cost-kenya-2026",
@@ -379,6 +385,7 @@ export const blogHubs: BlogHub[] = [
       "If you want to know how I actually work before you hire me, read these rather than the services page.",
     ],
     postSlugs: [
+      "average-order-value-by-campaign-case-study-kenya",
       "google-ads-case-study-weakest-campaign-kenya",
       "meta-ads-turnaround-case-study-kenya-2026",
       "property-leads-lost-in-the-inbox-case-study-2026",
@@ -423,6 +430,7 @@ export const blogHubs: BlogHub[] = [
       "These guides cover what you can say in ads, how to sell on WhatsApp, which offers earned their budget in a real beauty retailer's account, and how to build proof buyers believe.",
     ],
     postSlugs: [
+      "skincare-product-pages-skin-type-kenya",
       "digital-marketing-for-skincare-brands-kenya-2026",
       "what-you-can-and-cant-say-in-skincare-ads-kenya-2026",
       "selling-skincare-on-whatsapp-consultations-kenya-2026",
@@ -469,6 +477,7 @@ export const blogHubs: BlogHub[] = [
       "These guides cover running Meta ads for property, replying fast on WhatsApp, marketing off-plan projects, local search and reaching buyers abroad.",
     ],
     postSlugs: [
+      "property-video-walkthrough-phone-kenya",
       "digital-marketing-for-real-estate-kenya-2027",
       "meta-ads-for-property-developers-kenya-2026",
       "property-enquiry-to-site-visit-whatsapp-kenya-2026",
@@ -512,6 +521,7 @@ export const blogHubs: BlogHub[] = [
       "These guides cover working out profit rather than ROAS, handling cash on delivery, collecting reviews, choosing a landing page and getting a new store to its first 100 orders.",
     ],
     postSlugs: [
+      "free-delivery-threshold-kenya-online-store",
       "digital-marketing-for-ecommerce-kenya-2027",
       "roas-is-not-profit-kenyan-online-stores-track-2026",
       "cash-on-delivery-vs-pay-first-fake-orders-kenya-2026",

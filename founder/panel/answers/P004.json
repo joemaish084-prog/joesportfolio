@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "convenience",
+  "reason": "If I clicked anything it would be the Free Audit card, but it wants me to book a call or fill a request, and I won't do that from a web page. I'd only start by sending a WhatsApp message. The line that put me off was '41.3x ROAS (client not named)', because a huge number from a client nobody will name sounds like marketing talk.",
+  "objection": "'What I can run for you' sounds like Joseph, but nothing on the page promises he personally handles my account and not an intern once I'm paying KES 40,000 a month plus ad spend.",
+  "would_change_my_mind": "WhatsApp Joseph directly for a free 10-minute audit of your ads. He replies himself, same day.",
+  "price_too_cheap": 12000,
+  "price_cheap": 25000,
+  "price_expensive": 55000,
+  "price_too_expensive": 90000
+}

@@ -12,6 +12,8 @@ import { shopifyGuideSlugs } from "@/data/shopify";
 const SERVICE_POSTS: Record<string, string[]> = {
   "shopify-services": shopifyGuideSlugs,
   "meta-ads-management": [
+    "average-order-value-by-campaign-case-study-kenya",
+    "meta-ads-december-costs-kenya",
     "ugc-isnt-a-strategy-media-buyer-saves-money-kenya-2026",
     "digital-marketing-for-skincare-brands-kenya-2026",
     "what-you-can-and-cant-say-in-skincare-ads-kenya-2026",
@@ -43,6 +45,7 @@ const SERVICE_POSTS: Record<string, string[]> = {
     "how-to-read-meta-ads-report-kenya-2026",
   ],
   "google-ads-management": [
+    "google-ads-location-targeting-kenya",
     "bidding-on-competitor-names-google-ads-kenya-2026",
     "branded-vs-non-branded-google-ads-kenya",
     "responsive-search-ads-headlines-kenya-2026",
@@ -64,6 +67,7 @@ const SERVICE_POSTS: Record<string, string[]> = {
     "youtube-ads-for-kenyan-businesses-2026",
   ],
   "seo-services-nairobi": [
+    "google-business-profile-holiday-hours-kenya",
     "property-seo-neighbourhood-pages-nairobi-2026",
     "keyword-stuffed-business-name-google-profile-kenya-2026",
     "google-your-business-name-what-customers-see-kenya-2026",
@@ -80,6 +84,7 @@ const SERVICE_POSTS: Record<string, string[]> = {
     "location-pages-seo-nairobi-2026",
   ],
   "social-media-management": [
+    "how-often-to-post-on-social-media-kenya",
     "customer-reviews-photos-free-ugc-online-store-kenya-2026",
     "fake-followers-bought-likes-cost-kenya-2026",
     "why-instagram-followers-dont-buy-kenya-2026",
@@ -106,6 +111,8 @@ const SERVICE_POSTS: Record<string, string[]> = {
     "video-hooks-first-three-seconds-kenya-2026",
   ],
   "lead-generation": [
+    "skincare-product-pages-skin-type-kenya",
+    "meta-lead-forms-vs-whatsapp-vs-landing-page-kenya",
     "selling-skincare-on-whatsapp-consultations-kenya-2026",
     "skincare-repeat-customers-replenishment-kenya-2026",
     "property-enquiry-to-site-visit-whatsapp-kenya-2026",
@@ -129,6 +136,7 @@ const SERVICE_POSTS: Record<string, string[]> = {
     "whatsapp-lead-follow-up-system-kenya-2026",
   ],
   "digital-marketing-audit": [
+    "monthly-marketing-report-what-to-expect-kenya",
     "black-friday-kenya-should-small-business-bother-2026",
     "changing-marketing-agency-handover-kenya",
     "hiring-lessons-127-internship-applications-kenya-2026",
@@ -151,6 +159,8 @@ const SERVICE_POSTS: Record<string, string[]> = {
     "brand-strategy-before-running-ads-kenya-2026",
   ],
   "digital-marketing-kenya": [
+    "free-delivery-threshold-kenya-online-store",
+    "property-video-walkthrough-phone-kenya",
     "cash-on-delivery-vs-pay-first-fake-orders-kenya-2026",
     "first-100-orders-new-online-store-kenya-2026",
     "what-mama-mboga-teaches-about-marketing-kenya-2026",

@@ -127,6 +127,7 @@ export const blogPosts: BlogPost[] = [
         paragraphs: ["Use the first stretch of spend to check whether real visitors can repeat the path you tested. Read a few enquiries alongside the campaign report. If people keep asking whether you cover their area or whether the advertised item is available, the next improvement might be one line on the page. Fix that before you pay for more people to ask the same question."],
         sources: [
           { label: "See the Nuvana × JM Marketing website and 90-day ads package", href: "/agency/website-and-ads" },
+          { label: "Explore Nuvana Business, Nuvana’s system for sales, payments and stock", href: "https://nuvana-business.co.ke/" },
           { label: "Audit your existing website before running ads", href: "/agency/blog/reuse-existing-website-for-ads-kenya" },
           { label: "Measure the first 90 days of paid ads", href: "/agency/blog/what-to-measure-first-90-days-of-ads" },
           { label: "Compare WhatsApp catalogues and online checkout", href: "/agency/blog/whatsapp-catalogue-vs-online-checkout-kenya" },
@@ -235,6 +236,7 @@ export const blogPosts: BlogPost[] = [
         paragraphs: ["Under the partnership’s Launch package, Nuvana can build a catalogue of up to 10 products with WhatsApp ordering. Growth can include an online shop with checkout and up to 25 products. Tell the team how you handle payment, stock and delivery today. Those details will determine what belongs in the quote and which sales outcome JM Marketing can report with your help."],
         sources: [
           { label: "Compare the partnership’s retail website packages", href: "/agency/website-and-ads" },
+          { label: "See how Nuvana Business records retail sales, payments and stock", href: "https://nuvana-business.co.ke/" },
           { label: "Plan a website and ad launch around one sale", href: "/agency/blog/website-and-ads-launch-checklist-kenya" },
         ],
       },
@@ -10946,6 +10948,493 @@ export const blogPosts: BlogPost[] = [
           "There is no guarantee of 100 orders in a set time. It depends on your product, price, trust and budget. The plan simply puts the work in the order that wastes the least.",
         ],
         callout: "Get buying to work, win trusted orders, then buy traffic. In that order, the ads have something to amplify.",
+      },
+    ],
+  },
+  {
+    slug: "shopify-festive-gift-collection-kenya",
+    category: "Shopify",
+    title: "Build a Festive Gift Collection on Your Shopify Store",
+    excerpt: "December shoppers arrive asking what to buy for someone else. A gift collection with price bands, delivery dates and gift notes answers them before they leave.",
+    date: "2026-11-27",
+    dateLabel: "November 2026",
+    readTime: "3 min read",
+    metaTitle: "Festive Gift Collection on Shopify: A Kenyan Store Guide",
+    metaDescription: "Set up a Shopify gift collection for December: price bands, delivery cut-off dates, gift cards and wrapping, so festive shoppers in Kenya buy instead of browse.",
+    intro: "In December, many people who land on your store are not shopping for themselves. They want something for a mother, a colleague or a child, and they don't know your range. If all they find is your usual catalogue sorted by newest, they have to do the work of choosing. A gift collection does that work for them, and it takes an afternoon to build.",
+    thumbnail: "https://images.unsplash.com/photo-1794261093077-08df01927d1f?q=80&w=1600&auto=format&fit=crop",
+    thumbnailAlt: "Rows of patterned Christmas gift bags hanging on a shop wall",
+
+    sections: [
+      {
+        id: "why",
+        heading: "Why gift buyers behave differently",
+        paragraphs: [
+          "A gift buyer is asking three questions your normal product pages rarely answer. What suits this person? What fits my budget? Will it arrive in time? Until those are answered, the visit tends to end in a screenshot sent to WhatsApp and no order.",
+          "So the collection is less about new products and more about new paths through the ones you already sell.",
+        ],
+        infographic: {"kind":"compare","title":"Normal catalogue vs gift collection","columns":[{"heading":"Normal catalogue","tone":"bad","points":["Sorted by newest or best-selling","Written for the person who will use it","Delivery details in the footer","No way to send it to someone else"]},{"heading":"Gift collection","tone":"good","points":["Sorted by price band and recipient","Written for the person paying","Last order date on the page","Gift note and delivery to another address"]}]},
+      },
+      {
+        id: "build",
+        heading: "How to build it in Shopify",
+        paragraphs: [
+          "Shopify lets you make a collection by hand or automatically from a rule, such as every product with a certain tag. Tagging is the quicker route if you already have more than a few dozen products.",
+        ],
+        infographic: {"kind":"steps","title":"An afternoon's setup","items":[{"label":"Tag the products that make good gifts","detail":"Use tags such as gift-under-2000 and gift-for-her, then build automated collections from those tags."},{"label":"Add price-band sections","detail":"Under KES 2,000, under KES 5,000 and premium. Budget is the first filter most gift buyers apply."},{"label":"Put the last order date at the top","detail":"Work it back from your courier's real December times, not the usual ones."},{"label":"Offer a gift note and wrapping","detail":"A note field at cart or a paid wrapping product is enough. Test that the note reaches whoever packs the order."},{"label":"Sell gift cards","detail":"Shopify has gift cards built in. They rescue the buyer who still can't decide."}]},
+      },
+      {
+        id: "dates",
+        heading: "Be honest about delivery dates",
+        paragraphs: [
+          "A gift that arrives on 27 December is a complaint, not a sale. Ask your courier for their December cut-offs for Nairobi and upcountry, add a day of margin, and show both dates on the collection and in the cart. When the date passes, change the message to gift cards and in-store collection rather than leaving the old promise up.",
+        ],
+        list: [
+          "Show one date for Nairobi and one for upcountry towns.",
+          "Repeat the date in the order confirmation message.",
+          "Pin a reply about cut-offs in your WhatsApp quick replies, because people will ask anyway.",
+        ],
+      },
+      {
+        id: "traffic",
+        heading: "Send traffic to the collection, not the home page",
+        paragraphs: [
+          "Once it exists, the gift collection should be the landing page for festive ads, Instagram bio links and WhatsApp broadcasts. A link to the home page asks the gift buyer to start from scratch. A link to gifts under KES 2,000 meets them where their question is.",
+        ],
+        callout: "Keep the collection live into January, renamed for returns and gift-card spending. The tags you add now will be ready for Valentine's Day.",
+      },
+    ],
+  },
+  {
+    slug: "meta-ads-december-costs-kenya",
+    category: "Meta Ads",
+    title: "Why Meta Ads Get Expensive in December, and What a Small Brand Should Do",
+    excerpt: "Big advertisers crowd Facebook and Instagram in December and the cost of reaching people rises. Here is how a small Kenyan brand can still spend well.",
+    date: "2026-11-27",
+    dateLabel: "November 2026",
+    readTime: "3 min read",
+    metaTitle: "Meta Ads in December: Rising Costs and a Small-Brand Plan",
+    metaDescription: "Meta ad costs climb in December as big brands fight for the same feeds. Learn when to spend, when to pull back and what to prepare for January.",
+    intro: "Every December, small advertisers tell me the same thing: the same ad, the same budget, fewer results. Nothing is broken. Meta sells ad space through an auction, and in the run-up to Christmas far more businesses are bidding for the same people's attention. You can't opt out of that auction, but you can choose where you compete in it.",
+    thumbnail: "https://images.unsplash.com/photo-1608679191519-0566abca8f59?q=80&w=1600&auto=format&fit=crop",
+    thumbnailAlt: "Red and white Christmas gift bags beside wrapped presents and a tree",
+
+    sections: [
+      {
+        id: "why",
+        heading: "What changes in December",
+        paragraphs: [
+          "Large retailers, banks, telcos and supermarkets all run festive campaigns at once, usually with budgets far bigger than yours. Each impression is in more demand, so the cost of reaching a thousand people goes up. Your ad isn't worse; the room is fuller.",
+          "Buying intent rises too. More people are shopping, which is why December is still worth being in. The question is where you can win a share of that intent without paying the same price as a national brand.",
+        ],
+        infographic: {"kind":"compare","title":"Where small brands lose and win in December","columns":[{"heading":"Hard to win","tone":"bad","points":["Broad awareness to cold audiences","Generic festive discounts","Brand-new campaigns launched mid-December","Audiences every big retailer is also buying"]},{"heading":"Easier to win","tone":"good","points":["Past buyers and website visitors","People who messaged you this year","Specific gifts at clear prices","Click-to-WhatsApp ads with a fast reply"]}]},
+      },
+      {
+        id: "plan",
+        heading: "A December plan for a small budget",
+        paragraphs: [
+        ],
+        infographic: {"kind":"steps","title":"Four moves","items":[{"label":"Launch before the rush","detail":"Get festive campaigns live in late November so they are out of the learning stage before mid-December."},{"label":"Spend first on warm audiences","detail":"Retarget site visitors, engagers and past customers. They already know you, so you need fewer impressions to sell."},{"label":"Sell a specific thing","detail":"A named gift at a stated price beats a vague festive message when every feed is full of offers."},{"label":"Know your stop date","detail":"Plan to stop or cut spend once your last delivery date passes. An ad nobody can act on in time is wasted."}]},
+      },
+      {
+        id: "judge",
+        heading: "Judge December against December",
+        paragraphs: [
+          "Don't compare a December cost per result with October's and panic. Compare it with what each sale earns you. A cost per purchase that doubles can still be worth paying if order values rise and your margin covers it. If it doesn't cover it, pull back to your warm audiences rather than chasing reach you can't afford.",
+        ],
+        callout: "Early January is often cheaper to advertise in, as big festive budgets end. Prepare a January offer now so you can take advantage of it.",
+      },
+    ],
+  },
+  {
+    slug: "google-ads-location-targeting-kenya",
+    category: "Google Ads",
+    title: "Google Ads Location Targeting: The Setting That Shows Your Ads Outside Kenya",
+    excerpt: "One default in Google Ads lets people far from your service area see your ads. Here is how presence targeting works and how to set it for a Kenyan business.",
+    date: "2026-11-27",
+    dateLabel: "November 2026",
+    readTime: "3 min read",
+    metaTitle: "Google Ads Location Targeting for Kenyan Businesses",
+    metaDescription: "Google Ads can show your ads to people outside your area by default. Learn presence vs interest targeting, radius settings and exclusions for Kenya.",
+    intro: "A plumber in Westlands targets Nairobi and still finds clicks in the report from people in other countries. The keywords are fine and the budget is fine. The cause is usually one setting under Locations that most new accounts never open. It decides whether Google counts someone as in your area because they are there, or because they searched about it.",
+    thumbnail: "https://images.unsplash.com/photo-1548345680-f5475ea5df84?q=80&w=1600&auto=format&fit=crop",
+    thumbnailAlt: "Hand holding a phone showing a map with location pins",
+
+    sections: [
+      {
+        id: "setting",
+        heading: "Presence vs presence or interest",
+        paragraphs: [
+          "Under the campaign's location options, Google offers two choices for who to reach. The recommended default is presence or interest: people in, regularly in, or who've shown interest in your locations. The other is presence: people in or regularly in your locations.",
+          "Interest is the catch. Someone abroad searching about Nairobi can count as interested in Nairobi. That suits a hotel or a diaspora property sale. It doesn't suit a business that can only serve customers who are actually here.",
+        ],
+        infographic: {"kind":"compare","title":"Which setting fits","columns":[{"heading":"Use presence","tone":"good","points":["Plumbers, salons, clinics","Local delivery and pickup","Anyone who must visit the customer","Shops that only deliver in Kenya"]},{"heading":"Presence or interest can fit","tone":"neutral","points":["Hotels and travel","Property sold to the diaspora","Courses and services delivered online","Gifts sent home from abroad"]}]},
+      },
+      {
+        id: "radius",
+        heading: "Target where you can actually serve",
+        paragraphs: [
+          "Targeting all of Kenya when you serve three estates pays for clicks you can't convert. Pick the counties or towns you cover, or set a radius around your premises. For a radius, start with how far you will really travel or deliver, not how far you would like to.",
+        ],
+        infographic: {"kind":"steps","title":"A ten-minute location check","items":[{"label":"Open Locations in the campaign settings","detail":"Check what is included and which location option is selected."},{"label":"Switch to presence if you serve locally","detail":"Unless you have a reason to reach interested people elsewhere."},{"label":"Narrow the area","detail":"Use counties, towns or a radius that matches your delivery or travel range."},{"label":"Add exclusions","detail":"Exclude places you have seen in reports but can't serve."},{"label":"Read the location report after a week","detail":"Confirm that clicks and conversions now come from where you work."}]},
+      },
+      {
+        id: "report",
+        heading: "Read the report before and after",
+        paragraphs: [
+          "Google Ads shows where clicks came from. Look at it before you change anything so you know how much spend went outside your area. Then check again a week later. If the share outside your area falls and enquiries hold steady, the change has paid for itself.",
+        ],
+        callout: "Location settings are per campaign. If you have several campaigns, check every one; a new campaign starts from the default again.",
+      },
+    ],
+  },
+  {
+    slug: "google-business-profile-holiday-hours-kenya",
+    category: "SEO",
+    title: "Set Holiday Hours on Google Before Customers Find You Closed",
+    excerpt: "December holidays change your opening hours, but Google keeps showing the usual ones. Here is how to set special hours on your Business Profile in Kenya.",
+    date: "2026-11-28",
+    dateLabel: "November 2026",
+    readTime: "3 min read",
+    metaTitle: "Google Business Profile Holiday Hours for Kenyan Businesses",
+    metaDescription: "Set special hours on your Google Business Profile for Jamhuri Day, Christmas and New Year so Kenyan customers don't arrive to a locked door.",
+    intro: "A customer checks Google, sees you are open until six, drives across town and finds the shutters down for Jamhuri Day. They won't blame the public holiday. They will blame you, and some of them will say so in a review. Google Business Profile has a feature built for exactly this, and it takes a few minutes per holiday.",
+    thumbnail: "https://images.unsplash.com/photo-1758380742370-d7ff9111870d?q=80&w=1600&auto=format&fit=crop",
+    thumbnailAlt: "Closed sign hanging on a shop door above printed opening hours",
+
+    sections: [
+      {
+        id: "what",
+        heading: "What special hours do",
+        paragraphs: [
+          "Special hours replace your normal hours for specific dates without changing your regular schedule. You set them from your Business Profile under hours, and Google shows them to anyone who looks you up on those days. Google sometimes prompts businesses to confirm hours ahead of major holidays, but don't wait for the prompt.",
+        ],
+        infographic: {"kind":"steps","title":"Dates to set this December","items":[{"label":"Jamhuri Day, 12 December","detail":"Closed, shorter hours, or business as usual. Say which."},{"label":"Christmas Eve and Christmas Day","detail":"Many businesses close early on the 24th. Set it if you do."},{"label":"The days after Christmas","detail":"If you close for a stretch, set every date, not just the first."},{"label":"New Year's Eve and New Year's Day","detail":"Include your return date if you reopen later in January."}]},
+      },
+      {
+        id: "open",
+        heading: "Being open is worth saying too",
+        paragraphs: [
+          "If you open on a public holiday, set that date as open with your actual hours. When Google has no confirmation, it may tell searchers that holiday hours might differ. A clear open time on a day when competitors are closed is an advantage, so make it visible.",
+        ],
+        infographic: {"kind":"compare","title":"What searchers see","columns":[{"heading":"No special hours set","tone":"bad","points":["Usual hours shown on a holiday","Possible warning that hours may differ","Wasted trips and angry reviews"]},{"heading":"Special hours set","tone":"good","points":["Correct hours for that date","Confident visits on days you are open","Fewer calls asking whether you are open"]}]},
+      },
+      {
+        id: "everywhere",
+        heading: "Match it everywhere else",
+        paragraphs: [
+          "Google is only one place people check. Put the same hours in a pinned Instagram story, your WhatsApp Business away message and a banner on your website. If they disagree, customers trust none of them.",
+        ],
+        list: [
+          "Set the WhatsApp Business away message for closed days.",
+          "Add a one-line notice to your website header.",
+          "Tell staff which dates are set, so phone answers match.",
+        ],
+        callout: "Set January's return date at the same time. Holiday closures that run into the new year are where profiles most often go wrong.",
+      },
+    ],
+  },
+  {
+    slug: "meta-lead-forms-vs-whatsapp-vs-landing-page-kenya",
+    category: "Lead Generation",
+    title: "Lead Form, WhatsApp or Landing Page? Choosing Where Your Ad Sends People",
+    excerpt: "Meta can collect leads in an instant form, start a WhatsApp chat or send people to your site. Each suits a different business. Here is how to pick.",
+    date: "2026-11-28",
+    dateLabel: "November 2026",
+    readTime: "3 min read",
+    metaTitle: "Meta Lead Forms vs WhatsApp vs Landing Page in Kenya",
+    metaDescription: "Compare Meta instant forms, click-to-WhatsApp ads and landing pages for Kenyan lead generation: lead quality, speed, cost and when each one works best.",
+    intro: "Two businesses can run the same ad with the same budget and get very different leads, just because of where the ad sends people. An instant form, a WhatsApp chat and a landing page each change how much effort the customer puts in before you hear from them. That effort is the difference between a long list of names and a short list of buyers.",
+    thumbnail: "https://images.unsplash.com/photo-1776797391265-01a0490d4c99?q=80&w=1600&auto=format&fit=crop",
+    thumbnailAlt: "Hand holding a phone showing a text message conversation",
+
+    sections: [
+      {
+        id: "options",
+        heading: "The three paths",
+        paragraphs: [
+          "Instant forms open inside Facebook or Instagram with the person's details already filled in. Click-to-WhatsApp ads open a chat with your business. A landing page takes them to your own website. The easier the step, the more leads you get, and the more of them you have to sort through.",
+        ],
+        table: {"headers":["Path","Effort for the customer","Typical lead quality","Best when"],"rows":[["Instant form","Lowest","Mixed; many never answer the phone","You call back fast and sell by phone"],["WhatsApp chat","Low","Good if you reply quickly","Your sale happens in conversation"],["Landing page","Highest","Highest, but fewer leads","Buyers need detail before they talk"]]},
+      },
+      {
+        id: "forms",
+        heading: "If you use instant forms",
+        paragraphs: [
+          "Meta lets you choose between a form built for more volume and one built for higher intent, which adds a review step before people submit. For most service businesses, higher intent is the better start. Add one question that a casual tapper wouldn't bother to answer, such as their budget range or when they want to start.",
+        ],
+        list: [
+          "Download or sync leads every day; a form lead goes cold within hours.",
+          "Call or message within the hour while they still remember the ad.",
+          "Track how many form leads become paying customers, not just how many arrive.",
+        ],
+      },
+      {
+        id: "choose",
+        heading: "How to choose",
+        paragraphs: [
+        ],
+        infographic: {"kind":"steps","title":"Pick by how you sell","items":[{"label":"Do you close sales in chat?","detail":"Start with click-to-WhatsApp, as long as someone can reply within minutes in working hours."},{"label":"Do you close sales on the phone?","detail":"Try a higher-intent instant form and call back the same hour."},{"label":"Does the buyer need prices, photos or proof first?","detail":"Send them to a landing page that answers those before asking for contact details."},{"label":"Test against what sells","detail":"Run two paths for two weeks and compare cost per paying customer, not cost per lead."}]},
+        callout: "The cheapest lead path is rarely the cheapest customer. Count sales, not names.",
+      },
+    ],
+  },
+  {
+    slug: "monthly-marketing-report-what-to-expect-kenya",
+    category: "Agency",
+    title: "The Monthly Marketing Report You Should Expect From Any Marketer",
+    excerpt: "A good monthly report tells you what happened to sales, what was learned and what changes next. Here is what it should contain, and the red flags to spot.",
+    date: "2026-11-28",
+    dateLabel: "November 2026",
+    readTime: "3 min read",
+    metaTitle: "What a Monthly Marketing Report Should Include (Kenya)",
+    metaDescription: "Know what a useful monthly marketing report contains: spend, results tied to sales, what was tested and next month's plan. Plus red flags for Kenyan SMEs.",
+    intro: "Many business owners get a monthly report full of reach, impressions and engagement, read the first page, and still don't know whether the money worked. That isn't a reporting problem you have to accept. Whether you pay a freelancer, an agency or an employee, you can ask for a report that answers the questions you actually have.",
+    thumbnail: "https://images.unsplash.com/photo-1762318986860-a7b18dd0da02?q=80&w=1600&auto=format&fit=crop",
+    thumbnailAlt: "Calculator, pen holder and glasses on a white desk",
+
+    sections: [
+      {
+        id: "contents",
+        heading: "What belongs in it",
+        paragraphs: [
+        ],
+        infographic: {"kind":"steps","title":"Five parts of a useful report","items":[{"label":"Spend","detail":"Ad spend per platform and any other costs that month, in shillings."},{"label":"Results that touch revenue","detail":"Orders, qualified enquiries or bookings, and the cost of each. Reach comes after these, not before."},{"label":"Against last month and the target","detail":"A number on its own means little. Show the change and the goal."},{"label":"What was tested and learned","detail":"Which ad, audience or offer won, which lost, and what was stopped."},{"label":"Next month's plan","detail":"Two or three specific changes, with the reason for each."}]},
+      },
+      {
+        id: "flags",
+        heading: "Red flags",
+        paragraphs: [
+          "Some reports are designed to look busy. Watch for these.",
+        ],
+        infographic: {"kind":"compare","title":"Reassuring vs worrying","columns":[{"heading":"Reassuring","tone":"good","points":["Leads or sales come first","Bad results are named and explained","Numbers match what you see in your own account","A clear plan for next month"]},{"heading":"Worrying","tone":"bad","points":["Opens with impressions and reach","Every month is described as great","You can't see the ad accounts yourself","The plan is the same every month"]}]},
+      },
+      {
+        id: "your-part",
+        heading: "Your part of the report",
+        paragraphs: [
+          "Your marketer can't see your till. If they report leads, tell them how many became customers and what those customers spent. Ten minutes from you each month turns a marketing report into a profit report, and it stops both of you optimising for the wrong number.",
+        ],
+        callout: "Ask for a short call to walk through each report. A marketer who can explain the numbers out loud understands them.",
+      },
+    ],
+  },
+  {
+    slug: "how-often-to-post-on-social-media-kenya",
+    category: "Social Media",
+    title: "How Often Should a Small Kenyan Business Post on Social Media?",
+    excerpt: "There is no magic number of posts. The right frequency is the most you can keep up without the quality dropping. Here is how to find yours.",
+    date: "2026-11-28",
+    dateLabel: "November 2026",
+    readTime: "3 min read",
+    metaTitle: "How Often to Post on Social Media: A Small-Business Guide",
+    metaDescription: "How often should a Kenyan small business post on Instagram, TikTok and Facebook? Find a pace you can sustain, what to post and how to know it is working.",
+    intro: "Business owners ask me for a number, and online advice offers plenty of them: post daily, post three times a day, post every hour on TikTok. Those numbers come from creators and big brands with teams. A small business that copies them usually manages two frantic weeks, then goes silent for a month. A steady, smaller rhythm beats that every time.",
+    thumbnail: "https://images.unsplash.com/photo-1727079516633-04d51a733033?q=80&w=1600&auto=format&fit=crop",
+    thumbnailAlt: "Two smartphones standing side by side showing app home screens",
+
+    sections: [
+      {
+        id: "principle",
+        heading: "Consistency beats volume",
+        paragraphs: [
+          "Your followers notice when you disappear more than they notice an extra post. A schedule you can hold for six months, with posts good enough to be worth stopping for, will build more than a burst you abandon. Pick the pace your week can support, then protect it.",
+        ],
+        infographic: {"kind":"stats","title":"A sustainable starting point","illustrative":true,"note":"A starting pace for a business doing its own content, not a rule. Adjust once you see what your audience responds to.","items":[{"value":"3","label":"feed posts or videos a week on your main platform"},{"value":"Daily","label":"stories, which can be quick and unpolished"},{"value":"1","label":"batching session a week to make the content"},{"value":"15 min","label":"a day replying to comments and messages"}]},
+      },
+      {
+        id: "where",
+        heading: "One platform first",
+        paragraphs: [
+          "Being steady on one platform beats being patchy on four. Choose the one where your customers already are and where your content fits, whether that's TikTok for short video, Instagram for visual products or Facebook for an older local audience. Reuse the same video on the others if you like, but judge yourself on the main one.",
+        ],
+      },
+      {
+        id: "mix",
+        heading: "What to post in a week",
+        paragraphs: [
+        ],
+        infographic: {"kind":"steps","title":"A simple three-post week","items":[{"label":"One post that teaches","detail":"Answer a question customers ask you in DMs."},{"label":"One post that shows proof","detail":"A customer result, a review, an order being packed."},{"label":"One post that sells","detail":"A product or service, its price and how to order."}]},
+        callout: "Posting more only helps if people watch what you already post. Check that before you add a fourth post, because quality is usually the cheaper fix.",
+      },
+    ],
+  },
+  {
+    slug: "skincare-product-pages-skin-type-kenya",
+    category: "Skincare & Beauty",
+    title: "Skincare Product Pages That Answer 'Will It Work for My Skin?'",
+    excerpt: "The question behind most skincare enquiries is whether a product suits the buyer's skin. Product pages that answer it sell more and field fewer DMs.",
+    date: "2026-11-28",
+    dateLabel: "November 2026",
+    readTime: "3 min read",
+    metaTitle: "Skincare Product Pages That Answer Skin-Type Questions",
+    metaDescription: "Write skincare product pages for Kenyan buyers that answer skin type, routine order and what to expect, without overpromising results or breaking ad rules.",
+    intro: "Read the messages a skincare shop receives and one question repeats in different words: I have oily skin, will this work? Can I use it with my retinol? Is it safe for dark spots? When a product page doesn't answer, the buyer either messages you and waits, or goes to a shop whose page did. Both cost you sales.",
+    thumbnail: "https://images.unsplash.com/photo-1777840347880-747242e0db00?q=80&w=1600&auto=format&fit=crop",
+    thumbnailAlt: "Three skincare bottles and a jar on a bathroom counter",
+
+    sections: [
+      {
+        id: "answer",
+        heading: "What the page needs to answer",
+        paragraphs: [
+        ],
+        infographic: {"kind":"steps","title":"Five questions, in the order buyers ask them","items":[{"label":"Who is it for?","detail":"The skin types and concerns it suits, and who should avoid it or patch test first."},{"label":"How do I use it?","detail":"Morning or night, where it sits in a routine, and how much."},{"label":"What can I combine it with?","detail":"Which of your other products it pairs with, and which to space apart."},{"label":"What should I expect?","detail":"A realistic timeframe and what to do if irritation appears. No promises of cures."},{"label":"Is it genuine?","detail":"Where it comes from, batch or expiry details, and how you store it."}]},
+      },
+      {
+        id: "claims",
+        heading: "Helpful without overpromising",
+        paragraphs: [
+          "The pressure on skincare copy is to promise results. Resist it. Pages that claim to cure or guarantee will sooner or later meet a customer whose skin didn't change, and the same claims can get your ads rejected. Describe what the product is designed to do, for whom, and how long people usually use it before judging.",
+        ],
+        infographic: {"kind":"compare","title":"Wording that holds up","columns":[{"heading":"Avoid","tone":"bad","points":["Clears acne for good","Guaranteed results in 7 days","Suitable for everyone","Doctor recommended (without a source)"]},{"heading":"Use instead","tone":"good","points":["Designed for oily, acne-prone skin","Most routines need several weeks to judge","Patch test first if your skin is sensitive","Ask us about your routine on WhatsApp"]}]},
+      },
+      {
+        id: "dms",
+        heading: "Use your DMs to write the page",
+        paragraphs: [
+          "Your inbox is the best brief you will get. Collect the last fifty product questions, group them, and answer the top five on each page. Then add a WhatsApp button for anything the page doesn't cover. Every repeat question that reaches you afterwards is a line the page is still missing.",
+        ],
+        callout: "A short routine section, such as cleanser, then this serum, then moisturiser, often sells the second and third product as well.",
+      },
+    ],
+  },
+  {
+    slug: "property-video-walkthrough-phone-kenya",
+    category: "Real Estate",
+    title: "Property Video Walkthroughs on a Phone: What to Film for Kenyan Buyers",
+    excerpt: "A good walkthrough answers the questions buyers would ask on a site visit. Here is what to film, in what order, with nothing more than a phone.",
+    date: "2026-11-29",
+    dateLabel: "November 2026",
+    readTime: "3 min read",
+    metaTitle: "Property Walkthrough Videos on a Phone: A Kenyan Guide",
+    metaDescription: "Film property walkthrough videos on a phone that answer Kenyan buyers' real questions: access road, water, light, finishes and the route to the unit.",
+    intro: "Most property videos are made to look beautiful: slow pans, music, a drone shot of the roof. Buyers watch them and still book a site visit to find out the things that matter to them. A walkthrough filmed on a phone can do better if it shows what a careful buyer would check in person, in the order they would check it.",
+    thumbnail: "https://images.unsplash.com/photo-1721134109394-9879098cfea8?q=80&w=1600&auto=format&fit=crop",
+    thumbnailAlt: "Empty open-plan kitchen and living room with wooden floors",
+
+    sections: [
+      {
+        id: "order",
+        heading: "Film it in the order of a visit",
+        paragraphs: [
+        ],
+        infographic: {"kind":"steps","title":"A walkthrough shot list","items":[{"label":"The approach","detail":"The access road from the nearest main road, including the rough stretch if there is one."},{"label":"The compound","detail":"Gate, parking, security and the view from the entrance."},{"label":"The route to the unit","detail":"Stairs or lift, corridor and the walk from parking."},{"label":"Each room, walked through","detail":"Hold the phone at eye level and move slowly. Open windows to show the light and the view."},{"label":"What buyers ask about","detail":"Water tanks and pressure, meter boxes, backup power, storage and finishes up close."}]},
+      },
+      {
+        id: "honest",
+        heading: "Show the unflattering parts",
+        paragraphs: [
+          "It feels risky to show the dusty access road or the small second bedroom. It is riskier not to. A buyer who sees it on video and still books a visit is serious. A buyer who discovers it on the visit is gone, and you have spent an afternoon on them. Honest videos trade a few casual enquiries for better site visits.",
+        ],
+        infographic: {"kind":"compare","title":"Polished vs useful","columns":[{"heading":"Polished only","tone":"bad","points":["Music, no narration","Drone shots and fast cuts","Best angles only","No prices or sizes"]},{"heading":"Useful","tone":"good","points":["A voice saying what each room is","Steady walking shots","The road, the tanks and the meter","Size and price on screen"]}]},
+      },
+      {
+        id: "phone",
+        heading: "Phone settings that help",
+        paragraphs: [
+          "You don't need a camera crew. Clean the lens, film in daylight with the lights on, and shoot vertical for Reels, TikTok and WhatsApp Status. Narrate as you walk; a voice explaining what a buyer is seeing is worth more than any soundtrack. Keep it under two minutes, and cut a 30-second version for ads.",
+        ],
+        list: [
+          "Film between mid-morning and mid-afternoon for even light.",
+          "Walk slowly and keep the phone steady.",
+          "Say the size, the price and how to book a visit at the end.",
+        ],
+        callout: "Send the full walkthrough on WhatsApp before you agree a site visit. People who watch it to the end turn up more often.",
+      },
+    ],
+  },
+  {
+    slug: "free-delivery-threshold-kenya-online-store",
+    category: "E-commerce",
+    title: "Free Delivery Thresholds: Raise Order Value Without Losing Your Margin",
+    excerpt: "Free delivery above a set amount can nudge customers to add one more item. Set the line wrong and you give away margin. Here is how to set it.",
+    date: "2026-11-29",
+    dateLabel: "November 2026",
+    readTime: "3 min read",
+    metaTitle: "Free Delivery Threshold for Kenyan Online Stores",
+    metaDescription: "Set a free delivery threshold for your Kenyan online store that lifts average order value without eating your margin. A simple method with worked examples.",
+    intro: "Delivery fees are one of the most common reasons shoppers abandon a cart. Free delivery for everyone fixes that but can quietly wipe out the profit on small orders. A threshold sits in between: free delivery once an order passes a certain amount. Set well, it gets customers to add one more item. Set badly, it rewards orders they would have placed anyway.",
+    thumbnail: "https://images.unsplash.com/photo-1607687441809-dd332b5b9c18?q=80&w=1600&auto=format&fit=crop",
+    thumbnailAlt: "Hands holding a sealed brown cardboard parcel with a delivery label",
+
+    sections: [
+      {
+        id: "method",
+        heading: "Where to set the line",
+        paragraphs: [
+          "Start from your current average order value, the total sales for a month divided by the number of orders. Set the threshold somewhat above it, so a typical customer needs one small extra item to qualify. Too close and almost everyone qualifies already. Too far and nobody bothers.",
+        ],
+        infographic: {"kind":"stats","title":"A worked example","illustrative":true,"note":"Illustrative numbers for a small store. Use your own average order value and delivery cost.","items":[{"value":"KES 2,800","label":"current average order"},{"value":"KES 300","label":"what one Nairobi delivery costs you"},{"value":"KES 3,500","label":"free delivery threshold"},{"value":"KES 700","label":"extra a typical customer adds to qualify"}]},
+      },
+      {
+        id: "margin",
+        heading: "Check that it pays",
+        paragraphs: [
+          "The test is simple: does the profit on the extra items cover the delivery you now pay for? In the example, a customer adding KES 700 at a 40% margin brings KES 280 of extra profit, close to the KES 300 delivery. That's break-even on the customers who add something, and a loss on those who were already above KES 3,500. So the threshold only pays if it gets many customers to add items, or if you have cheap add-ons with good margins.",
+        ],
+        infographic: {"kind":"bars","title":"Profit on one order, before and after","illustrative":true,"note":"40% margin, customer pays KES 300 delivery below the threshold and nothing above it.","items":[{"label":"KES 2,800 order, customer pays delivery","value":1120,"display":"KES 1,120"},{"label":"KES 3,500 order, free delivery","value":1100,"display":"KES 1,100","highlight":true},{"label":"KES 4,200 order, free delivery","value":1380,"display":"KES 1,380"}]},
+      },
+      {
+        id: "help",
+        heading: "Make reaching it easy",
+        paragraphs: [
+          "A threshold works when customers can see how close they are and have something cheap and useful to add.",
+        ],
+        list: [
+          "Show 'KES 400 away from free delivery' in the cart.",
+          "Suggest low-priced add-ons that suit the cart: refills, accessories, travel sizes.",
+          "Set different thresholds for Nairobi and upcountry if delivery costs differ.",
+          "Review the numbers after a month: did the average order rise, and did profit per order?",
+        ],
+        callout: "If the average order barely moves after a month, the threshold is a discount, not a nudge. Raise it or remove it.",
+      },
+    ],
+  },
+  {
+    slug: "average-order-value-by-campaign-case-study-kenya",
+    category: "Case Study",
+    title: "What Each Order Was Worth: Average Order Value Across One Retailer's Ads",
+    excerpt: "We split one Kenyan retailer's ad results by order value. Baskets were similar on Meta and Google, but cost per order relative to basket size varied ninefold.",
+    date: "2026-11-29",
+    dateLabel: "November 2026",
+    readTime: "3 min read",
+    metaTitle: "Average Order Value by Ad Campaign: A Kenyan Case Study",
+    metaDescription: "Average order value by campaign for one Kenyan retailer on Meta and Google Ads: what a cost per order really costs when you compare it with the basket.",
+    intro: "Our earlier case studies for this retailer ranked campaigns by return on ad spend and cost per order. This time we asked a different question of the same numbers: how much was each order worth? Divide a campaign's revenue by its orders and you get its average order value. Set the cost per order against that and some rankings look different.",
+    thumbnail: "https://images.unsplash.com/photo-1525328437458-0c4d4db7cab4?q=80&w=1600&auto=format&fit=crop",
+    thumbnailAlt: "Row of red and silver shopping trolleys under a covered walkway",
+
+    sections: [
+      {
+        id: "platforms",
+        heading: "Meta and Google baskets were almost the same",
+        paragraphs: [
+          "Across about three months on Meta, 953 tracked purchases brought KES 5,328,094, an average of KES 5,591 per order. In Google Ads' first ten weeks, 339 orders brought KES 1,942,243, or KES 5,729 each. Customers from both platforms spent about the same per order. The gap between the platforms was in what each order cost to win, not in what it was worth.",
+        ],
+        infographic: {"kind":"stats","title":"Average order value by platform","items":[{"value":"KES 5,591","label":"per order from Meta Ads (953 orders)"},{"value":"KES 5,729","label":"per order from Google Ads (339 orders)"},{"value":"KES 127","label":"cost per order on Meta sales campaigns"},{"value":"KES 370","label":"cost per order on Google Ads"}]},
+      },
+      {
+        id: "campaigns",
+        heading: "Order value by campaign",
+        paragraphs: [
+          "Within each platform, most campaigns landed between about KES 4,500 and KES 6,200 per order. Two stood out with larger baskets: the partner brand push on Meta and the sister-brand search on Google, each built on just 11 orders.",
+        ],
+        table: {"headers":["Campaign","Orders","Average order","Cost per order","Cost as share of order"],"rows":[["Meta: always-on sales","243","KES 6,148","KES 88","1.4%"],["Meta: restock announcements","122","KES 6,201","KES 98","1.6%"],["Meta: product-day promotion","136","KES 4,879","KES 82","1.7%"],["Meta: partner brand push","11","KES 9,463","KES 220","2.3%"],["Meta: mid-year clearance","256","KES 5,201","KES 153","2.9%"],["Meta: video sales","62","KES 4,479","KES 292","6.5%"],["Google: general product search","176","KES 5,868","KES 326","5.6%"],["Google: Shopping","139","KES 5,306","KES 356","6.7%"],["Google: sister-brand search","11","KES 8,254","KES 745","9.0%"],["Google: local consultation search","13","KES 6,251","KES 789","12.6%"]],"note":"Average order is campaign revenue divided by tracked orders. Two Meta campaigns (end-month sale and seasonal promotion) are left out for space; they sat at 2.0% and 3.0%."},
+      },
+      {
+        id: "lessons",
+        heading: "What the comparison showed",
+        paragraphs: [
+          "Set cost per order against order value and the spread is wide: from 1.4% of the basket for the always-on sales campaign to 12.6% for local consultation search. That's a ninefold difference in how much of each sale went back into advertising.",
+        ],
+        infographic: {"kind":"bars","title":"Ad cost as a share of each order","items":[{"label":"Meta: always-on sales","value":1.4,"display":"1.4%"},{"label":"Meta: partner brand push","value":2.3,"display":"2.3%"},{"label":"Meta: video sales","value":6.5,"display":"6.5%"},{"label":"Google: general product search","value":5.6,"display":"5.6%"},{"label":"Google: sister-brand search","value":9,"display":"9.0%"},{"label":"Google: local consultation search","value":12.6,"display":"12.6%","highlight":true}]},
+        list: [
+          "A high cost per order isn't automatically bad. The partner brand push cost KES 220 an order, more than double the always-on campaign, but its baskets were large enough to keep the cost at 2.3%.",
+          "Discount events didn't bring bigger baskets. The product-day promotion and clearance sale averaged KES 4,879 and KES 5,201, below the always-on campaign's KES 6,148. They won orders cheaply, but smaller ones.",
+          "Small samples need care. Eleven orders can produce a striking average by chance, so the two high-basket campaigns are leads to test, not conclusions.",
+        ],
+        callout: "To run the same check on your own account, divide each campaign's revenue by its orders, then divide its cost per order by that number. Compare campaigns on that percentage alongside return on ad spend.",
       },
     ],
   },

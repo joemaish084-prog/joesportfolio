@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "If I clicked anything it would be the Free Audit card, but I've heard 'free audit' before and it ended in a sales pitch and a year of pretty posts that sold nothing, so I'm not booking it this week. The line that put me off was 'content people actually stop to notice' with '336 pieces of content' as proof, because that's exactly what I paid for last time, and a 41.3x ROAS from a client you won't name sounds too good to believe.",
+  "objection": "Every agency shows big numbers from clients I can't check. I don't care about views or content counts, I care whether my phone rings and the till moves, and KES 40,000 a month before ad spend is a lot to gamble on someone who might be the same as the last one.",
+  "would_change_my_mind": "See exactly how many paying customers a salon like yours got last month, from a real client you can call, and pay nothing for month one if the bookings don't come.",
+  "price_too_cheap": 10000,
+  "price_cheap": 20000,
+  "price_expensive": 35000,
+  "price_too_expensive": 60000
+}
