@@ -118,6 +118,22 @@ export function calculate(input: CalcInputs): CalcResult {
   };
 }
 
+/** Sales targets for a monthly ad budget, calculated in cents. */
+export function calculateSalesTargets(adBudget: number, saleValue: number, fulfilmentCost: number | null) {
+  const budget = Math.round(adBudget * 100);
+  const sale = Math.round(saleValue * 100);
+  const leftPerSale = fulfilmentCost === null ? null : sale - Math.round(fulfilmentCost * 100);
+  const salesToMatchSpend = Math.ceil(budget / sale);
+
+  return {
+    salesToMatchSpend,
+    revenueFromTarget: (salesToMatchSpend * sale) / 100,
+    breakEven: leftPerSale !== null && leftPerSale > 0
+      ? { sales: Math.ceil(budget / leftPerSale), maxAdCostPerSale: leftPerSale / 100 }
+      : null,
+  };
+}
+
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
 /** Reads a scenario from the URL so people can share their numbers. */

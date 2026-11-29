@@ -9,12 +9,12 @@ export const CALCULATOR_PATH = "/agency/ad-budget-calculator";
 export const CALCULATOR_TITLE = "Ad Budget Calculator for Kenyan Businesses";
 
 export const CALCULATOR_INTRO =
-  "Work out whether a Meta or Google Ads budget can pay for itself. Enter what a customer is worth and how many leads it takes to win one, and see what you can afford to pay per lead, before you spend a shilling.";
+  "Find out how many sales your ad budget needs. Start with what you plan to spend and what a typical sale brings in.";
 
 export const CALCULATOR_METHOD = [
-  "There is no single “average” cost per click or cost per lead for Kenya. It depends on your industry, your keywords and who else is bidding. So this calculator works backwards from the numbers you do know.",
-  "Leads per month is your ad budget divided by your cost per lead. Customers is leads divided by how many leads it takes to make one sale. Revenue is customers multiplied by your average sale, and profit is revenue multiplied by your margin.",
-  "Net profit is that profit minus everything you pay: the ad budget, which goes straight to Meta or Google, plus a management fee if you include one. The break-even figures show how far each number can move before the campaign stops paying for itself.",
+  "Plan a budget divides your ad spend by the amount a typical sale brings in. It rounds up to show how many sales would bring in at least as much revenue as you spend on ads.",
+  "If you enter what it costs you to deliver a sale, the planner uses the amount left after that cost. This shows how many sales would cover both the cost of delivering them and your ad budget.",
+  "Detailed forecast uses your cost per enquiry and enquiries per sale to estimate sales from your budget. It applies your profit margin and subtracts ad spend and any selected management fee to estimate the monthly profit or loss.",
 ];
 
 export const CALCULATOR_FAQS: { q: string; a: string }[] = [
@@ -28,11 +28,11 @@ export const CALCULATOR_FAQS: { q: string; a: string }[] = [
   },
   {
     q: "I don't know my cost per lead yet. What should I enter?",
-    a: "Use a test figure, then replace it with your own. A short, deliberately small test campaign, even a few thousand shillings over a week, tells you more about your real costs than any benchmark, because it reflects your actual market.",
+    a: "Start with Plan a budget. Enter a monthly budget and what a typical sale brings in to get a sales target. Once you have numbers from your own ads, use Detailed forecast.",
   },
   {
     q: "Does the calculator include your management fee?",
-    a: "Only if you switch it on. Management starts at KES 40,000 a month for Meta Ads, KES 45,000 for Google Ads and KES 70,000 for multi-platform retainers. Ad spend is separate and goes directly to Meta or Google.",
+    a: "The management fee is optional in Detailed forecast, and its example includes it. Management starts at KES 40,000 a month for Meta Ads, KES 45,000 for Google Ads and KES 70,000 for multi-platform retainers. Ad spend goes directly to Meta or Google.",
   },
 ];
 

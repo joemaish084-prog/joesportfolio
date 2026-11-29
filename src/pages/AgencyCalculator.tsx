@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, ArrowRight, Calculator, Calendar, Check, ChevronRight, Link2, MessageCircle } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowLeft, ArrowRight, Calendar, Check, ChevronDown, ChevronRight, Link2, MessageCircle, RotateCcw } from "lucide-react";
 import { Seo } from "@/components/Seo";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Footer } from "@/components/Footer";
-import { Slider } from "@/components/ui/slider";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { calculatorHead } from "@/seo/pageHeads";
@@ -17,11 +18,13 @@ import {
   CALCULATOR_TITLE,
 } from "@/data/adCalculatorContent";
 import {
+  DEFAULT_INPUTS,
   LIMITS,
   MANAGEMENT_FEE,
   META_DAILY_FLOOR,
   PLATFORM_LABEL,
   calculate,
+  calculateSalesTargets,
   formatKes,
   inputsFromSearch,
   inputsToSearch,
@@ -32,84 +35,121 @@ import { CALENDLY_URL, WHATSAPP_NUMBER } from "@/lib/chatLead";
 import { track } from "@/lib/track";
 import { cn } from "@/lib/utils";
 
-const PLATFORMS: Platform[] = ["meta", "google", "both"];
+const PLATFORM_OPTIONS: { value: Platform; label: string }[] = [
+  { value: "meta", label: "Facebook & Instagram" },
+  { value: "google", label: "Google Ads" },
+  { value: "both", label: "Both" },
+];
 
-const formatNumber = (n: number) => Math.round(n).toLocaleString("en-KE");
-const formatOne = (n: number) => (n >= 10 ? formatNumber(n) : n.toFixed(1).replace(/\.0$/, ""));
+type NumberKey = keyof typeof LIMITS;
+type NumberDrafts = Partial<Record<NumberKey, string>>;
 
-/**
- * Numeric field that shows thousands separators. Typing updates the result as
- * soon as the value is in range; leaving the field snaps it back into range.
- */
-function NumberField({
-  id,
+const PLAN_LIMITS = {
+  planBudget: { min: 1, max: LIMITS.budget.max },
+  planSale: { min: 1, max: LIMITS.saleValue.max },
+  planCost: { min: 0, max: LIMITS.saleValue.max },
+} as const;
+type PlanKey = keyof typeof PLAN_LIMITS;
+type FieldKey = NumberKey | PlanKey;
+const FIELD_LIMITS = { ...LIMITS, ...PLAN_LIMITS };
+const PLAN_QUERY = { planBudget: "budget", planSale: "sale", planCost: "cost" } as const;
+const PLAN_KEYS = Object.keys(PLAN_QUERY) as PlanKey[];
+const NUMBER_KEYS = Object.keys(LIMITS) as NumberKey[];
+const FORECAST_QUERY = Array.from(new URLSearchParams(inputsToSearch(DEFAULT_INPUTS)).keys());
+const inputFormat = new Intl.NumberFormat("en-KE", { maximumFractionDigits: 20 });
+const estimateFormat = new Intl.NumberFormat("en-KE", { maximumFractionDigits: 1 });
+const formatEstimate = (n: number) => (n > 0 && n < 0.1 ? "<0.1" : estimateFormat.format(n));
+
+function readNumber(field: FieldKey, text: string): number | null {
+  const { min, max } = FIELD_LIMITS[field];
+  const value = text.trim();
+  if (!/^(?:\d+|\d{1,3}(?:[, ]\d{3})+)(?:\.\d*)?$/.test(value)) return null;
+  const plainValue = value.replace(/[, ]/g, "");
+  if (field in PLAN_LIMITS && (plainValue.split(".")[1]?.length ?? 0) > 2) return null;
+  const number = Number(plainValue);
+  return number >= min && number <= max ? number : null;
+}
+
+function NumberField<Field extends FieldKey>({
+  field,
   label,
   value,
+  draft,
   onChange,
-  min,
-  max,
-  prefix,
-  suffix,
+  onBlur,
+  unit,
   hint,
+  allowEmpty = false,
 }: {
-  id: string;
+  field: Field;
   label: string;
-  value: number;
-  onChange: (n: number) => void;
-  min: number;
-  max: number;
-  prefix?: string;
-  suffix?: string;
-  hint?: ReactNode;
+  value: number | null;
+  draft?: string;
+  onChange: (field: Field, text: string) => void;
+  onBlur: (field: Field) => void;
+  unit?: "KES" | "%";
+  hint: string;
+  allowEmpty?: boolean;
 }) {
-  const [draft, setDraft] = useState(formatNumber(value));
-  const focused = useRef(false);
-
-  useEffect(() => {
-    if (!focused.current) setDraft(formatNumber(value));
-  }, [value]);
+  const [showValidation, setShowValidation] = useState(false);
+  const id = `calc-${field}`;
+  const isInvalid = (text: string) => !(allowEmpty && text.trim() === "") && readNumber(field, text) === null;
+  const showError = showValidation && draft !== undefined && isInvalid(draft);
+  const { min, max } = FIELD_LIMITS[field];
 
   return (
-    <div>
-      <Label htmlFor={id} className="text-sm font-medium">
-        {label}
-      </Label>
-      <div className="mt-2 flex items-center rounded-lg border border-input bg-background focus-within:ring-2 focus-within:ring-ring">
-        {prefix && <span className="whitespace-nowrap pl-3 text-sm text-muted-foreground">{prefix}</span>}
+    <div className="min-w-0">
+      <Label htmlFor={id} className="text-sm font-semibold">{label}</Label>
+      <div className={cn(
+        "mt-1.5 flex items-center rounded-lg border bg-background focus-within:ring-2 focus-within:ring-ring",
+        showError ? "border-red-600 dark:border-red-400" : "border-input",
+      )}>
+        {unit === "KES" && <span aria-hidden="true" className="pl-3 text-sm text-muted-foreground">KES</span>}
         <input
           id={id}
-          inputMode="numeric"
+          inputMode="decimal"
           autoComplete="off"
-          className="h-11 w-full min-w-0 bg-transparent px-3 text-base font-semibold outline-none"
-          value={draft}
-          onFocus={() => (focused.current = true)}
+          aria-describedby={showError ? `${id}-error ${id}-hint` : `${id}-hint`}
+          aria-invalid={showError || undefined}
+          className="min-h-12 w-full min-w-0 rounded-lg bg-transparent px-3 text-base font-semibold tabular-nums !scroll-mt-40 focus-visible:!outline-none"
+          value={draft ?? (value === null ? "" : inputFormat.format(value))}
+          onFocus={(e) => {
+            if (!showError) e.currentTarget.select();
+          }}
           onChange={(e) => {
-            const digits = e.target.value.replace(/[^\d]/g, "");
-            setDraft(digits ? formatNumber(Number(digits)) : "");
-            const n = Number(digits);
-            if (digits && n >= min && n <= max) onChange(n);
+            const text = e.target.value;
+            if (!isInvalid(text)) setShowValidation(false);
+            onChange(field, text);
           }}
           onBlur={() => {
-            focused.current = false;
-            const n = Number(draft.replace(/[^\d]/g, ""));
-            const clamped = Math.min(max, Math.max(min, n || min));
-            onChange(clamped);
-            setDraft(formatNumber(clamped));
+            setShowValidation(draft !== undefined && isInvalid(draft));
+            onBlur(field);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur();
           }}
         />
-        {suffix && <span className="whitespace-nowrap pr-3 text-sm text-muted-foreground">{suffix}</span>}
+        {unit === "%" && <span aria-hidden="true" className="pr-3 text-sm text-muted-foreground">{unit}</span>}
       </div>
-      {hint && <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{hint}</p>}
+      {showError && (
+        <p id={`${id}-error`} className="mt-1.5 text-sm text-red-700 dark:text-red-300">
+          Enter a number between {inputFormat.format(min)} and {inputFormat.format(max)}.
+          {field in PLAN_LIMITS ? " Use up to two decimal places." : ""}
+        </p>
+      )}
+      <p id={`${id}-hint`} className="mt-1.5 text-sm leading-snug text-muted-foreground">
+        {unit && <span className="sr-only">{unit === "KES" ? "In Kenyan shillings. " : "As a percentage. "}</span>}
+        {hint}
+      </p>
     </div>
   );
 }
 
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+function ResultLine({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-border bg-background/50 p-4">
-      <p className="text-xs uppercase tracking-wider text-muted-foreground">{label}</p>
-      <p className="mt-1 font-display text-lg font-bold xl:text-xl">{value}</p>
-      {sub && <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p>}
+    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5 text-sm">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="font-semibold tabular-nums">{value}</dd>
     </div>
   );
 }
@@ -117,54 +157,279 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
 const VERDICT_STYLE = {
   profitable: {
     box: "border-emerald-500/40 bg-emerald-500/10",
-    text: "text-emerald-600 dark:text-emerald-400",
-    title: "This budget can pay for itself",
+    text: "text-emerald-800 dark:text-emerald-300",
+    title: "Sales are projected to cover your ad costs",
   },
   thin: {
     box: "border-amber-500/40 bg-amber-500/10",
-    text: "text-amber-600 dark:text-amber-400",
+    text: "text-amber-900 dark:text-amber-300",
     title: "Close to break-even",
   },
   losing: {
     box: "border-red-500/40 bg-red-500/10",
-    text: "text-red-600 dark:text-red-400",
-    title: "At these numbers, the ads lose money",
+    text: "text-red-800 dark:text-red-300",
+    title: "Ad costs are projected to exceed profit from sales",
   },
 } as const;
 
-const AgencyCalculator = () => {
+function useCalculatorShare() {
+  const [copied, setCopied] = useState(false);
+  const copyTimer = useRef<number>();
+
+  useEffect(() => () => window.clearTimeout(copyTimer.current), []);
+
+  const copyLink = async (query: string) => {
+    const url = `${window.location.origin}${window.location.pathname}?${query}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt("Copy this link:", url);
+    }
+    track("calculator_share");
+  };
+
+  return { copied, copyLink, clearCopied: () => setCopied(false) };
+}
+
+type PlanFields = Record<PlanKey, string>;
+
+const PLAN_EXAMPLE: PlanFields = { planBudget: "45,000", planSale: "8,000", planCost: "4,000" };
+const formatAmount = (amount: number) => `KES ${inputFormat.format(amount)}`;
+
+function planSearch(fields: PlanFields) {
+  const params = new URLSearchParams({ mode: "targets" });
+  for (const field of PLAN_KEYS) {
+    const amount = readNumber(field, fields[field]);
+    if (amount !== null) params.set(PLAN_QUERY[field], String(amount));
+  }
+  return params;
+}
+
+function BudgetTargets() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [fields, setFields] = useState<PlanFields>(() => {
+    const read = (field: PlanKey) => {
+      const amount = readNumber(field, searchParams.get(PLAN_QUERY[field]) ?? "");
+      return amount === null ? "" : inputFormat.format(amount);
+    };
+    return { planBudget: read("planBudget"), planSale: read("planSale"), planCost: read("planCost") };
+  });
+  const [showExample, setShowExample] = useState(false);
+  const [showCost, setShowCost] = useState(() => fields.planCost !== "");
+  const { copied, copyLink, clearCopied } = useCalculatorShare();
+  const interacted = useRef(false);
+  const budget = readNumber("planBudget", fields.planBudget);
+  const sale = readNumber("planSale", fields.planSale);
+  const cost = readNumber("planCost", fields.planCost);
+  const invalid = PLAN_KEYS.some((field) => fields[field].trim() !== "" && readNumber(field, fields[field]) === null);
+  const targets = !invalid && budget !== null && sale !== null ? calculateSalesTargets(budget, sale, cost) : null;
+
+  const savePlan = (values: PlanFields) => {
+    const serialized = planSearch(values);
+    const next = new URLSearchParams(searchParams);
+    for (const key of Object.values(PLAN_QUERY)) {
+      const value = serialized.get(key);
+      if (value === null) next.delete(key);
+      else next.set(key, value);
+    }
+    if (next.toString() !== searchParams.toString()) setSearchParams(next, { replace: true });
+  };
+
+  const trackPlanUse = () => {
+    if (interacted.current) return;
+    interacted.current = true;
+    track("calculator_used", { mode: "targets" });
+  };
+
+  const changeField = (field: PlanKey, text: string) => {
+    setFields((previous) => ({ ...previous, [field]: text }));
+    setShowExample(false);
+    clearCopied();
+    if (readNumber(field, text) !== null) trackPlanUse();
+  };
+
+  const commitField = (field: PlanKey) => {
+    const amount = readNumber(field, fields[field]);
+    if (amount === null && fields[field].trim() !== "") return;
+    const next = { ...fields, [field]: amount === null ? "" : inputFormat.format(amount) };
+    setFields(next);
+    savePlan(next);
+  };
+
+  const loadExample = () => {
+    setFields(PLAN_EXAMPLE);
+    setShowExample(true);
+    setShowCost(true);
+    clearCopied();
+    savePlan(PLAN_EXAMPLE);
+    trackPlanUse();
+  };
+
+  return (
+    <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
+      <section aria-labelledby="plan-inputs" className="min-w-0 rounded-2xl border border-border bg-card p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-3">
+          <h2 id="plan-inputs" className="font-display text-xl font-semibold sm:text-2xl">Your numbers</h2>
+          <Button type="button" variant="ghost" onClick={loadExample} disabled={showExample} className="h-11 px-2 text-primary">
+            {showExample ? "Example loaded" : "Try an example"}
+          </Button>
+        </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <NumberField
+            field="planBudget"
+            label="Monthly ad budget"
+            unit="KES"
+            value={budget}
+            draft={fields.planBudget}
+            onChange={changeField}
+            onBlur={commitField}
+            hint="How much you plan to spend on ads in a month."
+            allowEmpty
+          />
+          <NumberField
+            field="planSale"
+            label="What a typical sale brings in"
+            unit="KES"
+            value={sale}
+            draft={fields.planSale}
+            onChange={changeField}
+            onBlur={commitField}
+            hint="What a customer pays for one order or booking."
+            allowEmpty
+          />
+        </div>
+        <details
+          open={showCost}
+          onToggle={(event) => setShowCost(event.currentTarget.open)}
+          className="group mt-4 border-t border-border"
+        >
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-sm py-2 text-sm font-medium text-primary [&::-webkit-details-marker]:hidden">
+            {cost === null ? "Add product or service costs (optional)" : `Cost per sale before ads · ${formatAmount(cost)}`}
+            <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <NumberField
+            field="planCost"
+            label="What a sale costs you to deliver"
+            unit="KES"
+            value={cost}
+            draft={fields.planCost}
+            onChange={changeField}
+            onBlur={commitField}
+            hint="Include the product, labour or delivery costs you pay for that sale."
+            allowEmpty
+          />
+        </details>
+      </section>
+
+      <section aria-labelledby="plan-results" className="min-w-0 rounded-2xl border border-border bg-card p-4 sm:p-6">
+        <h2 id="plan-results" className="font-display text-xl font-semibold sm:text-2xl">Your sales target</h2>
+        <div role="status" className="mt-3">
+          {targets ? (
+            <>
+              <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
+                <p className="text-sm font-medium text-muted-foreground">
+                  {targets.breakEven ? "Monthly sales to cover your ad spend and fulfilment" : "Monthly sales to match your ad budget in revenue"}
+                </p>
+                <p className="mt-1 break-words font-display text-3xl font-bold tabular-nums">
+                  {inputFormat.format(targets.breakEven?.sales ?? targets.salesToMatchSpend)}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  {targets.breakEven
+                    ? `Each sale leaves ${formatAmount(targets.breakEven.maxAdCostPerSale)} after fulfilment.`
+                    : `These sales would bring in ${formatAmount(targets.revenueFromTarget)} before fulfilment costs.`}
+                </p>
+              </div>
+              {targets.breakEven ? (
+                <div className="mt-3 rounded-xl border border-border p-4">
+                  <p className="text-sm text-muted-foreground">Most you can spend on ads to get one sale</p>
+                  <p className="mt-1 font-display text-xl font-semibold tabular-nums">{formatAmount(targets.breakEven.maxAdCostPerSale)}</p>
+                </div>
+              ) : (
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  {cost === null
+                    ? "Add your fulfilment cost if you want to see how many sales cover both fulfilment and ads."
+                    : "Your fulfilment cost uses up the full sale amount or more. Each sale needs money left over to pay for ads."}
+                </p>
+              )}
+              <p className="mt-3 text-sm text-muted-foreground">Use this target to judge how your campaign performs once it runs.</p>
+            </>
+          ) : (
+            <p className="rounded-xl border border-border bg-background/50 p-4 text-sm leading-relaxed text-muted-foreground">
+              {invalid
+                ? "Check the amounts you've entered to update your target."
+                : "Enter a monthly ad budget and the value of a typical sale to see your target."}
+            </p>
+          )}
+        </div>
+        {targets && (
+          <Button type="button" variant="ghost" onClick={() => copyLink(planSearch(fields).toString())} className="mt-2 h-11 px-2 text-primary">
+            {copied ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
+            {copied ? "Link copied" : "Copy budget plan link"}
+          </Button>
+        )}
+        <span role="status" className="sr-only">{copied ? "Budget plan link copied." : ""}</span>
+      </section>
+    </div>
+  );
+}
+
+const ForecastCalculator = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [inputs, setInputs] = useState<CalcInputs>(() => inputsFromSearch(searchParams));
-  const [copied, setCopied] = useState(false);
+  const [drafts, setDrafts] = useState<NumberDrafts>({});
+  const { copied, copyLink, clearCopied } = useCalculatorShare();
   const interacted = useRef(false);
-  const result = useMemo(() => calculate(inputs), [inputs]);
+  const result = calculate(inputs);
+  const invalidField = NUMBER_KEYS.find((field) => {
+    const draft = drafts[field];
+    return draft !== undefined && readNumber(field, draft) === null;
+  });
+  const isExample = inputsToSearch(inputs) === inputsToSearch(DEFAULT_INPUTS);
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
+  const saveScenario = (scenario: CalcInputs) => {
+    const serialized = inputsToSearch(scenario);
+    if (serialized === inputsToSearch(inputsFromSearch(searchParams))) return;
+    const next = new URLSearchParams(searchParams);
+    new URLSearchParams(serialized).forEach((value, key) => next.set(key, value));
+    setSearchParams(next, { replace: true });
+  };
 
-  const update = (patch: Partial<CalcInputs>) => {
+  const update = (patch: Partial<CalcInputs>, save = true) => {
     const next = { ...inputs, ...patch };
     setInputs(next);
-    // Keeps the scenario in the address bar so it can be shared or bookmarked.
-    setSearchParams(inputsToSearch(next), { replace: true });
+    clearCopied();
+    if (save) saveScenario(next);
     if (!interacted.current) {
       interacted.current = true;
       track("calculator_used", { platform: next.platform });
     }
   };
 
-  const shareUrl = () => `${window.location.origin}${window.location.pathname}?${inputsToSearch(inputs)}`;
+  const changeNumber = (field: NumberKey, text: string) => {
+    setDrafts((previous) => ({ ...previous, [field]: text }));
+    const number = readNumber(field, text);
+    if (number !== null && number !== inputs[field]) update({ [field]: number }, false);
+  };
 
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl());
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      window.prompt("Copy this link:", shareUrl());
-    }
-    track("calculator_share");
+  const commitNumber = (field: NumberKey) => {
+    const draft = drafts[field];
+    if (draft === undefined || readNumber(field, draft) === null) return;
+    setDrafts((previous) => ({ ...previous, [field]: undefined }));
+    saveScenario(inputs);
+  };
+
+  const resetExample = () => {
+    setDrafts({});
+    update(DEFAULT_INPUTS);
+  };
+
+  const goTo = (id: string) => {
+    const target = document.getElementById(id);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "start" });
   };
 
   const whatsappText = [
@@ -179,19 +444,307 @@ const AgencyCalculator = () => {
   const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappText)}`;
 
   const verdict = VERDICT_STYLE[result.verdict];
+  const netLabel = result.net < 0 ? "Estimated monthly loss" : "Estimated monthly profit";
+  const netAmount = formatKes(Math.abs(result.net));
+  const breakEvenCpl = Math.floor(result.breakEvenCpl * 100) / 100;
   const belowFloor = result.metaDailySpend !== null && result.metaDailySpend < META_DAILY_FLOOR;
+  return (
+    <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
+      <section aria-labelledby="calc-inputs" className="min-w-0">
+        <div className="sticky top-14 z-20 mb-3 flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-2 shadow-sm lg:hidden">
+          <div className="min-w-0">
+            <p className="text-xs text-muted-foreground">{invalidField ? "Last valid estimate" : netLabel}</p>
+            <p className={cn("break-words font-display text-lg font-bold leading-tight tabular-nums", verdict.text)}>
+              {netAmount}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            className="h-11 shrink-0 px-2 text-primary"
+            onClick={() => goTo(invalidField ? `calc-${invalidField}` : "calc-results")}
+          >
+            {invalidField ? "Check inputs" : "View results"}
+            <ArrowDown aria-hidden="true" />
+          </Button>
+        </div>
+
+        <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-x-2">
+            <h2 id="calc-inputs" tabIndex={-1} className="!scroll-mt-40 font-display text-xl font-semibold sm:text-2xl">
+              Your numbers
+            </h2>
+            <Button
+              type="button"
+              variant="ghost"
+              className="h-11 px-1.5 text-muted-foreground hover:text-foreground"
+              disabled={isExample && !invalidField}
+              onClick={resetExample}
+            >
+              <RotateCcw aria-hidden="true" /> Reset to example
+            </Button>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            {isExample ? "These are example figures. Replace them with numbers from your own ads." : "Edit any figure to update your estimate."}
+          </p>
+
+          <fieldset className="mt-6 min-w-0 space-y-4">
+            <legend className="font-display text-base font-semibold text-primary">Ad campaign</legend>
+            <fieldset className="min-w-0">
+              <legend className="text-sm font-semibold">Ad platform</legend>
+              <div className="mt-1.5 grid grid-cols-3 gap-2">
+                {PLATFORM_OPTIONS.map(({ value, label }) => (
+                  <label key={value} className="relative cursor-pointer">
+                    <input
+                      type="radio"
+                      name="calc-platform"
+                      value={value}
+                      className="peer sr-only"
+                      checked={inputs.platform === value}
+                      onChange={() => update({ platform: value })}
+                    />
+                    <span className="flex h-full min-h-12 items-center justify-center rounded-lg border border-input bg-background px-2 py-2 text-center text-sm font-medium leading-snug hover:border-primary/60 peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:font-semibold peer-checked:text-primary peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring">
+                      {label}
+                    </span>
+                  </label>
+                ))}
+              </div>
+              {inputs.platform === "both" && (
+                <p className="mt-1.5 text-sm text-muted-foreground">The estimate splits spending evenly between platforms.</p>
+              )}
+            </fieldset>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <NumberField
+                field="budget"
+                label="Monthly ad budget"
+                unit="KES"
+                value={inputs.budget}
+                draft={drafts.budget}
+                onChange={changeNumber}
+                onBlur={commitNumber}
+                hint={`About ${formatKes(inputs.budget / 30)} a day in ad spend.`}
+              />
+              <NumberField
+                field="costPerLead"
+                label="Cost per enquiry"
+                unit="KES"
+                value={inputs.costPerLead}
+                draft={drafts.costPerLead}
+                onChange={changeNumber}
+                onBlur={commitNumber}
+                hint="What you pay for a call, form or message. Use an estimate if unsure."
+              />
+            </div>
+
+            <div className="flex min-h-14 items-center justify-between gap-3 rounded-lg border border-border px-3 py-2">
+              <div>
+                <Label htmlFor="calc-fee" className="cursor-pointer text-sm font-semibold">
+                  Include ad management fee
+                </Label>
+                <p id="calc-fee-hint" className="mt-0.5 text-sm leading-snug text-muted-foreground">
+                  From {formatKes(MANAGEMENT_FEE[inputs.platform])} per month
+                </p>
+              </div>
+              <Switch
+                id="calc-fee"
+                aria-describedby="calc-fee-hint"
+                checked={inputs.includeFee}
+                onCheckedChange={(includeFee) => update({ includeFee })}
+                className="relative after:absolute after:-inset-y-3 after:inset-x-0 after:content-['']"
+              />
+            </div>
+          </fieldset>
+
+          <div className="my-5 border-t border-border" />
+
+          <fieldset className="min-w-0">
+            <legend className="font-display text-base font-semibold text-primary">Your sales</legend>
+            <div className="mt-3 grid gap-4 sm:grid-cols-2">
+              <NumberField
+                field="leadsPerSale"
+                label="Enquiries per sale"
+                value={inputs.leadsPerSale}
+                draft={drafts.leadsPerSale}
+                onChange={changeNumber}
+                onBlur={commitNumber}
+                hint={`About 1 sale for every ${inputFormat.format(inputs.leadsPerSale)} enquiries.`}
+              />
+              <NumberField
+                field="saleValue"
+                label="Average sale"
+                unit="KES"
+                value={inputs.saleValue}
+                draft={drafts.saleValue}
+                onChange={changeNumber}
+                onBlur={commitNumber}
+                hint="What a customer usually spends on one purchase."
+              />
+              <NumberField
+                field="marginPct"
+                label="Profit margin before ads"
+                unit="%"
+                value={inputs.marginPct}
+                draft={drafts.marginPct}
+                onChange={changeNumber}
+                onBlur={commitNumber}
+                hint="The share you keep after delivering the product or service."
+              />
+            </div>
+          </fieldset>
+        </div>
+      </section>
+
+      <section aria-labelledby="calc-results" className="min-w-0 rounded-2xl border border-border bg-card p-4 sm:p-6 lg:sticky lg:top-20">
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <h2 id="calc-results" tabIndex={-1} className="scroll-mt-20 font-display text-2xl font-semibold">
+            Your estimate
+          </h2>
+          <Button
+            type="button"
+            variant="ghost"
+            className="h-11 px-2 text-primary lg:hidden"
+            onClick={() => goTo(invalidField ? `calc-${invalidField}` : "calc-inputs")}
+          >
+            Edit numbers
+          </Button>
+        </div>
+
+        <div className={cn("mt-3 rounded-xl border p-4 sm:p-5", verdict.box)}>
+          <p className="text-sm font-medium text-muted-foreground">
+            {invalidField ? `Last valid estimate · ${netLabel.toLowerCase()}` : netLabel}
+          </p>
+          <p className={cn("mt-1 break-words font-display text-3xl font-bold tabular-nums sm:text-4xl", verdict.text)}>
+            {netAmount}
+          </p>
+          <p className={cn("mt-1 text-sm font-medium", verdict.text)}>{verdict.title}</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            After {formatKes(inputs.budget)} in ad spend
+            {result.fee > 0 ? ` and ${formatKes(result.fee)} in management fees` : ""}.
+          </p>
+        </div>
+
+        <p role="status" className={cn(invalidField ? "mt-3 text-sm text-red-700 dark:text-red-300" : "sr-only")}>
+          {invalidField ? "Enter a valid value to update your estimate." : `${netLabel}: ${netAmount}.`}
+        </p>
+
+        <dl className="mt-4 grid grid-cols-2 divide-x divide-border rounded-xl border border-border">
+          <div className="min-w-0 p-3 sm:px-4">
+            <dt className="text-sm text-muted-foreground">Enquiries per month</dt>
+            <dd className="mt-0.5 break-words font-display text-xl font-semibold tabular-nums">{formatEstimate(result.leads)}</dd>
+          </div>
+          <div className="min-w-0 p-3 sm:px-4">
+            <dt className="text-sm text-muted-foreground">Sales per month</dt>
+            <dd className="mt-0.5 break-words font-display text-xl font-semibold tabular-nums">{formatEstimate(result.sales)}</dd>
+          </div>
+        </dl>
+
+        <div className="mt-4 rounded-xl border border-border p-4">
+          <h3 className="text-sm font-semibold">What you can afford per enquiry</h3>
+          <p className="mt-1 break-words font-display text-xl font-semibold tabular-nums">
+            {breakEvenCpl < 0.01 ? "Below KES 0.01" : `Up to KES ${inputFormat.format(breakEvenCpl)}`}
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            To cover your ad costs. Your estimate uses KES {inputFormat.format(inputs.costPerLead)} per enquiry.
+          </p>
+        </div>
+
+        {belowFloor && (
+          <div className="mt-4 flex gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-800 dark:text-amber-300" aria-hidden="true" />
+            <p>
+              About {formatKes(result.metaDailySpend ?? 0)} a day goes to Meta, below the {formatKes(META_DAILY_FLOOR)} starting point per ad set.{" "}
+              <Link
+                to="/agency/blog/how-much-should-a-kenyan-sme-spend-on-meta-ads"
+                className="font-semibold text-primary underline underline-offset-2"
+              >
+                Read the Meta budget guide
+              </Link>
+            </p>
+          </div>
+        )}
+
+        <details className="group mt-4 rounded-xl border border-border">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-2 text-sm font-semibold hover:bg-muted/30 [&::-webkit-details-marker]:hidden">
+            Full breakdown
+            <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <div className="border-t border-border px-4 pb-4">
+            <dl className="divide-y divide-border">
+              <ResultLine label="Monthly ad costs including selected fees" value={formatKes(result.totalCost)} />
+              <ResultLine label="Monthly sales revenue" value={formatKes(result.revenue)} />
+              <ResultLine label={`Profit from sales at ${inputFormat.format(inputs.marginPct)}% margin`} value={formatKes(result.grossProfit)} />
+              <ResultLine label="Ad spend per sale" value={formatKes(result.costPerSale)} />
+              <ResultLine label="Revenue per shilling of ad spend" value={`${formatEstimate(result.roas)}×`} />
+            </dl>
+            <h3 className="mt-3 border-t border-border pt-3 text-sm font-semibold">Other ways to break even</h3>
+            <ul className="mt-2 list-disc space-y-1.5 pl-4 text-sm text-muted-foreground">
+              <li>
+                {result.breakEvenLeadsPerSale >= 1
+                  ? `Make at least 1 sale per ${inputFormat.format(Math.floor(result.breakEvenLeadsPerSale))} enquiries.`
+                  : "Even a sale from every enquiry would fall short at this sale value and cost."}
+              </li>
+              <li>Average sale of at least {formatKes(Math.ceil(result.breakEvenSaleValue))}.</li>
+            </ul>
+          </div>
+        </details>
+
+        <p className="mt-4 text-sm text-muted-foreground">Actual results depend on your market, offer and ads.</p>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-2 text-sm">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => copyLink(inputsToSearch(inputs))}
+            disabled={Boolean(invalidField)}
+            className="h-11 px-2 text-primary"
+          >
+            {copied ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
+            {copied ? "Link copied" : "Copy estimate link"}
+          </Button>
+          <a
+            href={invalidField ? undefined : whatsappUrl}
+            aria-disabled={invalidField ? true : undefined}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track-location="ad_budget_calculator"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-sm font-medium text-muted-foreground hover:text-foreground aria-disabled:opacity-50"
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden="true" /> Share on WhatsApp
+          </a>
+          <a
+            href={CALENDLY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track-location="ad_budget_calculator"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-sm font-medium text-muted-foreground hover:text-foreground"
+          >
+            <Calendar className="h-4 w-4" aria-hidden="true" /> Book a free call
+          </a>
+        </div>
+        <span role="status" className="sr-only">{copied ? "Estimate link copied." : ""}</span>
+      </section>
+    </div>
+  );
+};
+
+const AgencyCalculator = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const mode = searchParams.get("mode");
+  const showForecast = mode === "forecast" || (mode !== "targets" && FORECAST_QUERY.some((key) => searchParams.has(key)));
   const reading = CALCULATOR_READING.map((slug) => blogPosts.find((p) => p.slug === slug)).filter(
     (p): p is BlogPost => Boolean(p),
   );
-  const costBar = Math.min(100, (result.totalCost / Math.max(result.totalCost, result.grossProfit)) * 100);
-  const profitBar = Math.min(100, (result.grossProfit / Math.max(result.totalCost, result.grossProfit)) * 100);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   return (
     <>
       <Seo {...calculatorHead()} />
       <SiteHeader />
-      <div className="min-h-screen bg-background text-foreground">
-        <div className="mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-8 sm:pt-32">
+      <main className="agency-page min-h-screen bg-background text-foreground">
+        <div className="mx-auto max-w-6xl px-4 pb-24 pt-20 sm:px-8 sm:pt-24">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <Link to="/" className="inline-flex items-center gap-2 transition-colors hover:text-primary">
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -201,290 +754,37 @@ const AgencyCalculator = () => {
             <span>Ad Budget Calculator</span>
           </nav>
 
-          <header className="mt-10 max-w-3xl">
-            <p className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-primary">
-              <Calculator className="h-4 w-4" aria-hidden="true" /> Free tool
-            </p>
-            <h1 className="font-display mt-4 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+          <header className="mt-5 max-w-3xl sm:mt-8">
+            <h1 className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
               {CALCULATOR_TITLE}
             </h1>
-            <p className="mt-5 text-lg leading-relaxed text-muted-foreground">{CALCULATOR_INTRO}</p>
+            <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">{CALCULATOR_INTRO}</p>
           </header>
 
-          <div className="mt-12 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start">
-            {/* Inputs */}
-            <section aria-labelledby="calc-inputs" className="surface-card rounded-2xl p-5 sm:p-7">
-              <h2 id="calc-inputs" className="font-display text-xl font-semibold">
-                Your numbers
-              </h2>
-
-              <fieldset className="mt-6">
-                <legend className="text-sm font-medium">Where will you advertise?</legend>
-                <div className="mt-2 grid grid-cols-3 gap-2">
-                  {PLATFORMS.map((p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      aria-pressed={inputs.platform === p}
-                      onClick={() => update({ platform: p })}
-                      className={cn(
-                        "rounded-lg border px-2 py-2.5 text-xs font-semibold transition-colors sm:text-sm",
-                        inputs.platform === p
-                          ? "border-primary bg-primary/10 text-primary"
-                          : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground",
-                      )}
-                    >
-                      {p === "meta" ? "Meta" : p === "google" ? "Google" : "Both"}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-
-              <div className="mt-6 space-y-6">
-                <div>
-                  <NumberField
-                    id="calc-budget"
-                    label="Monthly ad budget"
-                    prefix="KES"
-                    value={inputs.budget}
-                    min={LIMITS.budget.min}
-                    max={LIMITS.budget.max}
-                    onChange={(budget) => update({ budget })}
-                    hint={`About ${formatKes(inputs.budget / 30)} a day. Paid directly to the platform.`}
-                  />
-                  <Slider
-                    className="mt-3"
-                    aria-label="Monthly ad budget"
-                    min={5_000}
-                    max={500_000}
-                    step={5_000}
-                    value={[Math.min(inputs.budget, 500_000)]}
-                    onValueChange={([budget]) => update({ budget })}
-                  />
-                </div>
-
-                <NumberField
-                  id="calc-cpl"
-                  label="Cost per lead"
-                  prefix="KES"
-                  value={inputs.costPerLead}
-                  min={LIMITS.costPerLead.min}
-                  max={LIMITS.costPerLead.max}
-                  onChange={(costPerLead) => update({ costPerLead })}
-                  hint="A lead is an enquiry: a call, form or WhatsApp message. Don't know yours yet? Start with a test figure."
-                />
-
-                <NumberField
-                  id="calc-n"
-                  label="How many leads does it take to win one customer?"
-                  prefix="1 in"
-                  suffix="leads buys"
-                  value={inputs.leadsPerSale}
-                  min={LIMITS.leadsPerSale.min}
-                  max={LIMITS.leadsPerSale.max}
-                  onChange={(leadsPerSale) => update({ leadsPerSale })}
-                />
-
-
-                <NumberField
-                  id="calc-sale"
-                  label="Average sale value"
-                  prefix="KES"
-                  value={inputs.saleValue}
-                  min={LIMITS.saleValue.min}
-                  max={LIMITS.saleValue.max}
-                  onChange={(saleValue) => update({ saleValue })}
-                  hint="What one customer spends with you. Use the lifetime value if customers come back."
-                />
-
-                <div>
-                  <div className="flex items-baseline justify-between">
-                    <Label htmlFor="calc-margin" className="text-sm font-medium">
-                      Profit margin on a sale
-                    </Label>
-                    <span className="font-semibold">{inputs.marginPct}%</span>
-                  </div>
-                  <Slider
-                    id="calc-margin"
-                    className="mt-3"
-                    aria-label="Profit margin on a sale"
-                    min={LIMITS.marginPct.min}
-                    max={LIMITS.marginPct.max}
-                    step={1}
-                    value={[inputs.marginPct]}
-                    onValueChange={([marginPct]) => update({ marginPct })}
-                  />
-                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                    What you keep after the cost of the product or service. 50% is only a starting point, so set
-                    your own.
-                  </p>
-                </div>
-
-                <div className="flex items-start justify-between gap-4 rounded-xl border border-border p-4">
-                  <div>
-                    <Label htmlFor="calc-fee" className="text-sm font-medium">
-                      Include management fee
-                    </Label>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      My fee for {PLATFORM_LABEL[inputs.platform]} starts at{" "}
-                      {formatKes(MANAGEMENT_FEE[inputs.platform])}/month.
-                    </p>
-                  </div>
-                  <Switch
-                    id="calc-fee"
-                    checked={inputs.includeFee}
-                    onCheckedChange={(includeFee) => update({ includeFee })}
-                  />
-                </div>
-              </div>
-            </section>
-
-            {/* Results */}
-            <section
-              aria-labelledby="calc-results"
-              aria-live="polite"
-              className="surface-card rounded-2xl p-5 sm:p-7 lg:sticky lg:top-28"
-            >
-              <h2 id="calc-results" className="sr-only">
-                Results
-              </h2>
-
-              <div className={cn("rounded-xl border p-5", verdict.box)}>
-                <p className={cn("text-sm font-semibold", verdict.text)}>{verdict.title}</p>
-                <p className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">
-                  Estimated net profit per month
-                </p>
-                <p className={cn("mt-1 font-display text-4xl font-bold sm:text-5xl", verdict.text)}>
-                  {formatKes(result.net)}
-                </p>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  After {formatKes(inputs.budget)} ad spend
-                  {result.fee > 0 ? ` and a ${formatKes(result.fee)} management fee` : ""}.
-                </p>
-              </div>
-
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
-                <Stat label="Leads" value={formatOne(result.leads)} sub="per month" />
-                <Stat label="Customers" value={formatOne(result.sales)} sub="per month" />
-                <Stat label="Revenue" value={formatKes(result.revenue)} sub="per month" />
-                <Stat label="Cost per customer" value={formatKes(result.costPerSale)} sub="in ad spend" />
-                <Stat label="Return on ad spend" value={`${result.roas.toFixed(1)}x`} sub="revenue ÷ ad spend" />
-                <Stat label="Profit from sales" value={formatKes(result.grossProfit)} sub={`at ${inputs.marginPct}% margin`} />
-              </div>
-
-              <div className="mt-6 space-y-3" aria-hidden="true">
-                <div>
-                  <div className="flex justify-between text-xs text-muted-foreground">
-                    <span>What you pay</span>
-                    <span>{formatKes(result.totalCost)}</span>
-                  </div>
-                  <div className="mt-1 h-2.5 rounded-full bg-muted">
-                    <div className="h-full rounded-full bg-foreground/60" style={{ width: `${costBar}%` }} />
-                  </div>
-                </div>
-                <div>
-                  <div className="flex justify-between text-xs text-muted-foreground">
-                    <span>Profit it brings in</span>
-                    <span>{formatKes(result.grossProfit)}</span>
-                  </div>
-                  <div className="mt-1 h-2.5 rounded-full bg-muted">
-                    <div className="h-full rounded-full bg-gradient-orange-horizontal" style={{ width: `${profitBar}%` }} />
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-6 rounded-xl border border-border p-4">
-                <p className="text-sm font-semibold">To break even, you need any one of these</p>
-                <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-                  <li className="flex gap-2">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                    <span>
-                      A cost per lead of <strong className="text-foreground">{formatKes(result.breakEvenCpl)}</strong>{" "}
-                      or less
-                    </span>
-                  </li>
-                  <li className="flex gap-2">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                    {result.breakEvenLeadsPerSale >= 1 ? (
-                      <span>
-                        At least <strong className="text-foreground">1 in {formatOne(result.breakEvenLeadsPerSale)}</strong>{" "}
-                        leads buying
-                      </span>
-                    ) : (
-                      <span>
-                        A better close rate alone won't fix it: even if{" "}
-                        <strong className="text-foreground">every lead bought</strong>, sales wouldn't cover the cost
-                      </span>
-                    )}
-                  </li>
-                  <li className="flex gap-2">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                    <span>
-                      An average sale of <strong className="text-foreground">{formatKes(result.breakEvenSaleValue)}</strong>{" "}
-                      or more
-                    </span>
-                  </li>
-                </ul>
-              </div>
-
-              {belowFloor && (
-                <div className="mt-4 flex gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-                  <p>
-                    About {formatKes(result.metaDailySpend ?? 0)} a day reaches Meta
-                    {inputs.platform === "both" ? " (assuming an even split)" : ""}. Below{" "}
-                    {formatKes(META_DAILY_FLOOR)} a day per ad set, Meta learns too slowly to give reliable results.{" "}
-                    <Link
-                      to="/agency/blog/how-much-should-a-kenyan-sme-spend-on-meta-ads"
-                      className="font-semibold text-primary hover:underline"
-                    >
-                      Why the floor matters
-                    </Link>
-                  </p>
-                </div>
-              )}
-
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-track-location="ad_budget_calculator"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-                >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" /> Send me these numbers
-                </a>
-                <a
-                  href={CALENDLY_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-track-location="ad_budget_calculator"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-                >
-                  <Calendar className="h-4 w-4" aria-hidden="true" /> Book a free strategy call
-                </a>
-              </div>
-              <button
-                type="button"
-                onClick={copyLink}
-                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
-              >
-                {copied ? (
-                  <>
-                    <Check className="h-4 w-4 text-primary" aria-hidden="true" /> Link copied
-                  </>
-                ) : (
-                  <>
-                    <Link2 className="h-4 w-4" aria-hidden="true" /> Copy a link to these numbers
-                  </>
-                )}
-              </button>
-              <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-                Estimates from the numbers you entered, not a promise of results. Real costs depend on your market,
-                offer and creative.
-              </p>
-            </section>
-          </div>
+          <Tabs
+            value={showForecast ? "forecast" : "targets"}
+            onValueChange={(value) => {
+              const next = new URLSearchParams(searchParams);
+              next.set("mode", value);
+              setSearchParams(next, { replace: true });
+            }}
+            className="mt-6 sm:mt-8"
+          >
+            <TabsList aria-label="Calculator mode" className="grid h-auto w-full max-w-md grid-cols-2 gap-1 rounded-xl border border-border bg-card">
+              <TabsTrigger value="targets" className="min-h-11 rounded-lg px-1 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                Plan a budget
+              </TabsTrigger>
+              <TabsTrigger value="forecast" className="min-h-11 rounded-lg px-1 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                Detailed forecast
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="targets" forceMount className="mt-4 data-[state=inactive]:hidden">
+              <BudgetTargets />
+            </TabsContent>
+            <TabsContent value="forecast" forceMount className="mt-4 data-[state=inactive]:hidden">
+              <ForecastCalculator />
+            </TabsContent>
+          </Tabs>
 
           {/* How it works */}
           <section className="mx-auto mt-24 max-w-3xl">
@@ -536,7 +836,7 @@ const AgencyCalculator = () => {
             </section>
           )}
         </div>
-      </div>
+      </main>
       <Footer />
     </>
   );

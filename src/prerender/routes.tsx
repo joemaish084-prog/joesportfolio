@@ -558,9 +558,9 @@ export function getPrerenderRoutes(): PrerenderRoute[] {
         <h1>{CALCULATOR_TITLE}</h1>
         <p>{CALCULATOR_INTRO}</p>
         <p>
-          Enter your monthly ad budget, cost per lead, how many leads it takes to win a customer, your average sale
-          and your margin. The calculator shows the leads, customers, revenue and net profit to expect, and the cost
-          per lead you can afford to break even.
+          Start with your monthly ad budget and typical sale amount. Add what it costs to deliver a sale to find
+          the sales you need to cover both costs. If you already know your cost per lead, use the detailed forecast
+          to estimate enquiries, sales and monthly profit or loss.
         </p>
         <h2>How the calculator works</h2>
         {CALCULATOR_METHOD.map((p) => (

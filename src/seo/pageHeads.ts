@@ -327,7 +327,7 @@ export function calculatorHead(): PageHead {
     title: `${CALCULATOR_TITLE} | Joseph Maina`,
     ogTitle: CALCULATOR_TITLE,
     description:
-      "Free ad budget calculator for Kenyan businesses. See how many leads and customers a Meta or Google Ads budget buys, and the cost per lead you can afford to break even.",
+      "Free ad budget calculator for Kenyan businesses. Find a sales target from your planned spend, or forecast Meta and Google Ads results using your campaign figures.",
     ogDescription: CALCULATOR_INTRO,
     path,
     ...ogCardImage(path, CALCULATOR_TITLE),
