@@ -18,6 +18,7 @@ const AgencyBlogHub = lazy(() => import("./pages/AgencyBlogHub"));
 const AgencyService = lazy(() => import("./pages/AgencyService"));
 const AgencyBlogPost = lazy(() => import("./pages/AgencyBlogPost"));
 const AgencyCalculator = lazy(() => import("./pages/AgencyCalculator"));
+const FreeAdsCheckup = lazy(() => import("./pages/FreeAdsCheckup"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const CookiePolicy = lazy(() => import("./pages/CookiePolicy"));
 const Terms = lazy(() => import("./pages/Terms"));
@@ -141,6 +142,7 @@ const App = ({ hydratePrimary = false }: { hydratePrimary?: boolean }) => {
             {/* Service "money pages". Declared after the blog routes, which are
                 more specific, so /agency/blog is never captured by :service. */}
             <Route path="/agency/:service" element={<AgencyService />} />
+            <Route path="/free-ads-check-up" element={<FreeAdsCheckup />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
             <Route path="/cookie-policy" element={<CookiePolicy />} />
             <Route path="/terms" element={<Terms />} />

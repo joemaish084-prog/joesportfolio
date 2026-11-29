@@ -4,6 +4,7 @@ import { agencyOrganization } from "./agencyHeads";
 import { blogHubs, getHubPosts, getPrimaryHubForPost, type BlogHub } from "@/data/blogHubs";
 import type { ServicePage } from "@/data/servicePages";
 import type { Brand } from "@/data/brands";
+import { freeAdsCheckup } from "@/data/freeAdsCheckup";
 import { CALCULATOR_FAQS, CALCULATOR_INTRO, CALCULATOR_PATH, CALCULATOR_TITLE } from "@/data/adCalculatorContent";
 
 import { SITE_URL, STATIC_HEADS, canonicalUrl, absoluteUrl, ogCardImage, type PageHead } from "./heads";
@@ -282,6 +283,39 @@ export function serviceHead(page: ServicePage, hero?: { src: string; alt: string
           { name: "Services", path: "/agency/services" },
           { name: page.navLabel, path },
         ]),
+      },
+    ],
+  };
+}
+
+export function freeAdsCheckupHead(): PageHead {
+  const { path } = freeAdsCheckup;
+  return {
+    title: freeAdsCheckup.metaTitle,
+    ogTitle: freeAdsCheckup.headline,
+    description: freeAdsCheckup.metaDescription,
+    path,
+    ...ogCardImage(path, freeAdsCheckup.headline),
+    jsonLd: [
+      agencyOrganization,
+      {
+        "@context": "https://schema.org",
+        "@type": "Offer",
+        name: freeAdsCheckup.label,
+        url: canonicalUrl(path),
+        price: 0,
+        priceCurrency: "KES",
+        areaServed: "Kenya",
+        offeredBy: { "@id": agencyOrganization["@id"] },
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: freeAdsCheckup.faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
       },
     ],
   };

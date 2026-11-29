@@ -32,8 +32,11 @@ import {
   brandHead,
   brandingIndexHead,
   calculatorHead,
+  freeAdsCheckupHead,
   serviceHead,
 } from "@/seo/pageHeads";
+import FreeAdsCheckup from "@/pages/FreeAdsCheckup";
+import { freeAdsCheckup } from "@/data/freeAdsCheckup";
 import {
   CALCULATOR_FAQS,
   CALCULATOR_INTRO,
@@ -549,6 +552,15 @@ export function getPrerenderRoutes(): PrerenderRoute[] {
       sitemap: { priority: 0.7, changefreq: "yearly" },
     });
   }
+
+  const checkup = freeAdsCheckupHead();
+  routes.push({
+    path: checkup.path,
+    head: checkup,
+    body: html(<HelmetProvider><StaticRouter location={checkup.path}><FreeAdsCheckup /></StaticRouter></HelmetProvider>),
+    card: { eyebrow: "Free offer", title: freeAdsCheckup.headline, meta: "Your check-up on WhatsApp within 24 hours" },
+    sitemap: { priority: 0.9, changefreq: "monthly", lastmod: freeAdsCheckup.updated },
+  });
 
   const calculator = calculatorHead();
   routes.push({

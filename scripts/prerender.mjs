@@ -48,6 +48,7 @@ const initialRouteModules = {
   "/agency/pricing": "src/pages/Agency.tsx",
   "/agency/contact": "src/pages/Agency.tsx",
   "/work/case-studies": "src/pages/WorkCaseStudies.tsx",
+  "/free-ads-check-up": "src/pages/FreeAdsCheckup.tsx",
 };
 
 // Discover the initial route in parallel with the app, without preloading other

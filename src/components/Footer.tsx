@@ -29,6 +29,7 @@ const agencyServices = [
   { name: "Lead Generation", href: "/agency/lead-generation" },
   { name: "Digital Marketing for SMEs", href: "/agency/digital-marketing-kenya" },
   { name: "Free Marketing Audit", href: "/agency/digital-marketing-audit" },
+  { name: "Free Ads Check-Up", href: "/free-ads-check-up" },
   { name: "Ad Budget Calculator", href: "/agency/ad-budget-calculator" },
   { name: "Book a Free Strategy Call", href: "/agency/contact" },
 ];
