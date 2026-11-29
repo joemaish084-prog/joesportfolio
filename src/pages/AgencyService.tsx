@@ -49,8 +49,11 @@ function OtherContactOptions({ slug, name, briefIsPrimary, className = "" }: { s
 }
 
 /** The page's main booking button: an external link (Calendly) or an in-site route. */
-function PrimaryCta({ cta, className = "" }: { cta: ServicePage["cta"]; className?: string }) {
-  const classes = `inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 ${className}`;
+function PrimaryCta({ cta, outline = false, className = "" }: { cta: ServicePage["cta"]; outline?: boolean; className?: string }) {
+  const look = outline
+    ? "border border-foreground/25 bg-transparent text-foreground transition-colors hover:border-primary hover:text-primary"
+    : "bg-primary text-primary-foreground transition-opacity hover:opacity-90";
+  const classes = `inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold ${look} ${className}`;
   const content = (
     <>
       {cta.label}
@@ -150,17 +153,39 @@ function StandardAgencyServiceContent({ page }: { page: ServicePage }) {
               <page.icon className="h-4 w-4" aria-hidden="true" />
               Service
             </p>
-            {typeSetting
+            {page.hero ? (
+              <>
+                {typeSetting
+                  ? <PairedTitle className="mt-5" main={page.hero.headline} />
+                  : <h1 className="mt-4 text-balance font-display text-3xl font-bold leading-tight tracking-tight sm:text-5xl">{page.hero.headline}</h1>}
+                <p className="mt-4 text-balance text-xl font-semibold leading-snug text-foreground sm:text-2xl">{page.hero.subline}</p>
+              </>
+            ) : typeSetting
               ? <PairedTitle className="mt-5" main={titleMain} accent={titleAccent} />
               : <h1 className="mt-4 text-balance font-display text-3xl font-bold leading-tight tracking-tight sm:text-5xl">{page.name}</h1>}
-            <p className="mt-5 text-lg leading-relaxed text-muted-foreground">{page.standfirst}</p>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <PrimaryCta cta={page.cta} />
-              <div>
-                <p className="text-lg font-bold tracking-tight">{localizePrice(page.price.amount, market)}</p>
-                <p className="text-sm text-muted-foreground">{page.price.note}</p>
+            <p className="mt-5 text-lg leading-relaxed text-muted-foreground">{page.hero?.standfirst ?? page.standfirst}</p>
+            {page.hero ? (
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <a
+                  href={`https://wa.me/254704700160?text=${encodeURIComponent(page.hero.whatsapp.message)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  {page.hero.whatsapp.label}
+                </a>
+                <PrimaryCta cta={page.cta} outline />
               </div>
-            </div>
+            ) : (
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <PrimaryCta cta={page.cta} />
+                <div>
+                  <p className="text-lg font-bold tracking-tight">{localizePrice(page.price.amount, market)}</p>
+                  <p className="text-sm text-muted-foreground">{page.price.note}</p>
+                </div>
+              </div>
+            )}
             <OtherContactOptions slug={page.slug} name={page.name} briefIsPrimary={!page.cta.external} className="mt-3" />
           </header>
           {visuals && <ServiceHeroVisual visuals={visuals} />}
@@ -238,7 +263,7 @@ function StandardAgencyServiceContent({ page }: { page: ServicePage }) {
                 <p className="text-2xl font-bold tracking-tight">{localizePrice(page.price.amount, market)}</p>
                 <p className="mt-2 max-w-xl text-base leading-relaxed text-muted-foreground">
                   {page.price.note}
-                  {page.price.amount.includes("/month") && " No lock-in contracts, and the scope is agreed in your proposal."}
+                  {page.price.amount.includes("/month") && ` ${page.contractTerms ?? "No lock-in contracts"}, and the scope is agreed in your proposal.`}
                 </p>
               </div>
               <Link

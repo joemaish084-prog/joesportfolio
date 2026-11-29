@@ -82,6 +82,20 @@ export interface ServicePage {
   /** Blog post slugs shown as supporting reading. */
   relatedPosts: string[];
   cta: { heading: string; body: string; label: string; href: string; external?: boolean };
+  /**
+   * Optional hero copy for this page only. When set, the hero shows this headline
+   * instead of `name`, a WhatsApp button first, the booking CTA as an outline
+   * button, and no price line. `name` and `standfirst` stay as they are for
+   * listings, schema and blog sidebars.
+   */
+  hero?: {
+    headline: string;
+    subline: string;
+    standfirst: string;
+    whatsapp: { label: string; message: string };
+  };
+  /** Replaces the default "No lock-in contracts" wording in the pricing section. */
+  contractTerms?: string;
   /** True while the page still contains [CONFIRM] markers. Keeps it noindex. */
   draft: boolean;
   /** Open questions for Joseph, surfaced in a review banner on draft pages. */
@@ -180,7 +194,11 @@ export const servicePages: ServicePage[] = [
       role: "PR Agency",
     },
     faqs: [
-      ...SHARED_FAQS,
+      ...SHARED_FAQS.map((faq) =>
+        faq.a.startsWith("No lock-in contracts.")
+          ? { ...faq, a: faq.a.replace("No lock-in contracts.", "3-month minimum, then month-to-month.") }
+          : faq,
+      ),
       {
         q: "How quickly can we get started?",
         a: "After the strategy call and proposal acceptance — we can launch within 3-5 business days.",
@@ -207,6 +225,17 @@ export const servicePages: ServicePage[] = [
       href: CALENDLY_URL,
       external: true,
     },
+    hero: {
+      headline: "Boosting posts but getting no sales?",
+      subline: "I'll find what's wasting your ad money, free, then fix it. For Kenyan businesses.",
+      standfirst:
+        "I help Kenyan businesses generate more leads and sales through paid and organic channels. One person doing the work, no account managers, 3-month minimum, then month-to-month.",
+      whatsapp: {
+        label: "Get my free ads check-up on WhatsApp",
+        message: "Hi Joe, I'd like a free ads check-up for my business:",
+      },
+    },
+    contractTerms: "3-month minimum, then month-to-month",
     draft: false,
     reviewNotes: [],
   },
