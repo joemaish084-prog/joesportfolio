@@ -1,0 +1,27 @@
+/* The slide between agency pages (AgencyPageTransition.tsx). Everything is scoped
+   to the attribute set while it runs, so the theme toggle and the portfolio
+   switch keep their own view transitions. The attribute selector also outranks
+   the unscoped ::view-transition rules in studio.css. */
+
+/* Named parts get their own layer, so they hold still while the page slides. */
+:root[data-page-transition] #root header:is(.sticky, .fixed) { view-transition-name: site-header; }
+:root[data-page-transition] [data-track-location="floating_button"] { view-transition-name: whatsapp-button; }
+:root[data-page-transition] [data-cookie-consent] { view-transition-name: cookie-consent; }
+
+:root[data-page-transition]::view-transition-group(root) {
+  animation-duration: 0.3s;
+}
+/* The old page leaves quickly so two pages of text barely overlap. */
+:root[data-page-transition]::view-transition-old(root) {
+  animation: page-slide-out 0.16s ease-in both;
+}
+:root[data-page-transition]::view-transition-new(root) {
+  animation: page-slide-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+@keyframes page-slide-out {
+  to { opacity: 0; transform: translateX(-60px); }
+}
+@keyframes page-slide-in {
+  from { opacity: 0; transform: translateX(60px); }
+}

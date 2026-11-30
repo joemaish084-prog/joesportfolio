@@ -10,14 +10,9 @@ import { ConversionTracker } from "@/components/ConversionTracker";
 import { PulseTracker } from "@/components/PulseTracker";
 import { preloadHomeSections } from "./pages/homeSections";
 import { AgencyHomeView, PortfolioView } from "./pages/primaryViews";
+import { Agency, AgencyBlog, AgencyBlogHub, AgencyBlogPost, AgencyCalculator, AgencyResults, AgencyService } from "./pages/agencyViews";
+import { AgencyPageTransition } from "@/components/agency/AgencyPageTransition";
 import { PORTFOLIO_PATH, isLegacyPortfolioAnchor, legacyAgencyTarget } from "@/lib/publicViews";
-const Agency = lazy(() => import("./pages/Agency"));
-const AgencyResults = lazy(() => import("./pages/AgencyResults"));
-const AgencyBlog = lazy(() => import("./pages/AgencyBlog"));
-const AgencyBlogHub = lazy(() => import("./pages/AgencyBlogHub"));
-const AgencyService = lazy(() => import("./pages/AgencyService"));
-const AgencyBlogPost = lazy(() => import("./pages/AgencyBlogPost"));
-const AgencyCalculator = lazy(() => import("./pages/AgencyCalculator"));
 const FreeAdsCheckup = lazy(() => import("./pages/FreeAdsCheckup"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const CookiePolicy = lazy(() => import("./pages/CookiePolicy"));
@@ -120,6 +115,7 @@ const App = ({ hydratePrimary = false }: { hydratePrimary?: boolean }) => {
       <TooltipProvider>
         {widgetsReady && <Suspense fallback={null}><Toaster /><Sonner /></Suspense>}
         <BrowserRouter>
+          <AgencyPageTransition />
           <PublicOnly>
             <MetaPixelRouteTracker />
             <ConversionTracker />
