@@ -8,6 +8,7 @@ import type { CrmAccess } from "../crm/lib/types";
 import { markActive } from "./useIdleSignOut";
 import { readHubProfile, type HubProfile } from "../lib/team";
 import type { HubStatus } from "./access";
+import { ALL_HUB_SECTIONS, canOpenHubPath, hasHubSection, type HubSection } from "../lib/sections";
 
 export type SignOutReason = "idle" | "denied" | "manual";
 
@@ -21,6 +22,9 @@ type HubAuth = {
   session: Session | null;
   profile: HubProfile | null;
   displayName: string;
+  canAccess: (section: HubSection) => boolean;
+  canOpen: (path: string) => boolean;
+  home: string;
   refreshProfile: () => Promise<void>;
   /** The caller's CRM membership, or null (not a member, or the CRM isn't set up yet). */
   crm: CrmAccess | null;
@@ -128,7 +132,7 @@ export function HubAuthProvider({ children }: { children: ReactNode }) {
       if (cancelled) return;
       const hubAdmin = !admin.error && admin.data === true;
       const membership = access.error ? null : ((access.data as CrmAccess | null) ?? null);
-      const scope = JSON.stringify([userId, hubAdmin, hubProfile?.role, membership]);
+      const scope = JSON.stringify([userId, hubAdmin, hubProfile?.role, hubProfile?.sections, membership]);
       if (accessScope.current !== null && accessScope.current !== scope) qc.removeQueries({ queryKey: hubKeys.all });
       accessScope.current = scope;
       if (!hubAdmin && !hubProfile && !membership) {
@@ -190,9 +194,15 @@ export function HubAuthProvider({ children }: { children: ReactNode }) {
                 ? "crm"
                 : "signed-out";
 
+  const canAccess = useCallback((section: HubSection) => isAdmin === true || hasHubSection(profile, section), [isAdmin, profile]);
+  const canOpen = useCallback((path: string) => canOpenHubPath(profile, isAdmin === true, !!crm, path), [profile, isAdmin, crm]);
+  const home = status === "crm" ? "/hub/crm"
+    : canOpen("/hub") ? "/hub"
+    : ALL_HUB_SECTIONS.find(canAccess) ? `/hub/${ALL_HUB_SECTIONS.find(canAccess)}`
+    : crm ? "/hub/crm" : "/hub/settings";
   const value = useMemo(
-    () => ({ status, session, profile, displayName, refreshProfile, crm, reason, signIn, verifyMfa, signOut }),
-    [status, session, profile, displayName, refreshProfile, crm, reason, signIn, verifyMfa, signOut],
+    () => ({ status, session, profile, displayName, canAccess, canOpen, home, refreshProfile, crm, reason, signIn, verifyMfa, signOut }),
+    [status, session, profile, displayName, canAccess, canOpen, home, refreshProfile, crm, reason, signIn, verifyMfa, signOut],
   );
 
   return <HubAuthContext.Provider value={value}>{children}</HubAuthContext.Provider>;

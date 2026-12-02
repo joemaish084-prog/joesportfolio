@@ -282,8 +282,14 @@ function OverviewTab({ client }: { client: Client }) {
 }
 
 export default function ClientDetailPage() {
-  const { status } = useHubAuth();
-  const tabs = status === "admin" ? TABS : TABS.filter(t => t.value !== "portal");
+  const { status, profile, canAccess } = useHubAuth();
+  const tabs = TABS.filter(tab => {
+    if (tab.value === "portal") return status === "admin";
+    if (tab.value === "dashboard") return status === "admin" || profile?.sections == null;
+    if (tab.value === "progress" || tab.value === "worklog") return canAccess("reports");
+    if (tab.value === "finance" || tab.value === "documents" || tab.value === "onboarding") return canAccess(tab.value);
+    return true;
+  });
   const { id } = useParams();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -295,7 +301,7 @@ export default function ClientDetailPage() {
 
   // Old links used ?tab=overview for what is now Profile.
   const requested = params.get("tab") === "overview" ? "profile" : params.get("tab");
-  const tab = tabs.some((t) => t.value === requested) ? requested! : "dashboard";
+  const tab = tabs.some((t) => t.value === requested) ? requested! : tabs[0].value;
   const items = id ? onboarding.itemsFor(id) : [];
   const progress = id ? onboarding.progressFor(id) : null;
 

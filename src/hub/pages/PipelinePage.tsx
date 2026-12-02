@@ -40,6 +40,7 @@ import { formatDate, isOverdue } from "../lib/format";
 import { useKes } from "../lib/privacy";
 import { useClients, useClientTypes, useSaveClient } from "../lib/queries";
 import { DEFAULT_TRIAL_DAYS, unlinkedTrialClients, useTrialSync } from "../lib/trials";
+import { useHubAuth } from "../auth/HubAuthProvider";
 import {
   LEAD_SOURCE_LABEL,
   LEAD_STAGES,
@@ -106,6 +107,7 @@ function LeadCard({
   onArchive: () => void;
 }) {
   const kes = useKes();
+  const { canAccess } = useHubAuth();
   const due =
     lead.next_follow_up &&
     OPEN_STAGES.includes(lead.stage) &&
@@ -152,17 +154,17 @@ function LeadCard({
                   ))}
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
-              {!lead.converted_client_id && lead.stage !== "lost" && (
+              {canAccess("clients") && !lead.converted_client_id && lead.stage !== "lost" && (
                 <DropdownMenuItem onSelect={onTrial}>
                   <FlaskConical className="mr-2 h-4 w-4" /> Start a {DEFAULT_TRIAL_DAYS}-day trial
                 </DropdownMenuItem>
               )}
-              {!lead.converted_client_id && lead.stage !== "lost" && (
+              {canAccess("clients") && !lead.converted_client_id && lead.stage !== "lost" && (
                 <DropdownMenuItem onSelect={onConvert}>
                   <UserPlus className="mr-2 h-4 w-4" /> Convert to client
                 </DropdownMenuItem>
               )}
-              {lead.converted_client_id && (
+              {canAccess("clients") && lead.converted_client_id && (
                 <DropdownMenuItem asChild>
                   <Link to={`/hub/clients/${lead.converted_client_id}`}>
                     <UserPlus className="mr-2 h-4 w-4" /> Open client
@@ -222,6 +224,7 @@ function LeadCard({
 }
 
 export default function PipelinePage() {
+  const { canAccess } = useHubAuth();
   const kes = useKes();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -269,6 +272,7 @@ export default function PipelinePage() {
   const followUps = open.filter((l) => l.next_follow_up && l.next_follow_up <= todayIso);
 
   const startTrial = (lead: Lead) => {
+    if (!canAccess("clients")) return toast.error("Clients access is required to create a trial client.");
     if (trialSync.pending) return;
     trialSync.startTrial(lead).then(
       (client) =>
@@ -323,6 +327,7 @@ export default function PipelinePage() {
   // onboarding and marks the lead won. Runs on its own when a lead is moved to
   // Won; "Convert to client" also opens the new client to finish the profile.
   const convert = (lead: Lead, open = true) => {
+    if (!canAccess("clients")) return toast.error("Clients access is required to convert this lead to a client.");
     if (saveClient.isPending) return;
     const type = types.data?.find((t) => t.id === lead.client_type_id);
     const position = Math.max(0, ...(columns.get("won") ?? []).map((l) => l.position)) + 1;

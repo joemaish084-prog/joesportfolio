@@ -2,7 +2,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { KeyRound, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useHubAuth } from "../auth/HubAuthProvider";
-import { hubHome, isHubSignedIn } from "../auth/access";
+import { isHubSignedIn } from "../auth/access";
 import { markActive } from "../auth/useIdleSignOut";
 import { ChangePasswordForm } from "../components/settings/ChangePassword";
 
@@ -11,7 +11,7 @@ import { ChangePasswordForm } from "../components/settings/ChangePassword";
  * it from the URL), then this page lets you choose the new password.
  */
 export default function ResetPasswordPage() {
-  const { status, session } = useHubAuth();
+  const { status, session, home } = useHubAuth();
   const navigate = useNavigate();
 
   return (
@@ -36,7 +36,7 @@ export default function ResetPasswordPage() {
                 // A fresh start for the 30-minute idle timer.
                 markActive();
                 toast.success("Password updated");
-                navigate(hubHome(status), { replace: true });
+                navigate(home, { replace: true });
               }}
             />
           ) : (

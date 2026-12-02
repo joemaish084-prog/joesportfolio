@@ -77,13 +77,13 @@ export default function CommandPalette({
   onOpenChange: (open: boolean) => void;
 }) {
   const navigate = useNavigate();
-  const { status } = useHubAuth();
-  const pages = status === "admin" ? PAGES : PAGES.filter(p => !["/hub/funds", "/hub/website", "/hub/settings?tab=cleanup"].includes(p.to));
+  const { canOpen, canAccess } = useHubAuth();
+  const pages = PAGES.filter(page => canOpen(page.to));
   const clients = useClients();
   const leads = useRows("leads", "position", true);
   const privacy = usePrivacy();
 
-  const liveClients = useMemo(() => (clients.data ?? []).filter((c) => !c.archived_at), [clients.data]);
+  const liveClients = useMemo(() => canAccess("clients") ? (clients.data ?? []).filter((c) => !c.archived_at) : [], [clients.data, canAccess]);
   const liveLeads = useMemo(
     () => (leads.data ?? []).filter((l) => !l.archived_at && !l.converted_client_id),
     [leads.data],
@@ -101,7 +101,7 @@ export default function CommandPalette({
       <CommandList className="max-h-[60vh]">
         <CommandEmpty>Nothing found.</CommandEmpty>
         <CommandGroup heading="Actions">
-          {ACTIONS.map(({ label, to, icon: Icon }) => (
+          {ACTIONS.filter(action => canOpen(action.to)).map(({ label, to, icon: Icon }) => (
             <CommandItem key={to} value={`action ${label}`} onSelect={() => go(to)}>
               <Icon className="mr-2" />
               {label}

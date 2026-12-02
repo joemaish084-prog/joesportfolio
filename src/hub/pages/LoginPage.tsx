@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useHubAuth } from "../auth/HubAuthProvider";
-import { hubHome, isHubSignedIn } from "../auth/access";
+import { isHubSignedIn } from "../auth/access";
 import { HubLogo } from "../components/HubLogo";
 
 const REASON_MESSAGE = {
@@ -18,7 +18,7 @@ const REASON_MESSAGE = {
 type Mode = "sign-in" | "forgot" | "sent";
 
 export default function LoginPage() {
-  const { status, crm, reason, signIn, verifyMfa, signOut } = useHubAuth();
+  const { status, home, canOpen, reason, signIn, verifyMfa, signOut } = useHubAuth();
   const location = useLocation();
   const [mode, setMode] = useState<Mode>("sign-in");
   const [email, setEmail] = useState("");
@@ -29,11 +29,7 @@ export default function LoginPage() {
 
   if (isHubSignedIn(status)) {
     const from = (location.state as { from?: string } | null)?.from;
-    const home = hubHome(status);
-    const crmPath = from === "/hub/crm" || from?.startsWith("/hub/crm/");
-    const allowed = status === "contributor"
-      ? from === "/hub/settings" || (!!crm && crmPath)
-      : from && (from === home || from.startsWith(`${home}/`)) && from !== "/hub/login";
+    const allowed = from && canOpen(from);
     return <Navigate to={allowed && from ? from : home} replace />;
   }
 

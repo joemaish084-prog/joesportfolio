@@ -18,7 +18,7 @@ serve(async (req) => {
 
   try {
     const caller = userClient(req);
-    const { data: isAdmin, error: roleError } = await caller.rpc("hub_can_work");
+    const { data: isAdmin, error: roleError } = await caller.rpc("hub_has_section", { _section: "calendar" });
     if (roleError || isAdmin !== true) return json({ error: "Not allowed" }, 403);
     const { data: who } = await caller.auth.getUser();
     const userId = who.user?.id;

@@ -163,6 +163,7 @@ describe("shared hub permissions", () => {
   });
 
   it("rolls back team permissions while preserving original admins and operational records", async () => {
+    await db.pg.exec(migration("20261202010000_hub_section_access.rollback.sql"));
     await db.pg.exec(migration("20261202000000_hub_task_assignments.rollback.sql"));
     expect(await db.as(contributor, "select * from public.clients")).toEqual([]);
     expect((await db.as<{ access: unknown }>(contributor, "select public.hub_my_access() as access"))[0].access).toBeNull();

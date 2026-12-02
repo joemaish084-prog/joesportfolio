@@ -76,7 +76,7 @@ serve(async (req) => {
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
       global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
     });
-    const { data: isAdmin, error: roleError } = await supabase.rpc("hub_can_work");
+    const { data: isAdmin, error: roleError } = await supabase.rpc("hub_has_section", { _section: "finance" });
     if (roleError || isAdmin !== true) return json({ error: "Not allowed" }, 403);
 
     const body = await req.json().catch(() => null);

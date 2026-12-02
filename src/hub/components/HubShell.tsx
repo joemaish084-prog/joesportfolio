@@ -75,11 +75,8 @@ const SETTINGS_NAV: NavItem = { to: "/hub/settings", label: "Settings", icon: Se
 
 const NAV = [...WORK_NAV, ...RECORDS_NAV, SETTINGS_NAV];
 function useVisibleNav(items: NavItem[]) {
-  const { status, crm } = useHubAuth();
-  if (status === "contributor") return items.filter(item => item === TASKS_NAV || item === SETTINGS_NAV || (item === CRM_NAV && !!crm));
-  return items.filter(item => status !== "member" || (
-    !["/hub/funds", "/hub/website"].includes(item.to) && (item.to !== "/hub/crm" || !!crm)
-  ));
+  const { canOpen } = useHubAuth();
+  return items.filter(item => canOpen(item.to));
 }
 // Phones get the four most-used sections in the dock; the rest live under More.
 const MOBILE_NAV = ["/hub", "/hub/tasks", "/hub/clients", "/hub/finance"].map(

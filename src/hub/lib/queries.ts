@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { db } from "./db";
 import { isOverdue } from "./format";
+import { useHubAuth } from "../auth/HubAuthProvider";
 import type { Client, ClientKpi, ClientType, KpiUnit, OnboardingItem } from "./types";
 
 export const hubKeys = {
@@ -30,11 +31,22 @@ export function useClientTypes() {
 
 /** Every client, archived included; callers filter. A solo agency's book fits in one query. */
 export function useClients(enabled = true) {
+  const { canAccess } = useHubAuth();
+  const fullRecords = canAccess("clients");
   return useQuery({
-    queryKey: hubKeys.clients,
+    queryKey: fullRecords ? hubKeys.clients : ["hub", "client-directory"],
     enabled,
-    queryFn: async () =>
-      unwrap(await db.from("clients").select("*").order("created_at", { ascending: false })) as Client[],
+    queryFn: async (): Promise<Client[]> => {
+      if (fullRecords) return unwrap(await db.from("clients").select("*").order("created_at", { ascending: false })) as Client[];
+      const rows = unwrap(await db.rpc("hub_client_directory" as never)) as Pick<Client, "id" | "name" | "archived_at">[];
+      return rows.map(row => ({
+        ...row, client_type_id: null, business_name: null, contact_person: null,
+        email: null, phone: null, website: null, industry: null, status: "active" as const,
+        start_date: null, monthly_fee: null, engagement_type: "retainer" as const,
+        end_date: null, project_fee: null, currency: "KES", services: [], main_goal: null,
+        notes: null, custom_fields: {}, created_at: "", updated_at: "",
+      }));
+    },
   });
 }
 
@@ -113,6 +125,7 @@ export type KpiDraft = { id?: string; name: string; unit: KpiUnit };
 
 export function useSaveClient() {
   const qc = useQueryClient();
+  const { canAccess } = useHubAuth();
   return useMutation({
     mutationFn: async ({
       id,
@@ -131,7 +144,7 @@ export function useSaveClient() {
         : unwrap(await db.from("clients").insert(client).select().single());
       await syncKpis((saved as Client).id, kpis);
       // A new type can bring its own extra onboarding steps.
-      if (id && typeChanged) unwrap(await db.rpc("hub_apply_onboarding_template", { p_client_id: id }));
+      if (id && typeChanged && canAccess("onboarding")) unwrap(await db.rpc("hub_apply_onboarding_template", { p_client_id: id }));
       return saved as Client;
     },
     onSuccess: (saved) => {

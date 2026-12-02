@@ -5,7 +5,7 @@ import { MotionConfig } from "framer-motion";
 import { PrivateQueryProvider } from "@/integrations/PrivateQueryProvider";
 import "./hub.css";
 import { HubAuthProvider, useHubAuth } from "./auth/HubAuthProvider";
-import { hubHome, isHubSignedIn } from "./auth/access";
+import { isHubSignedIn } from "./auth/access";
 import { useIdleSignOut } from "./auth/useIdleSignOut";
 import { HubNoIndex } from "./components/HubNoIndex";
 import { HubShell } from "./components/HubShell";
@@ -55,34 +55,35 @@ function FullScreenSpinner() {
 
 /** Signed in and past any second factor. */
 function RequireSignedIn({ children }: { children: ReactNode }) {
-  const { status, signOut } = useHubAuth();
+  const { status, signOut, profile, canOpen, home } = useHubAuth();
   const location = useLocation();
   const onIdle = useCallback(() => void signOut("idle"), [signOut]);
   useIdleSignOut(onIdle, IDLE_TIMEOUT_MS, isHubSignedIn(status));
 
   if (status === "loading") return <FullScreenSpinner />;
   if (!isHubSignedIn(status)) return <Navigate to="/hub/login" replace state={{ from: location.pathname }} />;
-  return <Fragment key={status}>{children}</Fragment>;
+  if (!canOpen(location.pathname)) return <Navigate to={home} replace />;
+  return <Fragment key={JSON.stringify([status, profile?.sections])}>{children}</Fragment>;
 }
 
 /** Privileged pages remain admin-only; editors return to their overview. */
 function AdminOnly({ children }: { children: ReactNode }) {
-  const { status } = useHubAuth();
-  if (status !== "admin" && isHubSignedIn(status)) return <Navigate to={hubHome(status)} replace />;
+  const { status, home } = useHubAuth();
+  if (status !== "admin" && isHubSignedIn(status)) return <Navigate to={home} replace />;
   return <>{children}</>;
 }
 
 const admin = (node: ReactNode) => <AdminOnly>{node}</AdminOnly>;
 function HubOnly({ children, allowContributor }: { children: ReactNode; allowContributor?: boolean }) {
-  const { status } = useHubAuth();
-  if (status === "crm" || (status === "contributor" && !allowContributor)) return <Navigate to={hubHome(status)} replace />;
+  const { status, home } = useHubAuth();
+  if (status === "crm" || (status === "contributor" && !allowContributor)) return <Navigate to={home} replace />;
   return <>{children}</>;
 }
 const hub = (node: ReactNode) => <HubOnly>{node}</HubOnly>;
 
 function OutreachCrm() {
-  const { status, crm } = useHubAuth();
-  if (status === "contributor" && !crm) return <Navigate to={hubHome(status)} replace />;
+  const { status, crm, home } = useHubAuth();
+  if (status === "contributor" && !crm) return <Navigate to={home} replace />;
   return section(<CrmApp />);
 }
 
