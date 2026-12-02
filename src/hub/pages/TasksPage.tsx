@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { useHubAuth } from "../auth/HubAuthProvider";
 import { WeekStrip } from "../components/calendar/WeekStrip";
 import { BlurFade } from "../components/motion/blur-fade";
 import { NumberTicker } from "../components/motion/number-ticker";
@@ -20,6 +21,7 @@ import { TaskSheet } from "../components/tasks/TaskSheet";
 import { EmptyState, SkeletonBlock } from "../components/ui";
 import { useClients } from "../lib/queries";
 import { matchesTaskFocus, type TaskFocus } from "../lib/task-view";
+import { useTaskAssignees } from "../lib/team";
 import { sortByPosition, useTasks } from "../lib/tasks";
 import { TASK_STATUSES, TASK_STATUS_LABEL, type Task, type TaskStatus } from "../lib/types";
 
@@ -27,46 +29,62 @@ const ALL = "__all";
 const NONE = "__none";
 
 export default function TasksPage() {
-  const tasksQuery = useTasks();
-  const clients = useClients();
+  const canManage = useHubAuth().status !== "contributor";
+  const tasksQuery = useTasks(!canManage);
+  const clients = useClients(canManage);
+  const assignees = useTaskAssignees(canManage);
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState("");
   const [clientFilter, setClientFilter] = useState(ALL);
+  const [assigneeFilter, setAssigneeFilter] = useState(ALL);
   const [hotOnly, setHotOnly] = useState(false);
   const [focus, setFocus] = useState<TaskFocus>("all");
   const [view, setView] = useState<"board" | "list">("board");
+  const board = canManage && view === "board";
   const [sheet, setSheet] = useState<{ open: boolean; task: Task | null; status: TaskStatus }>({
     open: false, task: null, status: "todo",
   });
 
   const all = useMemo(() => (tasksQuery.data?.status === "ok" ? tasksQuery.data.tasks : []), [tasksQuery.data]);
+  const assignedTaskVisible = !!sheet.task && all.some((task) => task.id === sheet.task?.id);
   const missing = tasksQuery.data?.status === "missing";
   const today = format(new Date(), "yyyy-MM-dd");
 
   useEffect(() => {
     if (params.get("new") === "task") {
-      setSheet({ open: true, task: null, status: "todo" });
+      if (canManage) setSheet({ open: true, task: null, status: "todo" });
       setParams((current) => {
         const next = new URLSearchParams(current);
         next.delete("new");
         return next;
       }, { replace: true });
     }
-  }, [params, setParams]);
+  }, [canManage, params, setParams]);
+
+  useEffect(() => {
+    if (!canManage && sheet.open && !assignedTaskVisible) {
+      setSheet({ open: false, task: null, status: "todo" });
+    }
+  }, [canManage, sheet.open, assignedTaskVisible]);
 
   const nameOf = useMemo(() => new Map((clients.data ?? []).map((c) => [c.id, c.name])), [clients.data]);
   const clientName = (id: string | null) => (id ? nameOf.get(id) : undefined);
+  const assigneeNames = useMemo(() => new Map(assignees.data?.map((member) => [member.user_id, member.display_name])), [assignees.data]);
+  const assigneeName = (task: Task) => canManage && task.assigned_to ? assigneeNames.get(task.assigned_to) ?? "Unavailable member" : undefined;
+  const newAssigneeId = assigneeNames.has(assigneeFilter) ? assigneeFilter : null;
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     return all.filter((t) => {
       if (!matchesTaskFocus(t, focus, today)) return false;
       if (clientFilter === NONE && t.client_id) return false;
       if (clientFilter !== ALL && clientFilter !== NONE && t.client_id !== clientFilter) return false;
+      if (assigneeFilter === NONE && t.assigned_to) return false;
+      if (assigneeFilter !== ALL && assigneeFilter !== NONE && t.assigned_to !== assigneeFilter) return false;
       if (hotOnly && t.priority !== "urgent" && t.priority !== "high") return false;
       return !q || [t.title, t.notes ?? "", ...t.labels, nameOf.get(t.client_id ?? "") ?? ""]
         .some((value) => value.toLowerCase().includes(q));
     });
-  }, [all, query, clientFilter, hotOnly, focus, today, nameOf]);
+  }, [all, query, clientFilter, assigneeFilter, hotOnly, focus, today, nameOf]);
 
   const stats = useMemo(() => {
     const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 }).toISOString();
@@ -88,8 +106,8 @@ export default function TasksPage() {
   const clientOptions = useMemo(
     () => (clients.data ?? []).filter((c) => !c.archived_at).sort((a, b) => a.name.localeCompare(b.name)), [clients.data],
   );
-  const filtering = Boolean(query.trim() || clientFilter !== ALL || hotOnly || focus !== "all");
-  const resetFilters = () => { setQuery(""); setClientFilter(ALL); setHotOnly(false); setFocus("all"); };
+  const filtering = Boolean(query.trim() || clientFilter !== ALL || assigneeFilter !== ALL || hotOnly || focus !== "all");
+  const resetFilters = () => { setQuery(""); setClientFilter(ALL); setAssigneeFilter(ALL); setHotOnly(false); setFocus("all"); };
   const openTask = (task: Task) => setSheet({ open: true, task, status: task.status });
   const newTask = () => setSheet({ open: true, task: null, status: "todo" });
   const focusOptions: { value: TaskFocus; label: string; count: number }[] = [
@@ -108,16 +126,16 @@ export default function TasksPage() {
             <p className="mb-2 flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" /> Workspace
             </p>
-            <h1 className="text-4xl font-semibold tracking-[-0.045em] md:text-[2.75rem]">Tasks<span className="text-primary">.</span></h1>
-            <p className="mt-2 text-sm text-muted-foreground">Plan the work. Keep it moving.</p>
+            <h1 className="text-4xl font-semibold tracking-[-0.045em] md:text-[2.75rem]">{canManage ? "Tasks" : "My tasks"}<span className="text-primary">.</span></h1>
+            <p className="mt-2 text-sm text-muted-foreground">{canManage ? "Plan and assign work to your team." : "Open a task to update its status or checklist."}</p>
           </div>
           <div className="flex items-center gap-3">
             <span className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex">
               <CalendarDays className="h-4 w-4" /> {format(new Date(), "EEE, d MMM")}
             </span>
-            <Button className="h-11 gap-2 rounded-xl px-5 text-sm shadow-hub" onClick={newTask} disabled={missing || tasksQuery.isError}>
+            {canManage && <Button className="h-11 gap-2 rounded-xl px-5 text-sm shadow-hub" onClick={newTask} disabled={missing || tasksQuery.isError}>
               <Plus className="h-4 w-4" /> New task
-            </Button>
+            </Button>}
           </div>
         </header>
       </BlurFade>
@@ -147,7 +165,7 @@ export default function TasksPage() {
               <div className="relative flex items-center gap-5 border-b border-border/60 p-5 md:border-b-0 md:border-r md:p-6">
                 <Ring value={stats.done} total={stats.total} size={72} stroke={5} />
                 <div className="min-w-0 flex-1">
-                  <h2 className="text-xs font-medium text-muted-foreground">Board progress</h2>
+                  <h2 className="text-xs font-medium text-muted-foreground">{canManage ? "Board progress" : "My progress"}</h2>
                   <p className="mt-1 text-lg font-semibold tracking-tight">
                     <span className="hub-tabular">{stats.done}</span><span className="font-normal text-muted-foreground"> / {stats.total}</span> complete
                   </p>
@@ -192,14 +210,14 @@ export default function TasksPage() {
                   </button>
                 ))}
               </div>
-              <div className="flex shrink-0 items-center gap-0.5 self-start rounded-xl border border-border/70 bg-card p-1" role="group" aria-label="Task view">
+              {canManage && <div className="flex shrink-0 items-center gap-0.5 self-start rounded-xl border border-border/70 bg-card p-1" role="group" aria-label="Task view">
                 {([{ value: "board", label: "Board", icon: SquareKanban }, { value: "list", label: "List", icon: LayoutList }] as const).map((option) => (
                   <button key={option.value} type="button" onClick={() => setView(option.value)} aria-pressed={view === option.value}
                     className={cn("flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", view === option.value ? "bg-secondary text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
                     <option.icon className="h-3.5 w-3.5" /> {option.label}
                   </button>
                 ))}
-              </div>
+              </div>}
             </div>
             <div className="mb-5 flex flex-wrap items-center gap-2">
               <div className="relative w-full sm:w-64">
@@ -207,7 +225,7 @@ export default function TasksPage() {
                 <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a task…" aria-label="Search tasks"
                   className="h-10 rounded-xl border-border/70 bg-card pl-9 text-sm shadow-none" />
               </div>
-              <Select value={clientFilter} onValueChange={setClientFilter}>
+              {canManage && <Select value={clientFilter} onValueChange={setClientFilter}>
                 <SelectTrigger className="h-10 w-auto min-w-40 gap-2 rounded-xl border-border/70 bg-card text-xs shadow-none" aria-label="Filter by client">
                   <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-muted-foreground" /><SelectValue />
                 </SelectTrigger>
@@ -216,16 +234,26 @@ export default function TasksPage() {
                   <SelectItem value={NONE}>No client (my own work)</SelectItem>
                   {clientOptions.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
                 </SelectContent>
-              </Select>
+              </Select>}
+              {canManage && assignees.data && <Select value={assigneeFilter} onValueChange={setAssigneeFilter}>
+                <SelectTrigger className="h-10 w-auto min-w-40 max-w-full gap-2 rounded-xl border-border/70 bg-card text-xs shadow-none" aria-label="Filter by assignee">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl">
+                  <SelectItem value={ALL}>All assignees</SelectItem>
+                  <SelectItem value={NONE}>Unassigned</SelectItem>
+                  {assignees.data.map((member) => <SelectItem key={member.user_id} value={member.user_id}>{member.display_name}</SelectItem>)}
+                </SelectContent>
+              </Select>}
               <button type="button" aria-pressed={hotOnly} onClick={() => setHotOnly((v) => !v)}
                 className={cn("flex h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", hotOnly ? "border-primary/25 bg-tint text-on-tint" : "border-border/70 bg-card text-muted-foreground hover:text-foreground")}>
                 <Flame className="h-3.5 w-3.5" /> Urgent & high
               </button>
               {filtering && <button type="button" onClick={resetFilters} className="flex h-10 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><X className="h-3.5 w-3.5" /> Clear filters</button>}
               <p className="ml-auto flex items-center gap-1.5 text-[0.6875rem] text-muted-foreground" aria-live="polite">
-                {view === "list" && <ArrowDownWideNarrow className="h-3.5 w-3.5" />}
+                {!board && <ArrowDownWideNarrow className="h-3.5 w-3.5" />}
                 {filtering ? `${shown.length} of ${all.length} tasks` : `${stats.open} open tasks`}
-                {view === "list" && <span className="hidden sm:inline"> · Due date first</span>}
+                {!board && <span className="hidden sm:inline"> · Due date first</span>}
               </p>
             </div>
           </BlurFade>
@@ -234,9 +262,8 @@ export default function TasksPage() {
             {all.length === 0 ? (
               <div className="hub-card flex min-h-80 flex-col items-center justify-center border-dashed p-6 text-center">
                 <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-tint text-primary"><SquareKanban className="h-7 w-7" strokeWidth={1.5} /></div>
-                <h2 className="text-xl font-semibold tracking-tight">Good work starts with a task.</h2>
-                <p className="mb-5 mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">Capture an idea, break it into steps, and move it forward. Your workspace starts here.</p>
-                <Button onClick={newTask} className="gap-2 rounded-xl"><Plus className="h-4 w-4" /> Create your first task</Button>
+                <h2 className="text-xl font-semibold tracking-tight">{canManage ? "No tasks yet" : "No tasks assigned to you"}</h2>
+                {canManage && <Button onClick={newTask} className="mt-5 gap-2 rounded-xl"><Plus className="h-4 w-4" /> Create your first task</Button>}
               </div>
             ) : shown.length === 0 ? (
               <div className="hub-card flex min-h-64 flex-col items-center justify-center p-6 text-center">
@@ -245,18 +272,19 @@ export default function TasksPage() {
                 <p className="mb-4 mt-1 text-sm text-muted-foreground">Try another search or adjust your filters.</p>
                 <Button variant="outline" onClick={resetFilters} className="rounded-xl">Clear filters</Button>
               </div>
-            ) : view === "board" ? (
-              <TaskBoard tasks={shown} clientName={clientName} onOpen={openTask} defaultClientId={clientFilter !== ALL && clientFilter !== NONE ? clientFilter : null} />
-            ) : <TaskList tasks={shown} clientName={clientName} onOpen={openTask} />}
-            {all.length > 0 && shown.length > 0 && view === "board" && (
+            ) : board ? (
+              <TaskBoard tasks={shown} clientName={clientName} assigneeName={assigneeName} onOpen={openTask} defaultAssigneeId={newAssigneeId} defaultClientId={clientFilter !== ALL && clientFilter !== NONE ? clientFilter : null} />
+            ) : <TaskList tasks={shown} clientName={clientName} assigneeName={assigneeName} onOpen={openTask} />}
+            {shown.length > 0 && board && (
               <p className="mt-2 text-center text-[0.6875rem] text-muted-foreground"><span className="xl:hidden">Swipe to explore columns. </span>Drag to move · Click to open · Space to pick up, arrows to move</p>
             )}
           </BlurFade>
           <BlurFade delay={0.16} className="mt-7"><WeekStrip tasks={shown} onOpenTask={openTask} /></BlurFade>
         </>
       )}
-      <TaskSheet open={sheet.open} onOpenChange={(open) => setSheet((s) => ({ ...s, open }))} task={sheet.task} newStatus={sheet.status}
-        newClientId={clientFilter !== ALL && clientFilter !== NONE ? clientFilter : null} allLabels={allLabels} lastPosition={lastPosition} />
+      <TaskSheet open={sheet.open && (canManage || assignedTaskVisible)}
+        onOpenChange={(open) => setSheet((s) => ({ ...s, open }))} task={sheet.task} newStatus={sheet.status}
+        newClientId={clientFilter !== ALL && clientFilter !== NONE ? clientFilter : null} newAssigneeId={newAssigneeId} allLabels={allLabels} lastPosition={lastPosition} />
     </div>
   );
 }

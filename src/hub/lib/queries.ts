@@ -29,9 +29,10 @@ export function useClientTypes() {
 }
 
 /** Every client, archived included; callers filter. A solo agency's book fits in one query. */
-export function useClients() {
+export function useClients(enabled = true) {
   return useQuery({
     queryKey: hubKeys.clients,
+    enabled,
     queryFn: async () =>
       unwrap(await db.from("clients").select("*").order("created_at", { ascending: false })) as Client[],
   });

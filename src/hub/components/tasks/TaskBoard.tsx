@@ -65,10 +65,12 @@ const dropAnimation: DropAnimation = {
 function SortableCard({
   task,
   clientName,
+  assigneeName,
   onOpen,
 }: {
   task: Task;
   clientName?: string;
+  assigneeName?: string;
   onOpen: (task: Task) => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -80,6 +82,7 @@ function SortableCard({
       ref={setNodeRef}
       task={task}
       clientName={clientName}
+      assigneeName={assigneeName}
       ghost={isDragging}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       onClick={() => onOpen(task)}
@@ -90,7 +93,7 @@ function SortableCard({
         if (e.key === "Enter") onOpen(task);
         else listeners?.onKeyDown?.(e);
       }}
-      aria-label={`${task.title}. ${TASK_STATUS_LABEL[task.status]}. Press space to move, enter to open.`}
+      aria-label={`${task.title}. ${TASK_STATUS_LABEL[task.status]}.${assigneeName ? ` Assignee: ${assigneeName}.` : ""} Press space to move, enter to open.`}
     />
   );
 }
@@ -101,6 +104,7 @@ function Column({
   status,
   tasks,
   clientName,
+  assigneeName,
   onOpen,
   onQuickAdd,
   onClearDone,
@@ -109,6 +113,7 @@ function Column({
   status: TaskStatus;
   tasks: Task[];
   clientName: (id: string | null) => string | undefined;
+  assigneeName: (task: Task) => string | undefined;
   onOpen: (task: Task) => void;
   onQuickAdd: (status: TaskStatus, title: string) => void;
   onClearDone: () => void;
@@ -185,7 +190,7 @@ function Column({
       <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
         <div className="flex min-h-24 flex-1 flex-col gap-3 rounded-2xl">
           {tasks.map((t) => (
-            <SortableCard key={t.id} task={t} clientName={clientName(t.client_id)} onOpen={onOpen} />
+            <SortableCard key={t.id} task={t} clientName={clientName(t.client_id)} assigneeName={assigneeName(t)} onOpen={onOpen} />
           ))}
           {tasks.length === 0 && !adding && (
             <div className="flex min-h-44 flex-1 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border px-5 py-8 text-center">
@@ -231,14 +236,18 @@ function Column({
 export function TaskBoard({
   tasks,
   clientName,
+  assigneeName,
   onOpen,
   defaultClientId,
+  defaultAssigneeId,
 }: {
   /** Already filtered; the board keeps its own order while dragging. */
   tasks: Task[];
   clientName: (id: string | null) => string | undefined;
+  assigneeName: (task: Task) => string | undefined;
   onOpen: (task: Task) => void;
   defaultClientId?: string | null;
+  defaultAssigneeId?: string | null;
 }) {
   const update = useUpdateTask();
   const create = useCreateTask();
@@ -338,7 +347,10 @@ export function TaskBoard({
   const quickAdd = (status: TaskStatus, title: string) => {
     const last = byId.get(columns[status][columns[status].length - 1]);
     create.mutate(
-      { title, status, position: positionBetween(last?.position, undefined), client_id: defaultClientId ?? null },
+      {
+        title, status, position: positionBetween(last?.position, undefined), client_id: defaultClientId ?? null,
+        ...(defaultAssigneeId ? { assigned_to: defaultAssigneeId } : {}),
+      },
       { onError: (e) => toast.error(e.message) },
     );
   };
@@ -375,6 +387,7 @@ export function TaskBoard({
             status={s}
             tasks={columns[s].map((id) => byId.get(id)).filter((t): t is Task => !!t)}
             clientName={clientName}
+            assigneeName={assigneeName}
             onOpen={onOpen}
             onQuickAdd={quickAdd}
             onClearDone={clearDone}
@@ -385,7 +398,7 @@ export function TaskBoard({
       {/* Portalled: the page's fade-in transform would otherwise offset the lifted card. */}
       {createPortal(
         <DragOverlay dropAnimation={dropAnimation} zIndex={60}>
-          {active ? <TaskCard task={active} clientName={clientName(active.client_id)} overlay /> : null}
+          {active ? <TaskCard task={active} clientName={clientName(active.client_id)} assigneeName={assigneeName(active)} overlay /> : null}
         </DragOverlay>,
         document.body,
       )}

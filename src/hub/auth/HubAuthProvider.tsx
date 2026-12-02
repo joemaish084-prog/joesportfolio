@@ -7,17 +7,17 @@ import { hubKeys } from "../lib/queries";
 import type { CrmAccess } from "../crm/lib/types";
 import { markActive } from "./useIdleSignOut";
 import { readHubProfile, type HubProfile } from "../lib/team";
+import type { HubStatus } from "./access";
 
 export type SignOutReason = "idle" | "denied" | "manual";
 
 /**
- * admin: the full hub. member: operational editor. crm: CRM-only access.
+ * admin: the full hub. member: operational editor. contributor: assigned tasks.
+ * crm: CRM-only access.
  * mfa: signed in but the account's second factor isn't verified yet.
  */
-type Status = "loading" | "signed-out" | "mfa" | "admin" | "member" | "crm";
-
 type HubAuth = {
-  status: Status;
+  status: HubStatus;
   session: Session | null;
   profile: HubProfile | null;
   displayName: string;
@@ -174,7 +174,7 @@ export function HubAuthProvider({ children }: { children: ReactNode }) {
     return { error: error ? signInMessage(error) : null };
   }, []);
 
-  const status: Status = !sessionLoaded
+  const status: HubStatus = !sessionLoaded
     ? "loading"
     : !session
       ? "signed-out"
@@ -185,7 +185,7 @@ export function HubAuthProvider({ children }: { children: ReactNode }) {
           : isAdmin
             ? "admin"
             : profile
-              ? "member"
+              ? (profile.role === "contributor" ? "contributor" : "member")
               : crm
                 ? "crm"
                 : "signed-out";

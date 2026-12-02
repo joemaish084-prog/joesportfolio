@@ -7,10 +7,15 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useHubAuth } from "../../auth/HubAuthProvider";
-import { useSaveMember, useTeam, type MemberDraft, type TeamMember } from "../../lib/team";
+import { HUB_ROLE_LABEL, useSaveMember, useTeam, type HubRole, type MemberDraft, type TeamMember } from "../../lib/team";
 import { ClientAvatar, SkeletonBlock } from "../ui";
 
-const NEW_MEMBER: MemberDraft = { email: "", full_name: "", job_title: "", phone: "", role: "editor", active: true };
+const NEW_MEMBER: MemberDraft = { email: "", full_name: "", job_title: "", phone: "", role: "contributor", active: true };
+const ROLE_DESCRIPTION: Record<HubRole, string> = {
+  contributor: "Can see their assigned tasks, update status and check off steps. Use the Assignee field on a task to give them access to it.",
+  editor: "Can see and update shared client records, tasks, documents, reports and finances.",
+  admin: "Full hub access, including business funds, settings and team management.",
+};
 
 export function TeamSettings() {
   const team = useTeam();
@@ -23,7 +28,7 @@ export function TeamSettings() {
       <section>
         <h2 className="hub-section-title">Your team</h2>
         <div className="hub-card p-5 sm:p-6">
-          <p className="mb-4 text-sm text-muted-foreground">Everyone works in the same business workspace. CRM and client portal access are managed separately.</p>
+          <p className="mb-4 text-sm text-muted-foreground">Choose a hub role for each person. CRM and client portal access are managed separately.</p>
           {team.isLoading ? <SkeletonBlock className="h-40" /> : team.error ? (
             <p role="alert" className="text-sm text-destructive">Team management is not available yet. Your administrator needs to finish setup.</p>
           ) : (
@@ -35,7 +40,7 @@ export function TeamSettings() {
                     <p className="break-words text-sm font-semibold">{member.full_name || member.email}</p>
                     <p className="break-all text-xs text-muted-foreground">{member.email}</p>
                     {member.job_title && <p className="mt-1 break-words text-xs text-muted-foreground">{member.job_title}</p>}
-                    <p className="mt-2 text-xs"><span className={member.active ? "text-on-tint" : "text-muted-foreground"}>{member.role === "admin" ? "Admin" : "Editor"} · {member.active ? "Active" : "Access disabled"}</span></p>
+                    <p className="mt-2 text-xs"><span className={member.active ? "text-on-tint" : "text-muted-foreground"}>{HUB_ROLE_LABEL[member.role]} · {member.active ? "Access enabled" : "Access disabled"}</span></p>
                   </div>
                   <Button type="button" variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-full" onClick={() => setEditing(member)} aria-label={`Edit ${member.full_name || member.email}`}><Pencil className="h-4 w-4" /></Button>
                 </li>
@@ -78,11 +83,15 @@ function MemberForm({ member, onDone }: { member: TeamMember | null; onDone: () 
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="member-role">Role</Label>
-          <Select value={draft.role} onValueChange={v => set("role", v as MemberDraft["role"])} disabled={!!locked}>
-            <SelectTrigger id="member-role"><SelectValue /></SelectTrigger>
-            <SelectContent><SelectItem value="editor">Editor</SelectItem><SelectItem value="admin">Admin</SelectItem></SelectContent>
+          <Select value={draft.role} onValueChange={v => set("role", v as HubRole)} disabled={!!locked}>
+            <SelectTrigger id="member-role" aria-describedby="member-role-description"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="contributor">Task contributor</SelectItem>
+              <SelectItem value="editor">Editor</SelectItem>
+              <SelectItem value="admin">Admin</SelectItem>
+            </SelectContent>
           </Select>
-          <p className="text-xs leading-relaxed text-muted-foreground">{draft.role === "admin" ? "Full hub access, including finances, business funds, settings and team management." : "Can view all shared client and finance records and create or update daily work. Cannot manage users, business funds, settings, or permanently delete records."}</p>
+          <p id="member-role-description" className="text-xs leading-relaxed text-muted-foreground">{ROLE_DESCRIPTION[draft.role]}</p>
         </div>
         {member && <div className="flex items-center gap-2"><Checkbox id="member-active" checked={draft.active} disabled={!!locked} onCheckedChange={v => set("active", v === true)} /><Label htmlFor="member-active">Allow access to the hub</Label></div>}
         {locked && <p className="text-xs text-muted-foreground">Your own admin access and original administrator accounts are protected.</p>}

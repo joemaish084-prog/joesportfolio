@@ -5,14 +5,22 @@ let db: Db;
 let editor: string;
 let stranger: string;
 let client: string;
+let contributor: string;
+let teammate: string;
 const saveMember = "select public.hub_save_member($1, $2, '', '', $3, $4)";
+const saveProgress = "select public.hub_update_task_progress($1, $2, $3::jsonb)";
 
 beforeAll(async () => {
   db = await createDb();
   editor = crypto.randomUUID();
   stranger = crypto.randomUUID();
+  contributor = crypto.randomUUID();
+  teammate = crypto.randomUUID();
   await db.admin("insert into auth.users(id,email) values($1,'editor@example.test'),($2,'stranger@example.test')", [editor, stranger]);
+  await db.admin("insert into auth.users(id,email) values($1,'worker@example.test'),($2,'teammate@example.test')", [contributor, teammate]);
   await db.as(db.owner, saveMember, ["editor@example.test", "Alex Team", "editor", true]);
+  await db.as(db.owner, saveMember, ["worker@example.test", "Sam Worker", "contributor", true]);
+  await db.as(db.owner, saveMember, ["teammate@example.test", "Pat Teammate", "contributor", true]);
   const [row] = await db.admin<{ id: string }>("insert into public.clients(name) values('Shared client') returning id");
   client = row.id;
   await db.pg.exec(migration("20261026000000_hub_business_funds.sql"));
@@ -90,7 +98,75 @@ describe("shared hub permissions", () => {
     expect((await db.as<{ ok: boolean }>(stranger, "select public.is_hub_admin() as ok"))[0].ok).toBe(false);
   });
 
+  it("restricts contributors to their assigned, active tasks and their own profile", async () => {
+    const visible = await db.as<{ id: string }>(editor,
+      "insert into public.tasks(title, assigned_to, client_id) values('Shared with Sam',$1,$2) returning id", [contributor, client]);
+    await db.as(db.owner, "insert into public.tasks(title, assigned_to) values('Shared with Pat',$1),('Unassigned',null)", [teammate]);
+    await db.as(db.owner, "insert into public.tasks(title, assigned_to, archived_at) values('Archived',$1,now())", [contributor]);
+
+    expect(await db.as(contributor, "select id from public.tasks")).toEqual(visible);
+    expect(await db.as(teammate, "select title from public.tasks")).toEqual([{ title: "Shared with Pat" }]);
+    expect((await db.as(editor, "select id from public.tasks")).length).toBeGreaterThan(visible.length);
+    for (const table of ["clients", "documents", "invoices", "payments", "expenses", "leads", "hub_settings", "business_funds"]) {
+      expect(await db.as(contributor, `select * from public.${table}`)).toEqual([]);
+    }
+    await db.admin("grant select on storage.objects to authenticated");
+    await db.admin("insert into storage.objects(bucket_id,name) values('hub-documents','private.pdf')");
+    expect(await db.as(contributor, "select * from storage.objects")).toEqual([]);
+    expect(await db.as(editor, "select name from storage.objects")).toEqual([{ name: "private.pdf" }]);
+    expect(await db.as(contributor, "select * from public.hub_task_assignees()")).toEqual([]);
+    expect(await db.as(editor, "select * from public.hub_task_assignees()")).toContainEqual({ user_id: contributor, display_name: "Sam Worker" });
+    await db.as(contributor, "select public.hub_save_profile('Sam Updated','','')");
+    const [row] = await db.as<{ access: unknown }>(contributor, "select public.hub_my_access() as access");
+    expect(row.access).toMatchObject({ role: "contributor", full_name: "Sam Updated" });
+    await expect(db.as(contributor, saveMember, ["worker@example.test", "Sam", "editor", true])).rejects.toThrow(/Only admins/);
+    await expect(db.as("anon", "select * from public.hub_task_assignees()")).rejects.toThrow(/permission denied/);
+  });
+
+  it("applies status and individual checklist changes and rejects direct or cross-assignment writes", async () => {
+    const checklist = [{ id: "draft", text: "Write draft", done: false }, { id: "review", text: "Review draft", done: true }];
+    const [task] = await db.as<{ id: string }>(db.owner,
+      "insert into public.tasks(title, assigned_to, checklist) values('Progress',$1,$2::jsonb) returning id", [contributor, JSON.stringify(checklist)]);
+
+    await expect(db.as(contributor, "insert into public.tasks(title, assigned_to) values('Self assigned',$1)", [contributor])).rejects.toThrow(/row-level security/);
+    await expect(db.as(contributor, "insert into public.tasks(title, assigned_to) values('Invalid assignment',$1)", [stranger])).rejects.toThrow(/row-level security/);
+    expect(await db.as(contributor, "update public.tasks set assigned_to=$2, title='Changed', archived_at=now() where id=$1 returning id", [task.id, teammate])).toEqual([]);
+    expect(await db.as(contributor, "delete from public.tasks where id=$1 returning id", [task.id])).toEqual([]);
+    await expect(db.as(teammate, saveProgress, [task.id, "done", "{}"])).rejects.toThrow(/no longer available/);
+    await expect(db.as("anon", saveProgress, [task.id, "done", "{}"])).rejects.toThrow(/permission denied/);
+    await expect(db.as(contributor, saveProgress, [task.id, "invalid", "{}"])).rejects.toThrow(/valid task status/);
+    await expect(db.as(contributor, saveProgress, [task.id, null, "[]"])).rejects.toThrow(/Invalid checklist/);
+    await db.as(contributor, saveProgress, [task.id, "done", JSON.stringify({ draft: true, review: { text: "changed" }, extra: true })]);
+    const [updated] = await db.as(contributor, "select title,status,checklist,completed_at,updated_by from public.tasks where id=$1", [task.id]);
+    expect(updated).toMatchObject({ title: "Progress", status: "done", checklist: [{ ...checklist[0], done: true }, checklist[1]], updated_by: contributor });
+    expect(updated.completed_at).toBeTruthy();
+    await db.as(contributor, saveProgress, [task.id, null, '{"review":false}']);
+    expect((await db.as(contributor, "select status,checklist from public.tasks where id=$1", [task.id]))[0])
+      .toEqual({ status: "done", checklist: [{ ...checklist[0], done: true }, { ...checklist[1], done: false }] });
+  });
+
+  it("revokes assignment access on reassignment, archival and team disablement", async () => {
+    const [task] = await db.as<{ id: string }>(db.owner,
+      "insert into public.tasks(title, assigned_to) values('Transfer',$1) returning id", [teammate]);
+    await expect(db.as(db.owner, "update public.tasks set assigned_to=$2 where id=$1", [task.id, stranger])).rejects.toThrow(/active team member/);
+    await db.as(editor, "update public.tasks set assigned_to=$2 where id=$1", [task.id, contributor]);
+    expect(await db.as(teammate, "select id from public.tasks where id=$1", [task.id])).toEqual([]);
+    await expect(db.as(teammate, saveProgress, [task.id, "done", "{}"])).rejects.toThrow(/no longer available/);
+    await db.as(editor, "update public.tasks set archived_at=now() where id=$1", [task.id]);
+    await expect(db.as(contributor, saveProgress, [task.id, "done", "{}"])).rejects.toThrow(/no longer available/);
+
+    await db.as(db.owner, saveMember, ["teammate@example.test", "Pat Teammate", "contributor", false]);
+    expect(await db.as(teammate, "select * from public.tasks")).toEqual([]);
+    expect((await db.as<{ access: unknown }>(teammate, "select public.hub_my_access() as access"))[0].access).toBeNull();
+    await expect(db.as(teammate, saveProgress, [task.id, "done", "{}"])).rejects.toThrow(/No task contributor access/);
+    await expect(db.as(editor, "update public.tasks set assigned_to=$2 where id=$1", [task.id, teammate])).rejects.toThrow(/active team member/);
+  });
+
   it("rolls back team permissions while preserving original admins and operational records", async () => {
+    await db.pg.exec(migration("20261202000000_hub_task_assignments.rollback.sql"));
+    expect(await db.as(contributor, "select * from public.clients")).toEqual([]);
+    expect((await db.as<{ access: unknown }>(contributor, "select public.hub_my_access() as access"))[0].access).toBeNull();
+    expect(await db.as(editor, "select title from public.tasks where title='Shared with Sam'")).toEqual([{ title: "Shared with Sam" }]);
     await db.pg.exec(migration("20261104000000_hub_team.rollback.sql"));
     expect(await db.as(editor, "select * from public.clients")).toEqual([]);
     expect((await db.as(db.owner, "select * from public.clients where id=$1", [client])).length).toBe(1);

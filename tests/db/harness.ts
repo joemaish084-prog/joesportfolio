@@ -57,6 +57,7 @@ export async function createDb() {
   await pg.exec(migration("20261020000000_hub_tasks.sql"));
   await pg.exec(migration("20261104000000_hub_team.sql"));
   await pg.exec(migration("20261104010000_hub_time.sql"));
+  await pg.exec(migration("20261202000000_hub_task_assignments.sql"));
   for (const t of ["crm_organisations", "crm_memberships", "crm_leads"]) {
     await pg.exec(`grant all on public.${t} to service_role`);
   }

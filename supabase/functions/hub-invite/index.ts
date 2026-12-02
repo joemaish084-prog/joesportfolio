@@ -21,7 +21,7 @@ serve(async (req) => {
     if (denied || allowed !== true) return json({ error: "Only admins can add team members" }, 403);
 
     // Check the migration before sending an email that could not grant access.
-    const { error: setupError } = await caller.rpc("hub_team_list");
+    const { data: team, error: setupError } = await caller.rpc("hub_team_list");
     if (setupError) return json({ error: "Team management is not set up yet" }, 503);
     const body = await req.json().catch(() => null);
     const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
@@ -31,7 +31,14 @@ serve(async (req) => {
     const role = body?.role;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200 ||
       !name || name.length > 120 || title.length > 120 || phone.length > 40 ||
-      !["admin", "editor"].includes(role) || body?.active !== true) return json({ error: "Invalid member details" }, 400);
+      !["admin", "editor", "contributor"].includes(role) || body?.active !== true) return json({ error: "Invalid member details" }, 400);
+    if (team.some((member: { email: string | null }) => member.email?.toLowerCase() === email)) {
+      return json({ error: "This person is already on your team. Edit their access from the team list." }, 409);
+    }
+    if (role === "contributor") {
+      const { error } = await caller.rpc("hub_task_assignees");
+      if (error) return json({ error: "Task contributor access is not set up yet" }, 503);
+    }
 
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     let found = false;

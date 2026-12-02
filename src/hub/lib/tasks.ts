@@ -14,9 +14,10 @@ const KEY = tableKey("tasks");
 
 export type TasksResult = { status: "ok"; tasks: Task[] } | { status: "missing" };
 
-export function useTasks() {
+export function useTasks(assignedOnly = false) {
   return useQuery({
     queryKey: KEY,
+    refetchInterval: assignedOnly ? 30_000 : false,
     queryFn: async (): Promise<TasksResult> => {
       const { data, error } = await raw
         .from("tasks")
@@ -67,7 +68,7 @@ export type TaskPatch = Partial<Omit<Task, "id" | "created_at" | "updated_at">>;
 
 /** Any change to one task: move, tick a checklist item, rename… */
 export function useUpdateTask() {
-  return useOptimistic<{ id: string; patch: TaskPatch }>(
+  return useOptimistic<{ id: string; patch: TaskPatch; expectedUpdatedAt?: string }>(
     (tasks, { id, patch }) =>
       tasks.map((t) => {
         if (t.id !== id) return t;
@@ -76,8 +77,28 @@ export function useUpdateTask() {
         if (patch.status) next.completed_at = patch.status === "done" ? (t.completed_at ?? new Date().toISOString()) : null;
         return next;
       }),
-    async ({ id, patch }) => unwrap(await raw.from("tasks").update(patch).eq("id", id)),
+    async ({ id, patch, expectedUpdatedAt }) => {
+      const request = raw.from("tasks").update(patch).eq("id", id);
+      if (expectedUpdatedAt) request.eq("updated_at", expectedUpdatedAt);
+      const updated = unwrap(await request.select("id").maybeSingle());
+      if (!updated) throw new Error("This task changed or is no longer available. Close it and reopen it before saving.");
+      return updated;
+    },
   );
+}
+
+export function useUpdateTaskProgress() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, status, checklistChanges }: {
+      id: string;
+      status: TaskStatus | null;
+      checklistChanges: Record<string, boolean>;
+    }) => unwrap(await raw.rpc("hub_update_task_progress", {
+      _task_id: id, _status: status, _checklist_changes: checklistChanges,
+    })),
+    onSettled: () => qc.invalidateQueries({ queryKey: KEY }),
+  });
 }
 
 export type NewTask = Pick<Task, "title"> & Partial<Omit<Task, "id" | "created_at" | "updated_at">>;

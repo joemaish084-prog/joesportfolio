@@ -61,6 +61,7 @@ const WORK_NAV: NavItem[] = [
 // CRM members who aren't hub admins see only the CRM.
 const CRM_NAV = WORK_NAV.find((n) => n.to === "/hub/crm") as NavItem;
 const CRM_ONLY_NAV = [CRM_NAV];
+const TASKS_NAV = WORK_NAV.find((n) => n.to === "/hub/tasks") as NavItem;
 
 const RECORDS_NAV: NavItem[] = [
   { to: "/hub/documents", label: "Documents", icon: FileText },
@@ -75,6 +76,7 @@ const SETTINGS_NAV: NavItem = { to: "/hub/settings", label: "Settings", icon: Se
 const NAV = [...WORK_NAV, ...RECORDS_NAV, SETTINGS_NAV];
 function useVisibleNav(items: NavItem[]) {
   const { status, crm } = useHubAuth();
+  if (status === "contributor") return items.filter(item => item === TASKS_NAV || item === SETTINGS_NAV || (item === CRM_NAV && !!crm));
   return items.filter(item => status !== "member" || (
     !["/hub/funds", "/hub/website"].includes(item.to) && (item.to !== "/hub/crm" || !!crm)
   ));
@@ -292,7 +294,7 @@ function AccountMenu({
           )}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {(status === "admin" || status === "member") && (
+        {status !== "crm" && (
           <DropdownMenuItem asChild className="rounded-lg">
             <NavLink to={SETTINGS_NAV.to} className="flex items-center gap-2.5">
               <Settings className="h-4 w-4" /> Settings
@@ -364,15 +366,16 @@ function MoreNav({ items, isActive }: { items: NavItem[]; isActive: (item: NavIt
 
 export function HubShell(props: ShellProps) {
   const { pathname } = useLocation();
-  const crmOnly = useHubAuth().status === "crm";
+  const { status } = useHubAuth();
+  const crmOnly = status === "crm";
+  const workspaceAccess = status === "admin" || status === "member";
   const [menuOpen, setMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteLoaded, setPaletteLoaded] = useState(false);
   if (paletteOpen && !paletteLoaded) setPaletteLoaded(true);
 
   useEffect(() => {
-    // The palette searches clients and other admin-only data.
-    if (crmOnly) return;
+    if (!workspaceAccess) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
@@ -381,11 +384,12 @@ export function HubShell(props: ShellProps) {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [crmOnly]);
+  }, [workspaceAccess]);
   const isActive = useIsActive();
   const privacy = usePrivacy();
   const dockNav = useDockNav(isActive, crmOnly);
-  const mobileNav = crmOnly ? CRM_ONLY_NAV : MOBILE_NAV;
+  const visibleMobileNav = useVisibleNav(status === "contributor" ? [TASKS_NAV, CRM_NAV, SETTINGS_NAV] : MOBILE_NAV);
+  const mobileNav = crmOnly ? CRM_ONLY_NAV : visibleMobileNav;
 
   return (
     <div className="hub-root bg-background text-foreground">
@@ -410,7 +414,7 @@ export function HubShell(props: ShellProps) {
           ))}
           {dockNav.hidden.length > 0 && <MoreNav items={dockNav.hidden} isActive={isActive} />}
           <DockSeparator />
-          {!crmOnly && (
+          {workspaceAccess && (
             <DockIcon className={cn(dockIconClass, "text-muted-foreground hover:bg-secondary hover:text-foreground")}>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -429,7 +433,7 @@ export function HubShell(props: ShellProps) {
               </Tooltip>
             </DockIcon>
           )}
-          <DockIcon
+          {status !== "contributor" && <DockIcon
             className={cn(
               dockIconClass,
               privacy.hidden
@@ -458,7 +462,7 @@ export function HubShell(props: ShellProps) {
                 <kbd className="ml-1 rounded bg-secondary px-1 text-[0.625rem]">Ctrl Shift H</kbd>
               </TooltipContent>
             </Tooltip>
-          </DockIcon>
+          </DockIcon>}
         </Dock>
       </aside>
 
@@ -466,7 +470,7 @@ export function HubShell(props: ShellProps) {
       <header className="hub-glass sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border/70 px-4 md:hidden print:hidden">
         <Brand />
         <div className="flex items-center gap-1">
-          <button
+          {status !== "contributor" && <button
             type="button"
             onClick={privacy.toggle}
             aria-pressed={privacy.hidden}
@@ -481,8 +485,8 @@ export function HubShell(props: ShellProps) {
             ) : (
               <Eye className="h-5 w-5" strokeWidth={1.75} />
             )}
-          </button>
-          {!crmOnly && (
+          </button>}
+          {workspaceAccess && (
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
@@ -524,7 +528,7 @@ export function HubShell(props: ShellProps) {
         </Dock>
       </nav>
 
-      {paletteLoaded && (
+      {workspaceAccess && paletteLoaded && (
         <Suspense fallback={null}>
           <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
         </Suspense>

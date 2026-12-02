@@ -464,6 +464,7 @@ export type Task = {
   status: TaskStatus;
   priority: TaskPriority;
   client_id: string | null;
+  assigned_to?: string | null;
   due_date: string | null;
   labels: string[];
   checklist: ChecklistItem[];

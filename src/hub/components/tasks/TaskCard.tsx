@@ -1,6 +1,6 @@
 ﻿import { forwardRef, type CSSProperties, type HTMLAttributes } from "react";
 import { format, parseISO } from "date-fns";
-import { ArrowDown, ArrowUp, CalendarDays, CheckCircle2, Equal, Flame, GripVertical, ListChecks, type LucideIcon } from "lucide-react";
+import { ArrowDown, ArrowUp, CalendarDays, CheckCircle2, Equal, Flame, GripVertical, ListChecks, UserRound, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { dueState } from "../../lib/tasks";
 import { TASK_PRIORITY_LABEL, type Task, type TaskPriority, type TaskStatus } from "../../lib/types";
@@ -34,13 +34,14 @@ export function TaskDueDate({ task }: { task: Task }) {
 export type TaskCardProps = HTMLAttributes<HTMLDivElement> & {
   task: Task;
   clientName?: string;
+  assigneeName?: string;
   overlay?: boolean;
   ghost?: boolean;
   style?: CSSProperties;
 };
 
 export const TaskCard = forwardRef<HTMLDivElement, TaskCardProps>(function TaskCard(
-  { task, clientName, overlay, ghost, className, ...rest }, ref,
+  { task, clientName, assigneeName, overlay, ghost, className, ...rest }, ref,
 ) {
   const priority = PRIORITY_STYLE[task.priority];
   const done = task.status === "done";
@@ -69,6 +70,7 @@ export const TaskCard = forwardRef<HTMLDivElement, TaskCardProps>(function TaskC
         <span className="min-w-0 break-words">{task.title}</span>
       </p>
       {task.notes && !done && <p className="mt-1.5 line-clamp-2 break-words text-xs leading-relaxed text-muted-foreground">{task.notes}</p>}
+      {assigneeName && <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground" title={assigneeName}><UserRound className="h-3 w-3 shrink-0" /><span className="truncate">{assigneeName}</span></p>}
       {task.labels.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {task.labels.slice(0, 2).map((label) => <span key={label} className="max-w-32 truncate rounded-md border border-border/60 bg-secondary/40 px-2 py-0.5 text-[0.625rem] text-muted-foreground">{label}</span>)}

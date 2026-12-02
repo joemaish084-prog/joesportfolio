@@ -1,13 +1,14 @@
-import { ArrowUpRight, ListChecks } from "lucide-react";
+import { ArrowUpRight, ListChecks, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { sortTaskList } from "../../lib/task-view";
 import { TASK_PRIORITY_LABEL, TASK_STATUS_LABEL, type Task } from "../../lib/types";
 import { ClientAvatar } from "../ui";
 import { PRIORITY_STYLE, STATUS_COLOR, TaskDueDate } from "./TaskCard";
 
-export function TaskList({ tasks, clientName, onOpen }: {
+export function TaskList({ tasks, clientName, assigneeName, onOpen }: {
   tasks: Task[];
   clientName: (id: string | null) => string | undefined;
+  assigneeName: (task: Task) => string | undefined;
   onOpen: (task: Task) => void;
 }) {
   return (
@@ -18,6 +19,7 @@ export function TaskList({ tasks, clientName, onOpen }: {
       <ul className="divide-y divide-border/60">
         {sortTaskList(tasks).map((task) => {
           const client = clientName(task.client_id);
+          const assignee = assigneeName(task);
           const priority = PRIORITY_STYLE[task.priority];
           return (
             <li key={task.id}>
@@ -25,7 +27,9 @@ export function TaskList({ tasks, clientName, onOpen }: {
                 <span className="min-w-0">
                   <span className={cn("block truncate text-sm font-medium", task.status === "done" && "text-muted-foreground")}>{task.title}</span>
                   <span className="mt-1.5 flex min-w-0 flex-wrap items-center gap-2 text-[0.6875rem] text-muted-foreground">
-                    {client ? <span className="flex min-w-0 items-center gap-1.5"><ClientAvatar name={client} className="h-4 w-4 rounded-full text-[0.4375rem]" /><span className="max-w-40 truncate">{client}</span></span> : <span>Personal</span>}
+                    {client && <span className="flex min-w-0 items-center gap-1.5"><ClientAvatar name={client} className="h-4 w-4 rounded-full text-[0.4375rem]" /><span className="max-w-40 truncate">{client}</span></span>}
+                    {!task.client_id && <span>Personal</span>}
+                    {assignee && <span className="flex min-w-0 items-center gap-1"><UserRound className="h-3 w-3 shrink-0" /><span className="max-w-40 truncate">{assignee}</span></span>}
                     {task.labels.slice(0, 2).map((label) => <span key={label} className="max-w-28 truncate rounded bg-secondary px-1.5 py-0.5 text-[0.625rem]">{label}</span>)}
                     {task.checklist.length > 0 && <span className="hub-tabular flex items-center gap-1"><ListChecks className="h-3 w-3" />{task.checklist.filter((c) => c.done).length}/{task.checklist.length}</span>}
                   </span>

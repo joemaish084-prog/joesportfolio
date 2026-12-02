@@ -30,7 +30,7 @@ export default function SettingsPage() {
   return (
     <>
       <BlurFade>
-        <PageHeader title="Settings" subtitle="Your business details, how the hub is set up, and tidying your data." />
+        <PageHeader title="Settings" subtitle={status === "admin" ? "Manage the business workspace and team access." : "Manage your profile and password."} />
       </BlurFade>
       <Tabs value={tab} onValueChange={(v) => setParams(v === "business" ? {} : { tab: v }, { replace: true })}>
         <div className="-mx-4 mb-6 overflow-x-auto px-4 sm:mx-0 sm:px-0">

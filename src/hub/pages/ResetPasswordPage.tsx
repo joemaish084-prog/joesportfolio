@@ -2,6 +2,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { KeyRound, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useHubAuth } from "../auth/HubAuthProvider";
+import { hubHome, isHubSignedIn } from "../auth/access";
 import { markActive } from "../auth/useIdleSignOut";
 import { ChangePasswordForm } from "../components/settings/ChangePassword";
 
@@ -28,14 +29,14 @@ export default function ResetPasswordPage() {
             <div className="flex justify-center py-6">
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-label="Loading" />
             </div>
-          ) : status === "admin" || status === "member" || status === "crm" ? (
+          ) : isHubSignedIn(status) ? (
             <ChangePasswordForm
               submitLabel="Save and open the hub"
               onDone={() => {
                 // A fresh start for the 30-minute idle timer.
                 markActive();
                 toast.success("Password updated");
-                navigate(status === "crm" ? "/hub/crm" : "/hub", { replace: true });
+                navigate(hubHome(status), { replace: true });
               }}
             />
           ) : (
