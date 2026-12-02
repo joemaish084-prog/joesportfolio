@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { KeyRound, Loader2, MailCheck, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,18 @@ import { supabase } from "@/integrations/supabase/client";
 import { useHubAuth } from "../auth/HubAuthProvider";
 import { isHubSignedIn } from "../auth/access";
 import { HubLogo } from "../components/HubLogo";
+import { LoginArt } from "../components/LoginArt";
+
+function LoginShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="hub-root hub-login">
+      <LoginArt />
+      <main className="hub-login-form">
+        <div className="relative w-full max-w-sm">{children}</div>
+      </main>
+    </div>
+  );
+}
 
 const REASON_MESSAGE = {
   idle: "You were signed out after 30 minutes of inactivity.",
@@ -43,8 +55,7 @@ export default function LoginPage() {
       if (result.error) setError(result.error);
     };
     return (
-      <div className="hub-root flex items-center justify-center bg-background px-4 py-12">
-        <div className="w-full max-w-sm">
+      <LoginShell>
           <div className="mb-8 flex flex-col items-center text-center">
             <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-hub-lg">
               <ShieldCheck className="h-6 w-6" strokeWidth={2} />
@@ -90,8 +101,7 @@ export default function LoginPage() {
               </button>
             </div>
           </form>
-        </div>
-      </div>
+      </LoginShell>
     );
   }
 
@@ -161,8 +171,7 @@ export default function LoginPage() {
   const linkButton = "text-sm font-medium text-primary hover:underline";
 
   return (
-    <div className="hub-root flex items-center justify-center bg-background px-4 py-12">
-      <div className="w-full max-w-sm">
+    <LoginShell>
         <div className="mb-8 flex flex-col items-center text-center">
           {mode === "sign-in" ? (
             <HubLogo alt="JM Creative" className="mb-5 h-20 w-20" />
@@ -254,7 +263,6 @@ export default function LoginPage() {
         )}
 
         <p className="mt-6 text-center text-xs text-muted-foreground">Private area. Access is by invitation only.</p>
-      </div>
-    </div>
+    </LoginShell>
   );
 }

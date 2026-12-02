@@ -23,24 +23,26 @@ html.hub-active {
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, "Segoe UI", Roboto, "Helvetica Neue",
     Arial, sans-serif;
 
-  --background: 240 11% 96%;
-  --foreground: 240 3% 12%;
-  --card: 0 0% 100%;
-  --card-foreground: 240 3% 12%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 240 3% 12%;
+  /* Light theme uses the public site's Oatmilk Latte (#EBEBDF) canvas with softer
+     oatmilk cards, so the hub reads as the same brand rather than cool gray. */
+  --background: 60 23% 90%;
+  --foreground: 0 0% 7%;
+  --card: 60 25% 94%;
+  --card-foreground: 0 0% 7%;
+  --popover: 60 25% 94%;
+  --popover-foreground: 0 0% 7%;
   --primary: 25 100% 50%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 240 6% 93%;
-  --secondary-foreground: 240 3% 12%;
-  --muted: 240 6% 94%;
-  --muted-foreground: 240 2% 44%;
-  --accent: 27 100% 95%;
-  --accent-foreground: 22 90% 34%;
+  --secondary: 60 16% 85%;
+  --secondary-foreground: 0 0% 7%;
+  --muted: 60 16% 86%;
+  --muted-foreground: 0 0% 36%;
+  --accent: 28 90% 91%;
+  --accent-foreground: 22 90% 32%;
   --destructive: 3 86% 56%;
   --destructive-foreground: 0 0% 100%;
-  --border: 240 6% 89%;
-  --input: 240 6% 86%;
+  --border: 60 12% 80%;
+  --input: 60 12% 76%;
   --ring: 25 100% 50%;
   --radius: 1rem;
 
@@ -48,49 +50,50 @@ html.hub-active {
      toned down to a soft shadow to suit a work screen. */
   --shadow-orange-glow: 0 1px 2px hsl(25 100% 30% / 0.18);
 
-  --hub-tint: 27 100% 95%;
-  --hub-on-tint: 22 90% 34%;
+  --hub-tint: 28 90% 91%;
+  --hub-on-tint: 22 90% 32%;
   --hub-warning: 3 80% 48%;
-  --hub-warning-soft: 3 100% 96%;
-  --hub-glass: 0 0% 100%;
+  --hub-warning-soft: 4 75% 92%;
+  --hub-glass: 60 25% 94%;
 
   /* Chart series, validated with the dataviz palette checker (light surface):
      money in = orange, money out = blue, profit = neutral ink. */
   --chart-in: #e65c00;
   --chart-out: #3366cc;
-  --chart-ink: hsl(240 3% 12%);
-  --hub-shadow: 0 1px 2px hsl(240 10% 10% / 0.04), 0 4px 16px hsl(240 10% 10% / 0.04);
-  --hub-shadow-lg: 0 2px 6px hsl(240 10% 10% / 0.05), 0 16px 40px hsl(240 10% 10% / 0.08);
+  --chart-ink: hsl(0 0% 9%);
+  --hub-shadow: 0 1px 2px hsl(60 10% 10% / 0.05), 0 4px 16px hsl(60 10% 10% / 0.05);
+  --hub-shadow-lg: 0 2px 6px hsl(60 10% 10% / 0.06), 0 16px 40px hsl(60 10% 10% / 0.1);
 
   color-scheme: light;
 }
 
 html.hub-active.hub-dark {
-  --background: 240 5% 4%;
-  --foreground: 0 0% 96%;
-  --card: 240 4% 10%;
-  --card-foreground: 0 0% 96%;
-  --popover: 240 4% 12%;
-  --popover-foreground: 0 0% 96%;
+  /* Text on black is the site's Oatmilk, as on the public pages. */
+  --background: 0 0% 4%;
+  --foreground: 60 23% 90%;
+  --card: 0 0% 10%;
+  --card-foreground: 60 23% 90%;
+  --popover: 0 0% 12%;
+  --popover-foreground: 60 23% 90%;
   --primary: 25 100% 50%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 240 4% 16%;
-  --secondary-foreground: 0 0% 96%;
-  --muted: 240 4% 15%;
-  --muted-foreground: 240 4% 62%;
+  --secondary: 0 0% 16%;
+  --secondary-foreground: 60 23% 90%;
+  --muted: 0 0% 15%;
+  --muted-foreground: 60 6% 62%;
   --accent: 24 45% 13%;
   --accent-foreground: 28 100% 62%;
   --destructive: 3 90% 60%;
   --destructive-foreground: 0 0% 100%;
-  --border: 240 4% 18%;
-  --input: 240 4% 22%;
+  --border: 0 0% 18%;
+  --input: 0 0% 22%;
   --ring: 25 100% 50%;
 
   --hub-tint: 24 45% 13%;
   --hub-on-tint: 28 100% 62%;
   --hub-warning: 3 90% 62%;
   --hub-warning-soft: 3 50% 14%;
-  --hub-glass: 240 4% 10%;
+  --hub-glass: 0 0% 10%;
 
   /* Dark-surface steps of the same series, validated separately. */
   --chart-in: #e8650e;
@@ -185,6 +188,251 @@ html.hub-active body {
 .hub-root .font-display {
   font-family: var(--hub-font);
   letter-spacing: -0.01em;
+}
+
+/* Sign-in screen: art panel (always dark) beside the form. */
+.hub-login {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: hsl(var(--background));
+  position: relative;
+}
+
+.hub-login-form {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.25rem;
+  overflow: hidden;
+}
+
+/* On phones the art collapses to a soft glow behind the form. */
+.hub-login-form::before {
+  content: "";
+  position: absolute;
+  top: -140px;
+  left: 50%;
+  width: 520px;
+  height: 360px;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, hsl(25 100% 50% / 0.22), transparent);
+  pointer-events: none;
+}
+
+.hub-login-art {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .hub-login {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+
+  .hub-login-form::before {
+    display: none;
+  }
+
+  .hub-login-art {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    min-height: 100dvh;
+    background: #090909;
+    color: #ebebdf;
+    isolation: isolate;
+    border-right: 1px solid rgb(235 235 223 / 0.08);
+  }
+}
+
+.hub-login-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgb(235 235 223 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(235 235 223 / 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 20%, transparent 75%);
+}
+
+.hub-login-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  will-change: transform;
+}
+
+.hub-login-orb-a {
+  width: 460px;
+  height: 460px;
+  top: 8%;
+  left: 18%;
+  background: radial-gradient(circle, #ff6a00 0%, rgb(255 106 0 / 0) 70%);
+  opacity: 0.55;
+  animation: hub-login-drift-a 18s ease-in-out infinite alternate;
+}
+
+.hub-login-orb-b {
+  width: 380px;
+  height: 380px;
+  bottom: 4%;
+  right: 6%;
+  background: radial-gradient(circle, #ffa030 0%, rgb(255 160 48 / 0) 70%);
+  opacity: 0.3;
+  animation: hub-login-drift-b 22s ease-in-out infinite alternate;
+}
+
+.hub-login-rings {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  width: min(78%, 640px);
+  transform: translate(-50%, -50%);
+}
+
+.hub-login-orbit {
+  transform-origin: 300px 300px;
+  animation: hub-login-spin 40s linear infinite;
+}
+
+.hub-login-float {
+  position: absolute;
+  width: 220px;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgb(20 20 20 / 0.62);
+  border: 1px solid rgb(235 235 223 / 0.1);
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.5);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.hub-login-float-a {
+  top: 16%;
+  right: 9%;
+  transform: rotate(4deg);
+  animation: hub-login-bob 9s ease-in-out infinite;
+}
+
+.hub-login-float-b {
+  top: 40%;
+  left: 7%;
+  width: 190px;
+  transform: rotate(-5deg);
+  animation: hub-login-bob 11s ease-in-out -3s infinite;
+}
+
+.hub-login-float-c {
+  top: 58%;
+  right: 12%;
+  width: 200px;
+  transform: rotate(-2deg);
+  animation: hub-login-bob 10s ease-in-out -6s infinite;
+}
+
+.hub-login-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hub-login-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #ff7a00;
+  box-shadow: 0 0 10px #ff7a00;
+}
+
+.hub-login-dot-soft {
+  background: #ebebdf;
+  box-shadow: none;
+  opacity: 0.6;
+}
+
+.hub-login-bar {
+  height: 7px;
+  border-radius: 9999px;
+  background: rgb(235 235 223 / 0.28);
+}
+
+.hub-login-bar-dim {
+  background: rgb(235 235 223 / 0.14);
+}
+
+.hub-login-col {
+  flex: 1;
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(to top, #ff6a00, #ffa030);
+}
+
+.hub-login-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #ff6a00, #ffa030);
+}
+
+.hub-login-copy {
+  position: absolute;
+  left: 3.5rem;
+  right: 3.5rem;
+  bottom: 3.5rem;
+}
+
+.hub-login-kicker {
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  color: rgb(235 235 223 / 0.6);
+}
+
+.hub-login-headline {
+  margin-top: 0.75rem;
+  font-size: clamp(1.625rem, 2.3vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: #ebebdf;
+}
+
+.hub-login-headline-accent {
+  background: linear-gradient(90deg, #ff6a00, #ffa030);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes hub-login-drift-a {
+  to {
+    transform: translate(60px, 40px) scale(1.1);
+  }
+}
+
+@keyframes hub-login-drift-b {
+  to {
+    transform: translate(-50px, -40px) scale(1.15);
+  }
+}
+
+@keyframes hub-login-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hub-login-bob {
+  50% {
+    translate: 0 -10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-login-orb,
+  .hub-login-orbit,
+  .hub-login-float {
+    animation: none;
+  }
 }
 
 /* Printing (invoices): always a light page, whatever the hub theme. */
