@@ -76,6 +76,8 @@ export function CaseStudy() {
                 <div className="relative h-44 sm:h-56 overflow-hidden">
                   <img
                     src={cs.cover.src}
+                    srcSet={cs.cover.srcSet}
+                    sizes={cs.cover.srcSet ? "(min-width: 1280px) 360px, (min-width: 768px) 50vw, 100vw" : undefined}
                     {...unsplashImageProps(cs.cover.src, "(min-width: 1280px) 360px, (min-width: 768px) 50vw, 100vw")}
                     alt={cs.cover.alt}
                     loading="lazy"

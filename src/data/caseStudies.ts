@@ -1,3 +1,5 @@
+import novemberSkincareCover from "@/assets/case-covers/november-skincare.webp";
+import novemberSkincareSmall from "@/assets/case-covers/november-skincare-480.webp";
 import propertyLeadFunnelCover from "@/assets/case-covers/property-lead-funnel.webp";
 import propertyCoverSmall from "@/assets/case-covers/property-lead-funnel-480.webp";
 import metaGoogleCombinedCover from "@/assets/case-covers/meta-google-combined.webp";
@@ -7,14 +9,10 @@ import instagramSpikeCover from "@/assets/case-covers/instagram-spike.webp";
 import awarenessCampaignsCover from "@/assets/case-covers/awareness-campaigns.webp";
 import socialMedia2025Cover from "@/assets/case-covers/social-media-2025.webp";
 
-export const portfolioLeadCover = {
-  srcSet: `${propertyCoverSmall} 480w, ${propertyLeadFunnelCover} 840w`,
-  sizes: "(min-width: 900px) 32vw, (min-width: 624px) 48vw, 92vw",
-};
-
 export interface CaseStudyImage {
   src: string;
   alt: string;
+  srcSet?: string;
   caption?: string;
 }
 
@@ -35,7 +33,7 @@ export interface CaseStudySummary {
   summary: string;
   stats: { value: string; label: string }[];
   cover: CaseStudyImage;
-  /** Three supporting photos: the first is shown large. */
+  /** Supporting photos, when available. The first is shown large. */
   gallery: CaseStudyImage[];
 }
 
@@ -44,6 +42,26 @@ export interface CaseStudySummary {
  * preview and the /work/case-studies page both follow this order.
  */
 export const caseStudies: CaseStudySummary[] = [
+  {
+    id: "november-skincare",
+    channels: ["meta", "google"],
+    tag: "E-commerce ads",
+    period: "Nov 2026",
+    title: "Black Friday and 182 November orders for a Kenyan skincare retailer",
+    summary:
+      "A Kenyan skincare retailer ran a Black Friday offer on Meta alongside Google Search and Shopping campaigns. The store traced 47.8% of November order value to paid ads.",
+    stats: [
+      { value: "182", label: "Store orders" },
+      { value: "KES 993K", label: "Store order value" },
+      { value: "92", label: "Orders traced to ads" },
+    ],
+    cover: {
+      src: novemberSkincareCover,
+      srcSet: `${novemberSkincareSmall} 480w, ${novemberSkincareCover} 1200w`,
+      alt: "Illustration of unbranded skincare bottles and cream jars on a terracotta counter",
+    },
+    gallery: [],
+  },
   {
     id: "property-lead-funnel",
     channels: ["meta"],
@@ -59,6 +77,7 @@ export const caseStudies: CaseStudySummary[] = [
     ],
     cover: {
       src: propertyLeadFunnelCover,
+      srcSet: `${propertyCoverSmall} 480w, ${propertyLeadFunnelCover} 840w`,
       alt: "Modern white two-storey house with large windows beside a swimming pool",
     },
     gallery: [

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { caseStudies, portfolioLeadCover } from "@/data/caseStudies";
+import { caseStudies } from "@/data/caseStudies";
 import { shopifyProject } from "@/data/shopify";
 import seoImage from "@/assets/marquee/beautysquare.webp";
 import shopifyCard from "@/assets/agency/babyshop-dansar-card.webp";
@@ -15,6 +15,7 @@ interface Project {
   title: string;
   services: Service[];
   image: string;
+  imageSrcSet?: string;
   alt?: string;
   problem: string;
   work: string;
@@ -23,6 +24,11 @@ interface Project {
 }
 
 const paidAndSocial: Record<string, Pick<Project, "services" | "problem" | "work">> = {
+  "november-skincare": {
+    services: ["Meta Ads", "Google Ads", "Media Buying"],
+    problem: "A Kenyan skincare retailer wanted to know how much of its November order value came from paid ads.",
+    work: "Compared Meta’s Black Friday campaign with Google Search and Shopping results, using the store’s order records to measure sales by source.",
+  },
   "property-lead-funnel": {
     services: ["Meta Ads", "Media Buying"],
     problem: "A residential developer needed to see how many ad enquiries turned into serious buyers.",
@@ -66,6 +72,7 @@ const projects: Project[] = [
     if (!detail) return [];
     return [{
       ...detail, id: study.id, title: study.title, image: study.cover.src, alt: study.cover.alt,
+      imageSrcSet: study.cover.srcSet,
       result: study.stats.slice(0, 2).map(({ value, label }) => `${value} ${label.toLowerCase()}`).join(" · "),
       more: `/work/case-studies#${study.id}`,
     }];
@@ -108,9 +115,8 @@ export function PortfolioProjects() {
                   <button type="button" className="studio-project-card" aria-controls={`project-detail-${project.id}`}>
                     <img src={project.image} alt={project.alt ?? ""} width={400} height={225} decoding="async"
                       loading="lazy"
-                      {...(project.id === projects[0].id ? {
-                        ...portfolioLeadCover,
-                      } : {})} />
+                      srcSet={project.imageSrcSet}
+                      sizes={project.imageSrcSet ? "(min-width: 900px) 32vw, (min-width: 624px) 48vw, 92vw" : undefined} />
                     <span className="studio-project-body">
                       <span className="studio-kicker">{project.services[0]}</span>
                       <span className="studio-project-title">{project.title}</span>

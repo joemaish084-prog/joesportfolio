@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 
-export function CardCover({ src, alt, className = "aspect-[16/10]", position = "object-center", children }: {
+export function CardCover({ src, alt, srcSet, sizes, className = "aspect-[16/10]", position = "object-center", children }: {
   src: string;
   alt: string;
+  srcSet?: string;
+  sizes?: string;
   className?: string;
   position?: string;
   children?: ReactNode;
@@ -11,6 +13,8 @@ export function CardCover({ src, alt, className = "aspect-[16/10]", position = "
     <div className={`relative overflow-hidden bg-muted ${className}`}>
       <img
         src={src}
+        srcSet={srcSet}
+        sizes={sizes}
         alt={alt}
         loading="lazy"
         decoding="async"

@@ -52,8 +52,13 @@ export default function AgencyResults() {
             {caseStudies.map((cs, i) => (
               <Link key={cs.id} to={`/work/case-studies#${cs.id}`} onMouseMove={trackSpotlight}
                 className="spotlight surface-card group flex h-full flex-col overflow-hidden hover:border-primary/40 hover:-translate-y-1 transition-all duration-300">
-                {/* Stock illustration, not the client: request a card-sized crop. */}
-                <CardCover src={cs.cover.src} alt={cs.cover.alt} className="aspect-[16/9]">
+                <CardCover
+                  src={cs.cover.src}
+                  alt={cs.cover.alt}
+                  srcSet={cs.cover.srcSet}
+                  sizes={cs.cover.srcSet ? "(min-width: 1024px) 370px, (min-width: 768px) 50vw, 100vw" : undefined}
+                  className="aspect-[16/9]"
+                >
                   {i === 0 && <span className="absolute left-4 top-4 rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-primary-foreground">Latest</span>}
                 </CardCover>
                 <div className="flex flex-1 flex-col p-6">

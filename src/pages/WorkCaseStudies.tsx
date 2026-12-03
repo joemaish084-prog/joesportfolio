@@ -12,10 +12,12 @@ import { metaTurnaround } from "@/data/metaTurnaroundCaseStudy";
 import { googleAdsLaunch } from "@/data/googleAdsCaseStudy";
 import { combinedAds } from "@/data/combinedAdsCaseStudy";
 import { awarenessCampaigns, instagramSpike, propertyLeadFunnel } from "@/data/insightCaseStudies";
+import { novemberSkincare } from "@/data/novemberSkincareCaseStudy";
 import { InsightCaseStudyDetail } from "@/components/case-studies/InsightCaseStudyDetail";
 import { STATIC_HEADS } from "@/seo/heads";
 
 const DETAILS: Record<string, () => ReactNode> = {
+  "november-skincare": () => <InsightCaseStudyDetail data={novemberSkincare} />,
   "property-lead-funnel": () => <InsightCaseStudyDetail data={propertyLeadFunnel} />,
   "meta-google-combined": () => <PaidCaseStudyDetail data={combinedAds} />,
   "instagram-spike": () => <InsightCaseStudyDetail data={instagramSpike} />,
@@ -89,6 +91,8 @@ const WorkCaseStudies = () => {
             <div className="relative h-52 sm:h-80">
               <img
                 src={cs.cover.src}
+                srcSet={cs.cover.srcSet}
+                sizes={cs.cover.srcSet ? "(min-width: 1280px) 1200px, 100vw" : undefined}
                 alt={cs.cover.alt}
                 loading={i === 0 ? "eager" : "lazy"}
                 decoding="async"
@@ -125,9 +129,11 @@ const WorkCaseStudies = () => {
                 {cs.summary}
               </p>
             </header>
-            <div className="mb-8 sm:mb-10">
-              <CaseStudyGallery images={cs.gallery} />
-            </div>
+            {cs.gallery.length > 0 && (
+              <div className="mb-8 sm:mb-10">
+                <CaseStudyGallery images={cs.gallery} />
+              </div>
+            )}
             {DETAILS[cs.id]?.()}
             </div>
           </section>

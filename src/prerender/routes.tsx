@@ -5,6 +5,7 @@ import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { Route, Routes } from "react-router-dom";
 import { StaticRouter } from "react-router-dom/server.js";
 import { shopifyProject } from "@/data/shopify";
+import { caseStudies } from "@/data/caseStudies";
 import AgencyBlog from "@/pages/AgencyBlog";
 import AgencyBlogHub from "@/pages/AgencyBlogHub";
 import Agency from "@/pages/Agency";
@@ -459,6 +460,16 @@ export function getPrerenderRoutes(): PrerenderRoute[] {
       head: STATIC_HEADS.workCaseStudies,
       body: html(
         <SimplePage head={STATIC_HEADS.workCaseStudies}>
+          {caseStudies.map((study) => (
+            <section key={study.id} id={study.id}>
+              <h2>{study.title}</h2>
+              <p>{study.tag} · {study.period}</p>
+              <p>{study.summary}</p>
+              <ul>
+                {study.stats.map(({ label, value }) => <li key={label}>{value} {label.toLowerCase()}</li>)}
+              </ul>
+            </section>
+          ))}
           {caseStudyPosts && (
             <ul>
               {getHubPosts(caseStudyPosts).map((p) => (
