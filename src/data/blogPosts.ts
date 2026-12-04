@@ -11253,6 +11253,176 @@ export const blogPosts: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: "black-friday-182-orders-skincare-retailer-case-study-2026",
+    category: "Case Study",
+    title: "Black Friday and 182 November Orders for a Kenyan Skincare Retailer: What the Numbers Said",
+    excerpt: "Sales roughly doubled on a third more ad spend, Black Friday itself was slow, and 30 November was the best day of the month. The full November report, with the parts that need fixing.",
+    date: "2026-12-04",
+    dateLabel: "December 2026",
+    readTime: "6 min read",
+    metaTitle: "Black Friday Case Study: 182 Orders, KES 992,945 in Kenya",
+    metaDescription: "A real Meta and Google Ads case study from Kenya: a skincare store's November 2026, 182 real sales worth KES 992,945, a slow Black Friday, and what to change in December.",
+    intro: "In November 2026, a Kenyan skincare retailer ran a Black Friday offer on Meta alongside Google Search and Shopping campaigns. The store took 182 real sales worth KES 992,945, and ads cost KES 177,370. The headline is good. The detail is more useful: Black Friday itself was one of the weaker days, about 42% of real sales value sat in cash-on-delivery orders not yet marked complete, and one Google campaign cost almost ten times as much per conversion as another. The client is not named. The numbers are from the store's own November report.",
+    thumbnail: "https://images.unsplash.com/photo-1542992015-4a0b729b1385?q=80&w=1600&auto=format&fit=crop",
+    thumbnailAlt: "Shop window with a yellow and black sign reading save up to 50% Black Friday",
+
+    sections: [
+      {
+        id: "the-month",
+        heading: "The month in numbers",
+        paragraphs: [
+          "These figures cover 1 to 30 November. A real sale here means an order that is Completed or still Processing. Failed and cancelled orders are left out.",
+        ],
+        infographic: {"kind":"stats","title":"November 2026 at a glance","items":[{"value":"182","label":"real sales"},{"value":"KES 992,945","label":"real order value"},{"value":"KES 177,370","label":"combined Meta and Google ad spend"},{"value":"47.8%","label":"of order value traced to paid ads (KES 474,855)"}]},
+      },
+      {
+        id: "against-october",
+        heading: "Sales doubled on a third more ad spend",
+        paragraphs: [
+          "October had 108 orders placed worth KES 547,850, on KES 132,866 of ads. November had 198 orders placed worth KES 1,093,555, on KES 177,370. Orders placed include failed and cancelled ones, which is how both monthly reports count them.",
+          "Ad spend rose 33% while order value rose about 100%, so ads fell from 24.3% to 16.2% of order value.",
+        ],
+        table: {"headers":["","October","November","Change"],"rows":[["Orders placed","108","198","+83%"],["Order value placed","KES 547,850","KES 1,093,555","+100%"],["Meta spend","KES 61,892","KES 100,391","+62%"],["Google spend","KES 70,974","KES 76,979","+8%"],["Total ad spend","KES 132,866","KES 177,370","+33%"],["Ad spend as a share of order value","24.3%","16.2%","-8.1 points"]],"note":"Both months are on orders placed. November includes 16 failed or cancelled orders, so its order value is higher than the KES 992,945 of real sales."},
+      },
+      {
+        id: "sources",
+        heading: "Where the sales came from",
+        paragraphs: [
+          "Meta was the biggest single source, with 53 orders worth KES 301,965. But more than half of real order value, 52.2%, was not traced to paid ads at all. Free Google search brought KES 254,330, more than Google Ads did, and people who typed the address directly brought KES 158,540.",
+          "That is normal for a store with a known name. Ads, search and word of mouth feed each other, so it is worth being careful about crediting any one source with everything.",
+        ],
+        infographic: {"kind":"bars","title":"November order value by source","items":[{"label":"Meta Ads","value":301965,"display":"KES 301,965","note":"53 orders, KES 100,391 spent","highlight":true},{"label":"Organic Google search","value":254330,"display":"KES 254,330","note":"41 orders"},{"label":"Google Ads","value":172890,"display":"KES 172,890","note":"39 orders, KES 76,979 spent","highlight":true},{"label":"Direct","value":158540,"display":"KES 158,540","note":"28 orders"},{"label":"Unpaid social and referrals","value":105220,"display":"KES 105,220","note":"21 orders"}],"note":"Unpaid social and referrals combine 12 Facebook, 7 Instagram and 2 referral orders."},
+      },
+      {
+        id: "meta",
+        heading: "Meta: the sale offer cost less than half as much per visit",
+        paragraphs: [
+          "Meta spent KES 100,391 in November across two campaigns. The Black Friday sale campaign averaged KES 9.51 per landing page view. The October campaign, which was still spending in November, averaged KES 23.07.",
+          "The store traced 53 orders worth KES 301,965 to Meta. That is a return of about 3.0x on the spend, worked out from the report.",
+        ],
+        table: {"headers":["Campaign","Status","Spend","Page views","Cost per view","Link CTR"],"rows":[["Black Friday November sale","Active","KES 71,413","7,510","KES 9.51","4.05%"],["October sales campaign","Paused","KES 28,978","1,256","KES 23.07","2.66%"],["Total","","KES 100,391","8,766","KES 11.45","3.72%"]],"note":"Campaign names are replaced with generic descriptions."},
+      },
+      {
+        id: "google",
+        heading: "Google: brand search was cheapest, generic search was not",
+        paragraphs: [
+          "Google Ads spent KES 76,979. Shopping took 51% of that and reported 47 conversions at KES 835 each. Brand Search, which catches people searching for the shop by name, cost KES 499 per conversion. Generic Search cost KES 4,888 per conversion, almost ten times as much.",
+          "The store traced 39 orders worth KES 172,890 to Google Ads, about 2.2x the spend (worked out from the report). Google Ads itself counted 67 conversions, so its count and the store's do not match.",
+        ],
+        table: {"headers":["Campaign","Spend","Clicks","CTR","Conversions","Cost per conversion"],"rows":[["Shopping","KES 39,299","5,594","1.31%","47.05","KES 835"],["Search, generic (paused)","KES 24,440","1,152","6.69%","5.00","KES 4,888"],["Search, brand","KES 6,484","383","25.62%","13.00","KES 499"],["Search, September sales (paused)","KES 6,756","215","8.06%","2.00","KES 3,378"],["Total","KES 76,979","7,344","","67.05","KES 1,148"]],"note":"Conversions are Google Ads' own count, not the store's."},
+      },
+      {
+        id: "black-friday",
+        heading: "Black Friday itself was slow",
+        paragraphs: [
+          "The sale week did not build steadily. From 18 to 22 November the store took 43 orders. Then came a dip: from 24 to 27 November it took only 14 orders worth KES 76,370, and Black Friday on the 27th brought 7 orders worth KES 21,100. Sales recovered from 28 November, and 30 November was the best day of the month, with 11 orders worth KES 91,125.",
+          "Meta's own daily spend gives one likely reason. It averaged KES 4,540 a day from 9 to 19 November, then fell to KES 2,863 a day from 20 to 30 November, a drop of 37%. Black Friday itself got KES 3,833. Much of the budget had been used before the sale peak. The report does not prove this caused the dip, but it fits.",
+        ],
+        infographic: {"kind":"bars","title":"Order value by day, 18 to 30 November","items":[{"label":"18 to 22 Nov (daily average)","value":42212,"display":"KES 42,212","note":"43 orders in five days, KES 211,060 in total"},{"label":"23 Nov","value":75375,"display":"KES 75,375","note":"14 orders"},{"label":"24 Nov","value":5680,"display":"KES 5,680","note":"2 orders"},{"label":"25 Nov","value":11700,"display":"KES 11,700","note":"1 order"},{"label":"26 Nov","value":37890,"display":"KES 37,890","note":"4 orders"},{"label":"27 Nov (Black Friday)","value":21100,"display":"KES 21,100","note":"7 orders"},{"label":"28 Nov","value":52110,"display":"KES 52,110","note":"7 orders"},{"label":"29 Nov","value":44160,"display":"KES 44,160","note":"6 orders"},{"label":"30 Nov","value":91125,"display":"KES 91,125","note":"11 orders, best day of the month","highlight":true}],"note":"The first bar is five days drawn at its daily average, so it compares with the single days."},
+      },
+      {
+        id: "cash-on-delivery",
+        heading: "A large share of the sales are still cash on delivery",
+        paragraphs: [
+          "Of the 182 real sales, 80 (44%) are cash on delivery, worth KES 427,575. All 79 orders still marked Processing are cash on delivery, worth KES 417,585, about 42% of real sales value.",
+          "39 of those are more than two weeks old, worth KES 155,395. Some of them may be deliveries that never completed, which means real sales could end up lower than the headline figure.",
+        ],
+        table: {"headers":["Age of the order","Orders","Order value"],"rows":[["Up to 7 days","12","KES 115,170"],["8 to 14 days","28","KES 147,020"],["Older than 14 days","39","KES 155,395"],["Still open","79","KES 417,585"]],"note":"Cash-on-delivery orders still marked Processing."},
+      },
+      {
+        id: "december",
+        heading: "What the report points to for December",
+        paragraphs: [
+          "These are recommendations drawn from the numbers, not results.",
+        ],
+        list: [
+          "Keep Meta's daily budget level into the sale days instead of spending it early.",
+          "Move Google budget towards Shopping and Brand Search, and make generic Search earn its place or cut it.",
+          "Phone or WhatsApp every cash-on-delivery order older than 14 days, then mark it complete or cancelled.",
+          "Find out why Google Ads reports 67 conversions when the store traced 39 orders to it.",
+        ],
+        callout: "A good month can hide three fixable leaks: spending the budget too early, paying for a campaign that converts badly, and counting orders that never arrive.",
+      },
+      {
+        id: "caveats",
+        heading: "What this does and does not show",
+        paragraphs: [
+          "Source attribution comes from the store report, and ad platforms and the store do not count orders the same way. The cash-on-delivery orders are counted as sales until they are cancelled, so the real figure may be lower. The dip around Black Friday is observed, and the link to Meta's budget is a likely explanation, not a proven one. The client is not named on purpose.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "four-return-on-ad-spend-figures-one-month-case-study-2026",
+    category: "Case Study",
+    title: "One Month, Four Return Figures: 6.2x, 5.6x, 3.2x or 2.7x on the Same Ad Spend?",
+    excerpt: "A skincare store spent KES 177,370 on ads in November. Depending on what you count as a sale, the return is anywhere from 2.7x to 6.2x. Here is how to choose.",
+    date: "2026-12-04",
+    dateLabel: "December 2026",
+    readTime: "5 min read",
+    metaTitle: "Return on Ad Spend Four Ways: 2.7x to 6.2x, One Kenyan Store",
+    metaDescription: "How one Kenyan store's November 2026 ad spend of KES 177,370 gives four different return figures, from 2.7x to 6.2x, and which one to use for each decision.",
+    intro: "A Kenyan skincare store spent KES 177,370 on Meta and Google ads in November 2026. Ask what the return was and you can get four honest answers: 6.2x, 5.6x, 3.2x or 2.7x. Nothing is wrong with the data. The answers differ because each one counts a different thing as a sale, or credits a different set of sales to the ads. The store is not named. Every figure comes from its November report, and the return figures are worked out from that report.",
+    thumbnail: "https://images.unsplash.com/photo-1648201637025-1c77b9be3013?q=80&w=1600&auto=format&fit=crop",
+    thumbnailAlt: "Calculator and a mechanical pencil resting on a sheet of handwritten calculations",
+
+    sections: [
+      {
+        id: "four-answers",
+        heading: "One spend, four answers",
+        paragraphs: [
+          "Return on ad spend is order value divided by ad spend. The spend stays at KES 177,370. Only the order value on top changes.",
+        ],
+        infographic: {"kind":"bars","title":"Return on KES 177,370 of ad spend","items":[{"label":"Every order placed","value":6.17,"display":"6.17x","note":"KES 1,093,555 across 198 orders"},{"label":"Real sales","value":5.6,"display":"5.60x","note":"KES 992,945 across 182 orders"},{"label":"Completed orders only","value":3.24,"display":"3.24x","note":"KES 575,360 across 103 orders"},{"label":"Orders traced to ads","value":2.68,"display":"2.68x","note":"KES 474,855 across 92 orders","highlight":true}],"note":"Return is order value divided by the month's KES 177,370 of ad spend."},
+      },
+      {
+        id: "what-each-counts",
+        heading: "What each figure counts",
+        paragraphs: [
+          "The first three use every order in the store, whatever brought the buyer. The last uses only the orders the store could trace to a Meta or Google ad.",
+        ],
+        table: {"headers":["What you count","Order value","Return","Ad spend as a share"],"rows":[["Every order placed, including failed and cancelled","KES 1,093,555","6.17x","16.2%"],["Real sales: Completed plus Processing","KES 992,945","5.60x","17.9%"],["Completed orders only","KES 575,360","3.24x","30.8%"],["Orders traced to Meta and Google ads","KES 474,855","2.68x","37.4%"]],"note":"Ad spend as a share is the spend divided by the order value. The first two shares are in the store's report; the last two are worked out from it."},
+      },
+      {
+        id: "gaps",
+        heading: "Where the gaps come from",
+        paragraphs: [
+          "From 6.17x to 5.60x: the store placed 198 orders in November, but 12 failed (payment tried, no money, KES 87,150) and 4 were cancelled (KES 13,460). Counting them flatters the result, and no one earns money from a failed order.",
+          "From 5.60x to 3.24x: 79 of the real sales are cash-on-delivery orders still marked Processing, worth KES 417,585. If only Completed orders count, they drop out. That is too harsh, because many of them will arrive and be paid for, but it shows how much of the month rests on orders not yet settled. 39 of them are over two weeks old.",
+          "From 5.60x to 2.68x: only 92 of the 182 real sales, worth KES 474,855, were traced to a paid ad. The other 90 came from free Google search, direct visits, unpaid social and referrals.",
+        ],
+      },
+      {
+        id: "which-to-use",
+        heading: "Which figure answers which question",
+        paragraphs: [
+          "No figure is wrong. Each one answers a different question, so the useful move is to match the figure to the decision.",
+        ],
+        list: [
+          "Is the business healthy while ads are on? Use 5.60x. It counts every real sale, but it also credits the ads with sales that free search and word of mouth would have brought anyway.",
+          "What did the ads directly bring? Use 2.68x. It is the strictest view. It can undercount, because someone who sees an ad and later searches the shop's name or types the address is counted as free search or direct.",
+          "How much of this is actually banked? Use 3.24x as a floor. It will rise as the open cash-on-delivery orders are confirmed.",
+        ],
+        callout: "Never quote the biggest figure on its own. If you report a return, say what was counted as a sale and what was credited to ads.",
+      },
+      {
+        id: "trend",
+        heading: "The trend matters more than any one figure",
+        paragraphs: [
+          "Over the four full weeks of November, ad spend fell as a share of real sales every week, from 26.5% to 14.8%, as sales grew. That held whichever return figure you prefer. A single month of any figure says less than whether the share is moving the right way.",
+        ],
+        infographic: {"kind":"bars","title":"Ad spend as a share of real sales, by week","items":[{"label":"2 to 8 Nov","value":26.5,"display":"26.5%","note":"KES 37,070 spent on KES 139,655 of sales"},{"label":"9 to 15 Nov","value":22.5,"display":"22.5%","note":"KES 48,318 on KES 214,690"},{"label":"16 to 22 Nov","value":16.2,"display":"16.2%","note":"KES 47,491 on KES 294,060"},{"label":"23 to 29 Nov","value":14.8,"display":"14.8%","note":"KES 36,768 on KES 248,015","highlight":true}],"note":"1 November and 30 November are single days and are left out. Lower is better."},
+      },
+      {
+        id: "caveats",
+        heading: "What this does and does not show",
+        paragraphs: [
+          "This is one month for one store. The traced figure depends on how the store records where an order came from, and ad platforms report their own conversion counts, which do not match the store's. Cash-on-delivery orders count as sales until they are cancelled, so the real-sales figures may fall. The store is not named on purpose.",
+        ],
+      },
+    ],
+  },
 ];
 
 export const getPostBySlug = (slug?: string) =>

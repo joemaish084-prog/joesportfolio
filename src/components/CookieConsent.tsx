@@ -54,7 +54,7 @@ export function CookieConsent() {
       </div>
       <p className="text-sm leading-snug text-muted-foreground">Allow optional cookies for analytics and ad measurement?</p>
       <div id="cookie-preference-details" hidden={!showPrefs} className="mt-3 space-y-2 border-t border-border pt-3 text-sm text-muted-foreground">
-        <p>Essential cookies help the site work and remember your theme. Accepting also enables Google Analytics and Meta Pixel.</p>
+        <p>Essential cookies help the site work and remember your theme. Accepting also enables Google Analytics, Microsoft Clarity and Meta Pixel.</p>
         <Link to="/cookie-policy" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Read our cookie policy</Link>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2">

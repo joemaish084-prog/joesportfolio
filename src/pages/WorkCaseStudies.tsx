@@ -13,10 +13,12 @@ import { googleAdsLaunch } from "@/data/googleAdsCaseStudy";
 import { combinedAds } from "@/data/combinedAdsCaseStudy";
 import { awarenessCampaigns, instagramSpike, propertyLeadFunnel } from "@/data/insightCaseStudies";
 import { novemberSkincare } from "@/data/novemberSkincareCaseStudy";
+import { returnFourWays } from "@/data/returnFourWaysCaseStudy";
 import { InsightCaseStudyDetail } from "@/components/case-studies/InsightCaseStudyDetail";
 import { STATIC_HEADS } from "@/seo/heads";
 
 const DETAILS: Record<string, () => ReactNode> = {
+  "return-four-ways": () => <InsightCaseStudyDetail data={returnFourWays} />,
   "november-skincare": () => <InsightCaseStudyDetail data={novemberSkincare} />,
   "property-lead-funnel": () => <InsightCaseStudyDetail data={propertyLeadFunnel} />,
   "meta-google-combined": () => <PaidCaseStudyDetail data={combinedAds} />,

@@ -5,7 +5,7 @@ const PrivacyPolicy = () => (
   <LegalPage
     head={STATIC_HEADS.privacy}
     heading="Privacy Policy"
-    lastUpdated="June 2026"
+    lastUpdated="December 2026"
   >
     <p>
       Joseph Maina Digital Marketing ("we", "our", "us") operates{" "}
@@ -20,6 +20,7 @@ const PrivacyPolicy = () => (
         <li>Name and email when you contact us</li>
         <li>Phone / WhatsApp number when provided</li>
         <li>Google Analytics usage data (anonymized)</li>
+        <li>Microsoft Clarity session recordings of interactions on public pages, if you accept cookies</li>
         <li>Meta Pixel data about ad visits and enquiries, if you accept cookies</li>
         <li>The page and campaign that brought you here, when you send an enquiry</li>
         <li>Cookies for site functionality</li>
@@ -41,8 +42,8 @@ const PrivacyPolicy = () => (
 
     <LegalSection title="Cookies">
       <p>
-        If you accept cookies, we use Google Analytics to understand how visitors use our site and
-        Meta Pixel to measure our ads. You can change your choice on our cookie policy page.
+        If you accept cookies, we use Google Analytics and Microsoft Clarity to understand how visitors
+        use our site. We use Meta Pixel to measure our ads. You can change your choice on our cookie policy page.
       </p>
     </LegalSection>
 

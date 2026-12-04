@@ -1,4 +1,6 @@
+import { Link } from "react-router-dom";
 import { ArrowDown, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { useInView } from "@/components/MetaTurnaroundVisual";
 import type { InsightBar, InsightBlock, InsightCaseStudy } from "@/data/insightCaseStudies";
@@ -253,6 +255,17 @@ export function InsightCaseStudyDetail({ data }: { data: InsightCaseStudy }) {
               <MoreBlock block={block} />
             </ScrollReveal>
           ))}
+        </div>
+      )}
+
+      {data.slug && (
+        <div className="mt-8">
+          <Button variant="outline" size="lg" asChild>
+            <Link to={`/agency/blog/${data.slug}`} className="gap-2">
+              Read the full write-up
+              <ArrowRight className="h-5 w-5" />
+            </Link>
+          </Button>
         </div>
       )}
     </div>

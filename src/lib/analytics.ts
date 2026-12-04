@@ -22,4 +22,5 @@ export function grantAnalyticsConsent() {
   window.loadGoogleAnalytics?.();
   window.loadMetaPixel?.();
   window.loadOpenAIPixel?.();
+  window.loadMicrosoftClarity?.();
 }

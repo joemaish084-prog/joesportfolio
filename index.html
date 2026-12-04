@@ -48,10 +48,16 @@
       (function () {
         var id = 'G-X86CZEY9GV';
         var started = false;
+        var clarityPending = false;
+        var clarityStarted = false;
         window.analyticsConsentGranted = c === 'granted';
+        function isPrivatePage(pathname) {
+          try { pathname = decodeURI(pathname); } catch (e) {}
+          return /^\/(hub|portal|admin)(\/|$)/i.test(pathname);
+        }
+        var privateDocument = isPrivatePage(window.location.pathname);
         function updateRoute() {
-          var privatePage = /^\/(hub|portal|admin)(\/|$)/.test(window.location.pathname);
-          window['ga-disable-' + id] = privatePage || !window.analyticsConsentGranted;
+          window['ga-disable-' + id] = isPrivatePage(window.location.pathname) || !window.analyticsConsentGranted;
         }
         window.loadGoogleAnalytics = function () {
           updateRoute();
@@ -67,21 +73,56 @@
             document.head.appendChild(script);
           });
         };
-        // Update the opt-out flag before Google's history-change listener runs.
+        // Microsoft Clarity runs only in public documents after analytics consent.
+        window.loadMicrosoftClarity = function () {
+          if (!window.analyticsConsentGranted || privateDocument || clarityPending || clarityStarted ||
+              isPrivatePage(window.location.pathname)) return;
+          clarityPending = true;
+          afterInitialRender(function () {
+            clarityPending = false;
+            if (isPrivatePage(window.location.pathname)) return;
+            clarityStarted = true;
+            window.clarity = window.clarity || function () {
+              (window.clarity.q = window.clarity.q || []).push(arguments);
+            };
+            window.clarity('consentv2', { analytics_Storage: 'granted', ad_Storage: 'denied' });
+            var script = document.createElement('script');
+            script.async = true;
+            script.src = 'https://www.clarity.ms/tag/znu7fb8a6u';
+            document.head.appendChild(script);
+          });
+        };
+        // Switch documents before private routes can enter a Clarity recording.
         ['pushState', 'replaceState'].forEach(function (method) {
           var original = history[method];
           history[method] = function () {
+            if (clarityStarted && arguments[2] != null) {
+              var destination = new URL(arguments[2], window.location.href);
+              if (destination.origin === window.location.origin && isPrivatePage(destination.pathname)) {
+                if (method === 'replaceState') window.location.replace(destination.href);
+                else window.location.assign(destination.href);
+                return;
+              }
+            }
             var result = original.apply(this, arguments);
             updateRoute();
             window.loadGoogleAnalytics();
+            window.loadMicrosoftClarity();
             return result;
           };
         });
-        window.addEventListener('popstate', function () {
+        window.addEventListener('popstate', function (event) {
+          if (clarityStarted && isPrivatePage(window.location.pathname)) {
+            event.stopImmediatePropagation();
+            window.location.reload();
+            return;
+          }
           updateRoute();
           window.loadGoogleAnalytics();
+          window.loadMicrosoftClarity();
         }, true);
         updateRoute();
+        window.loadMicrosoftClarity();
       })();
     </script>
     <!-- Meta Pixel Code: nothing loads or fires until cookies are accepted (see src/lib/analytics.ts) -->

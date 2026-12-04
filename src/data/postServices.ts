@@ -136,6 +136,7 @@ const SERVICE_POSTS: Record<string, string[]> = {
     "whatsapp-lead-follow-up-system-kenya-2026",
   ],
   "digital-marketing-audit": [
+    "four-return-on-ad-spend-figures-one-month-case-study-2026",
     "monthly-marketing-report-what-to-expect-kenya",
     "black-friday-kenya-should-small-business-bother-2026",
     "changing-marketing-agency-handover-kenya",
@@ -159,6 +160,7 @@ const SERVICE_POSTS: Record<string, string[]> = {
     "brand-strategy-before-running-ads-kenya-2026",
   ],
   "digital-marketing-kenya": [
+    "black-friday-182-orders-skincare-retailer-case-study-2026",
     "free-delivery-threshold-kenya-online-store",
     "property-video-walkthrough-phone-kenya",
     "cash-on-delivery-vs-pay-first-fake-orders-kenya-2026",

@@ -5,6 +5,7 @@ import type { InsightCaseStudy } from "@/data/insightCaseStudies";
 // the November 2026 store and ads report; return figures marked "calculated" are
 // worked out from that report, not quoted from it.
 export const novemberSkincare: InsightCaseStudy = {
+  slug: "black-friday-182-orders-skincare-retailer-case-study-2026",
   chip: "Meta Ads and Google Ads · 1 to 30 Nov 2026",
   headline: { value: "KES 992,945", label: "in November store order value" },
   stats: [

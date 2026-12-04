@@ -10,6 +10,8 @@ declare global {
     oaiq?: (...args: unknown[]) => void;
     /** Defined in index.html. Only runs once the visitor accepts cookies. */
     loadOpenAIPixel?: () => void;
+    clarity?: (...args: unknown[]) => void;
+    loadMicrosoftClarity?: () => void;
   }
 }
 

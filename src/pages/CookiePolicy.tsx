@@ -11,6 +11,7 @@ const ChangeCookieChoice = () => (
       } catch {
         // ignore
       }
+      window.clarity?.("consentv2", { analytics_Storage: "denied", ad_Storage: "denied" });
       window.location.reload();
     }}
   >
@@ -22,11 +23,11 @@ const CookiePolicy = () => (
   <LegalPage
     head={STATIC_HEADS.cookies}
     heading="Cookie Policy"
-    lastUpdated="October 2026"
+    lastUpdated="December 2026"
   >
     <p>This site uses cookies to:</p>
     <ul className="list-disc pl-6 space-y-1">
-      <li>Analyze site traffic (Google Analytics)</li>
+      <li>Analyze site traffic and visitor interactions (Google Analytics and Microsoft Clarity)</li>
       <li>Measure our Facebook and Instagram ads (Meta Pixel)</li>
       <li>Remember your preferences</li>
       <li>Improve site performance</li>
@@ -36,6 +37,8 @@ const CookiePolicy = () => (
       <p>
         <strong className="text-foreground">Analytics Cookies:</strong> Google Analytics
         (G-X86CZEY9GV) tracks page views and user behavior anonymously.
+        Microsoft Clarity records interactions such as clicks and scrolling on public pages to help
+        us improve the site. It only loads if you choose Accept All.
       </p>
       <p>
         <strong className="text-foreground">Marketing Cookies:</strong> Meta Pixel measures visits and

@@ -1,3 +1,5 @@
+import returnFourWaysCover from "@/assets/case-covers/return-four-ways.webp";
+import returnFourWaysSmall from "@/assets/case-covers/return-four-ways-480.webp";
 import novemberSkincareCover from "@/assets/case-covers/november-skincare.webp";
 import novemberSkincareSmall from "@/assets/case-covers/november-skincare-480.webp";
 import propertyLeadFunnelCover from "@/assets/case-covers/property-lead-funnel.webp";
@@ -42,6 +44,42 @@ export interface CaseStudySummary {
  * preview and the /work/case-studies page both follow this order.
  */
 export const caseStudies: CaseStudySummary[] = [
+  {
+    id: "return-four-ways",
+    channels: ["meta", "google"],
+    tag: "Measurement",
+    period: "Nov 2026",
+    title: "One Month, Four Return Figures: Why 6.2x and 2.7x Are Both True",
+    summary:
+      "A Kenyan skincare retailer spent KES 177,370 on Meta and Google ads in November. Count every order and the return is 6.2x. Count only orders traced to ads and it is 2.7x. Here is what each figure includes and which one to use. The client is not named, the numbers are real.",
+    stats: [
+      { value: "2.7x to 6.2x", label: "Return on the same spend" },
+      { value: "KES 177,370", label: "Ad spend" },
+      { value: "4", label: "Ways to count a sale" },
+    ],
+    cover: {
+      src: returnFourWaysCover,
+      srcSet: `${returnFourWaysSmall} 480w, ${returnFourWaysCover} 1200w`,
+      alt: "Calculator and a mechanical pencil resting on a sheet of handwritten calculations",
+    },
+    gallery: [
+      {
+        src: unsplash("1460925895917-afdab827c52f", 1200),
+        alt: "Laptop showing an analytics dashboard with charts and traffic figures",
+        caption: "The same month read four ways",
+      },
+      {
+        src: unsplash("1607083206325-caf1edba7a0f", 800),
+        alt: "Grey paper sale tags above the words Black Friday on a red background",
+        caption: "198 orders placed, 182 real sales",
+      },
+      {
+        src: unsplash("1563013544-824ae1b704d3", 800),
+        alt: "Person holding a bank card while shopping on a laptop",
+        caption: "12 failed payments, 79 cash on delivery still open",
+      },
+    ],
+  },
   {
     id: "november-skincare",
     channels: ["meta", "google"],

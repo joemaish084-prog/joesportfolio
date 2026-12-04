@@ -24,6 +24,8 @@ export type InsightBlock =
 
 /** Case studies about reach and attention, where there is no revenue or ROAS to chart. */
 export interface InsightCaseStudy {
+  /** Blog write-up, when there is one. */
+  slug?: string;
   chip: string;
   /** Optional comparison point shown before the headline number. */
   before?: { value: string; label: string };

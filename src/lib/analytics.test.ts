@@ -7,27 +7,38 @@ import { track } from "./track";
 const html = readFileSync("index.html", "utf8");
 const bootstrap = html.split("<!-- Agency GA4 Google tag.")[1].match(/<script>([\s\S]*?)<\/script>/)![1];
 const id = "G-X86CZEY9GV";
+const clarityTag = "https://www.clarity.ms/tag/znu7fb8a6u";
+const origin = "https://www.josephmaina.co.ke";
 
 function setup(pathname = "/agency", consent = "denied") {
   const appendChild = vi.fn();
   const gtag = vi.fn();
   const scheduled: (() => void)[] = [];
-  const listeners: Record<string, () => void> = {};
-  const browser: Record<string, unknown> = {
-    location: { pathname },
-    addEventListener: (event: string, callback: () => void) => { listeners[event] = callback; },
+  const listeners: Record<string, (event?: { stopImmediatePropagation: () => void }) => void> = {};
+  const location = {
+    pathname,
+    origin,
+    get href() { return `${origin}${this.pathname}`; },
+    assign: vi.fn(),
+    replace: vi.fn(),
+    reload: vi.fn(),
   };
-  const location = browser.location as { pathname: string };
+  const browser: Record<string, unknown> = {
+    location,
+    addEventListener: (event: string, callback: typeof listeners[string]) => { listeners[event] = callback; },
+  };
   const history = Object.fromEntries(["pushState", "replaceState"].map(method => [method,
-    (_state: unknown, _title: string, url: string) => { location.pathname = new URL(url, "https://www.josephmaina.co.ke").pathname; },
+    (_state: unknown, _title: string, url: string) => { location.pathname = new URL(url, origin).pathname; },
   ]));
   runInNewContext(bootstrap, {
-    window: browser, history, c: consent, gtag, Date,
+    window: browser, history, c: consent, gtag, Date, URL,
     afterInitialRender: (callback: () => void) => scheduled.push(callback),
     document: { createElement: () => ({}), head: { appendChild } },
   });
   const load = browser.loadGoogleAnalytics as () => void;
-  return { browser, history, listeners, location, load, gtag, appendChild, flush: () => scheduled.splice(0).forEach(callback => callback()) };
+  const loadClarity = browser.loadMicrosoftClarity as () => void;
+  const scripts = () => appendChild.mock.calls.map(([script]) => script.src);
+  return { browser, history, listeners, location, load, loadClarity, gtag, appendChild, scripts, flush: () => scheduled.splice(0).forEach(callback => callback()) };
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -45,8 +56,7 @@ describe("agency Google tag bootstrap", () => {
     app.history.pushState(null, "", "/agency/pricing");
     app.flush();
     expect(app.gtag.mock.calls.filter(call => call[0] === "config")).toEqual([["config", id, { send_page_view: true }]]);
-    expect(app.appendChild).toHaveBeenCalledOnce();
-    expect(app.appendChild.mock.calls[0][0].src).toBe(`https://www.googletagmanager.com/gtag/js?id=${id}`);
+    expect(app.scripts().filter(src => src.includes("googletagmanager.com"))).toEqual([`https://www.googletagmanager.com/gtag/js?id=${id}`]);
     expect(html).not.toContain("GTM-K789XFXX");
   });
 
@@ -74,6 +84,58 @@ describe("agency Google tag bootstrap", () => {
     app.listeners.popstate();
     expect(app.browser[`ga-disable-${id}`]).toBe(true);
     expect(app.gtag.mock.calls.filter(call => call[0] === "config")).toHaveLength(1);
+  });
+});
+
+describe("Microsoft Clarity bootstrap", () => {
+  it("loads a single tag after acceptance and queues Microsoft's analytics consent signal", () => {
+    const app = setup();
+    app.loadClarity();
+    app.flush();
+    expect(app.scripts()).not.toContain(clarityTag);
+    vi.stubGlobal("window", app.browser);
+    grantAnalyticsConsent();
+    app.loadClarity();
+    app.flush();
+    expect(app.scripts().filter(src => src === clarityTag)).toEqual([clarityTag]);
+    const { q } = app.browser.clarity as { q: ArrayLike<unknown>[] };
+    expect(Array.from(q[0])).toEqual(["consentv2", { analytics_Storage: "granted", ad_Storage: "denied" }]);
+  });
+
+  it.each(["/hub/clients", "/portal", "/ADMIN", "/%68ub"])("keeps Clarity out of a document opened at %s", pathname => {
+    const app = setup(pathname, "granted");
+    app.flush();
+    app.history.pushState(null, "", "/");
+    app.flush();
+    expect(app.scripts()).not.toContain(clarityTag);
+  });
+
+  it("checks the current route again before inserting the deferred tag", () => {
+    const app = setup("/agency", "granted");
+    app.history.pushState(null, "", "/hub");
+    app.flush();
+    expect(app.scripts()).not.toContain(clarityTag);
+    app.history.replaceState(null, "", "/agency/pricing");
+    app.flush();
+    expect(app.scripts()).toContain(clarityTag);
+  });
+
+  it("uses full navigation for private routes once the tag is present", () => {
+    const app = setup("/agency", "granted");
+    app.flush();
+    expect(app.scripts()).toContain(clarityTag);
+    app.history.pushState(null, "", "/agency/pricing");
+    app.history.pushState(null, "", "/portal/login?from=invite");
+    expect(app.location.assign).toHaveBeenCalledExactlyOnceWith(`${origin}/portal/login?from=invite`);
+    app.history.replaceState(null, "", "/admin");
+    expect(app.location.replace).toHaveBeenCalledExactlyOnceWith(`${origin}/admin`);
+    expect(app.location.pathname).toBe("/agency/pricing");
+
+    app.location.pathname = "/hub";
+    const stopImmediatePropagation = vi.fn();
+    app.listeners.popstate({ stopImmediatePropagation });
+    expect(stopImmediatePropagation).toHaveBeenCalledOnce();
+    expect(app.location.reload).toHaveBeenCalledOnce();
   });
 });
 
