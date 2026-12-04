@@ -1,3 +1,27 @@
+export interface InsightBar {
+  label: string;
+  detail?: string;
+  /** Sets the bar length only. The text shown comes from `display`. */
+  value: number;
+  display: string;
+  sub?: string;
+  highlight?: boolean;
+}
+
+/** Extra sections shown under the main chart and takeaways, in the order given. */
+export type InsightBlock =
+  | { kind: "bars"; title: string; bars: InsightBar[]; note: string }
+  | {
+      kind: "table";
+      title: string;
+      /** The first column is the row label; every other column is right-aligned. */
+      headers: string[];
+      rows: string[][];
+      total?: string[];
+      note?: string;
+    }
+  | { kind: "steps"; title: string; items: { title: string; body: string }[]; note?: string };
+
 /** Case studies about reach and attention, where there is no revenue or ROAS to chart. */
 export interface InsightCaseStudy {
   chip: string;
@@ -8,10 +32,12 @@ export interface InsightCaseStudy {
   headline: { value: string; label: string };
   stats: { value: string; label: string; note?: string }[];
   barsTitle: string;
-  bars: { label: string; detail?: string; value: number; display: string; sub?: string; highlight?: boolean }[];
+  bars: InsightBar[];
   barsNote: string;
   points: { title: string; body: string }[];
   note: string;
+  /** Optional deeper breakdown: tables, more charts and next steps. */
+  more?: InsightBlock[];
 }
 
 // Anonymised: the client is a Nairobi skincare clinic and is deliberately not named.

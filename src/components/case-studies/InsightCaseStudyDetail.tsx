@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { useInView } from "@/components/MetaTurnaroundVisual";
-import type { InsightCaseStudy } from "@/data/insightCaseStudies";
+import type { InsightBar, InsightBlock, InsightCaseStudy } from "@/data/insightCaseStudies";
 
 const cardStyle = {
   background: "hsl(var(--case-study-card))",
@@ -10,16 +10,16 @@ const cardStyle = {
 const textColor = { color: "hsl(var(--case-study-text))" };
 const mutedColor = { color: "hsl(var(--case-study-muted))" };
 
-function Bars({ data }: { data: InsightCaseStudy }) {
+function Bars({ title, bars, note }: { title: string; bars: InsightBar[]; note: string }) {
   const { ref, inView } = useInView<HTMLElement>();
-  const max = Math.max(...data.bars.map((b) => b.value));
+  const max = Math.max(...bars.map((b) => b.value));
   return (
     <figure ref={ref} className="h-full rounded-2xl border p-5 sm:p-7" style={cardStyle}>
       <figcaption className="text-sm font-semibold" style={textColor}>
-        {data.barsTitle}
+        {title}
       </figcaption>
       <ol className="mt-5 space-y-4">
-        {data.bars.map((bar, i) => (
+        {bars.map((bar, i) => (
           <li key={bar.label}>
             <div className="flex items-baseline justify-between gap-4">
               <p className="text-sm font-semibold" style={textColor}>
@@ -60,10 +60,99 @@ function Bars({ data }: { data: InsightCaseStudy }) {
         ))}
       </ol>
       <p className="mt-5 text-xs leading-relaxed" style={mutedColor}>
-        {data.barsNote}
+        {note}
       </p>
     </figure>
   );
+}
+
+function Table({ block }: { block: Extract<InsightBlock, { kind: "table" }> }) {
+  const cell = "px-3 py-2.5 first:pl-0 last:pr-0 text-right tabular-nums first:text-left";
+  return (
+    <figure className="h-full rounded-2xl border p-5 sm:p-7" style={cardStyle}>
+      <figcaption className="text-sm font-semibold" style={textColor}>
+        {block.title}
+      </figcaption>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[30rem] border-collapse text-sm">
+          <thead>
+            <tr className="border-b" style={{ borderColor: "hsl(var(--case-study-card-border))" }}>
+              {block.headers.map((h) => (
+                <th key={h} scope="col" className={`${cell} text-xs font-semibold uppercase tracking-wider`} style={mutedColor}>
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {block.rows.map((row) => (
+              <tr key={row[0]} className="border-b" style={{ borderColor: "hsl(var(--case-study-card-border))" }}>
+                {row.map((value, i) => (
+                  <td key={i} className={`${cell} ${i === 0 ? "font-semibold" : ""}`} style={i === 0 ? textColor : mutedColor}>
+                    {value}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+          {block.total && (
+            <tfoot>
+              <tr>
+                {block.total.map((value, i) => (
+                  <td key={i} className={`${cell} font-bold`} style={textColor}>
+                    {value}
+                  </td>
+                ))}
+              </tr>
+            </tfoot>
+          )}
+        </table>
+      </div>
+      {block.note && (
+        <p className="mt-4 text-xs leading-relaxed" style={mutedColor}>
+          {block.note}
+        </p>
+      )}
+    </figure>
+  );
+}
+
+function Steps({ block }: { block: Extract<InsightBlock, { kind: "steps" }> }) {
+  return (
+    <div className="h-full rounded-2xl border p-5 sm:p-7" style={cardStyle}>
+      <p className="text-sm font-semibold" style={textColor}>
+        {block.title}
+      </p>
+      <ol className="mt-5 space-y-4">
+        {block.items.map((item, i) => (
+          <li key={item.title} className="flex gap-4">
+            <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+              {i + 1}
+            </span>
+            <div>
+              <p className="text-base font-semibold leading-snug" style={textColor}>
+                {item.title}
+              </p>
+              <p className="mt-1 text-sm leading-relaxed" style={mutedColor}>
+                {item.body}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      {block.note && (
+        <p className="mt-5 text-xs leading-relaxed" style={mutedColor}>
+          {block.note}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function MoreBlock({ block }: { block: InsightBlock }) {
+  if (block.kind === "bars") return <Bars title={block.title} bars={block.bars} note={block.note} />;
+  if (block.kind === "table") return <Table block={block} />;
+  return <Steps block={block} />;
 }
 
 /** Banner, bar chart and takeaways for a reach or attention case study. Expects a dark case-study background. */
@@ -127,7 +216,7 @@ export function InsightCaseStudyDetail({ data }: { data: InsightCaseStudy }) {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <ScrollReveal direction="up" delay={0.1} className="h-full">
-          <Bars data={data} />
+          <Bars title={data.barsTitle} bars={data.bars} note={data.barsNote} />
         </ScrollReveal>
 
         <div className="grid content-start gap-4">
@@ -150,6 +239,22 @@ export function InsightCaseStudyDetail({ data }: { data: InsightCaseStudy }) {
           ))}
         </div>
       </div>
+
+      {data.more && data.more.length > 0 && (
+        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+          {data.more.map((block) => (
+            <ScrollReveal
+              key={block.title}
+              direction="up"
+              delay={0.05}
+              // tables are wide, so they take the full row; charts and steps sit two to a row
+              className={`h-full ${block.kind === "table" ? "lg:col-span-2" : ""}`}
+            >
+              <MoreBlock block={block} />
+            </ScrollReveal>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

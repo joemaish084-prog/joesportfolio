@@ -60,7 +60,23 @@ export const caseStudies: CaseStudySummary[] = [
       srcSet: `${novemberSkincareSmall} 480w, ${novemberSkincareCover} 1200w`,
       alt: "Illustration of unbranded skincare bottles and cream jars on a terracotta counter",
     },
-    gallery: [],
+    gallery: [
+      {
+        src: unsplash("1542992015-4a0b729b1385", 1200),
+        alt: "Shop window with a yellow and black sign reading save up to 50% Black Friday",
+        caption: "Black Friday was slow; 30 November was the month's best day",
+      },
+      {
+        src: unsplash("1608571423902-eed4a5ad8108", 800),
+        alt: "Amber glass dropper bottle on a wooden stand in front of palm leaf shadows",
+        caption: "182 real sales in November",
+      },
+      {
+        src: unsplash("1566576721346-d4a3b4eaeb55", 800),
+        alt: "Two people handing over a sealed cardboard parcel",
+        caption: "80 of them cash on delivery",
+      },
+    ],
   },
   {
     id: "property-lead-funnel",
