@@ -35,18 +35,20 @@ const pricing = read("/agency/pricing");
 const results = read("/agency/results");
 const contact = read("/agency/contact");
 const home = read("/");
-const websiteAdsPath = "/agency/website-and-ads";
-assert(links(services).includes(websiteAdsPath), "Services links to the website and ads offer");
-assert(links(pricing).includes(websiteAdsPath), "Pricing links to the website and ads offer");
-assert(sitemap.includes(`<loc>${origin}${websiteAdsPath}</loc>`), "The website and ads offer is in the sitemap");
-const websiteAds = read(websiteAdsPath);
-assert(websiteAds.includes("KSh 480,000") && websiteAds.includes("KSh 260,000"), "Both website and ads packages are prerendered");
-assert(links(websiteAds).includes("/agency/contact?service=website-and-ads#brief"), "The website and ads offer links to the contact brief");
-for (const section of ["payments", "examples", "timeline", "faqs"]) {
-  const id = `website-ads-${section}`;
-  assert(websiteAds.includes(`id="${id}"`) && links(websiteAds).includes(`#${id}`), `The website and ads ${section} section has a working in-page link`);
+const retiredPaths = [
+  "/agency/website-and-ads",
+  "/agency/blog/website-and-ads-launch-checklist-kenya",
+  "/agency/blog/reuse-existing-website-for-ads-kenya",
+  "/agency/blog/what-to-measure-first-90-days-of-ads",
+  "/agency/blog/whatsapp-catalogue-vs-online-checkout-kenya",
+  "/agency/blog/who-owns-website-ads-lead-handoff",
+];
+const llms = fs.readFileSync("dist/llms.txt", "utf8");
+for (const path of retiredPaths) {
+  assert(!fs.existsSync(`dist${path}.html`), `${path}: retired page must not be served`);
+  assert(!sitemap.includes(`<loc>${origin}${path}</loc>`), `${path}: retired page must be excluded from the sitemap`);
+  assert(!llms.includes(`${origin}${path}`), `${path}: retired page must be excluded from llms.txt`);
 }
-assert(websiteAds.includes("KSh 180,000") && websiteAds.includes("KSh 95,000"), "The payment schedule shows each plan’s launch costs");
 for (const [key, html] of [["services", services], ["pricing", pricing], ["results", results]]) {
   assert(html.includes(`property="og:image" content="${origin}/og/agency/${key}.png"`), `${key}: unique prerendered share image`);
 }
