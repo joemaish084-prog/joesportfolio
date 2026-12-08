@@ -25,7 +25,7 @@ export const agencyPages = {
     heading: "The work behind the results",
     description: "Explore Kenyan digital marketing case studies with charts for Meta and Google Ads revenue, return on ad spend, and how property enquiries were qualified.",
     intro: "See how campaigns performed across paid search, social and lead generation. Explore the numbers, then read how each campaign was planned, measured and improved.",
-    teaser: "Six tracked case studies covering revenue, return on ad spend and reach, plus written breakdowns.",
+    teaser: "Nine tracked case studies covering revenue, return on ad spend and reach, plus written breakdowns.",
   },
   pricing: {
     path: "/agency/pricing", label: "Pricing",
