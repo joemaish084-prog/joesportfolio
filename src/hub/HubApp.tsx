@@ -22,6 +22,7 @@ import { SkeletonBlock } from "./components/ui";
 // Heavier sections (charts, tables, dialogs) load on first visit.
 const DocumentsPage = lazy(() => import("./pages/DocumentsPage"));
 const ReportsPage = lazy(() => import("./pages/ReportsPage"));
+const AchievementsPage = lazy(() => import("./pages/AchievementsPage"));
 const FinancePage = lazy(() => import("./pages/FinancePage"));
 const BusinessFundsPage = lazy(() => import("./pages/BusinessFundsPage"));
 const InvoicePage = lazy(() => import("./pages/InvoicePage"));
@@ -116,6 +117,7 @@ export default function HubApp() {
               <Route path="onboarding" element={hub(<OnboardingPage />)} />
               <Route path="documents" element={hub(section(<DocumentsPage />))} />
               <Route path="reports" element={hub(section(<ReportsPage />))} />
+              <Route path="achievements" element={<HubOnly allowContributor>{section(<AchievementsPage />)}</HubOnly>} />
               <Route path="finance" element={hub(section(<FinancePage />))} />
               <Route path="funds" element={admin(section(<BusinessFundsPage />))} />
               <Route path="finance/invoices/:id" element={hub(section(<InvoicePage />))} />

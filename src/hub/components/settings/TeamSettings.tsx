@@ -13,7 +13,7 @@ import { ALL_HUB_SECTIONS, HUB_SECTIONS } from "../../lib/sections";
 
 const NEW_MEMBER: MemberDraft = { email: "", full_name: "", job_title: "", phone: "", role: "contributor", active: true, sections: ["tasks"] };
 const ROLE_DESCRIPTION: Record<HubRole, string> = {
-  contributor: "Can see their assigned tasks, update status and check off steps. Use the Assignee field on a task to give them access to it.",
+  contributor: "Can update status, check off steps and view achievements for their assigned tasks. Use the Assignee field to give them access to a task.",
   editor: "Can view and update records in the sections you select below.",
   admin: "Full hub access, including business funds, settings and team management.",
 };

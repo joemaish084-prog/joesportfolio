@@ -475,6 +475,17 @@ export type Task = {
   updated_at: string;
 };
 
+export type HubWin = {
+  id: string;
+  title: string;
+  note: string | null;
+  credit: string | null;
+  achieved_on: string;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 // ---------------------------------------------------------------- client portal
 
 export const PORTAL_MODULES = [
@@ -576,6 +587,7 @@ export type HubDatabase = {
       expenses: TableDef<Expense, "description" | "amount">;
       leads: TableDef<Lead, "name">;
       tasks: TableDef<Task, "title">;
+      hub_wins: TableDef<HubWin, "title" | "achieved_on">;
       hub_time_entries: TableDef<TimeEntry, "client_id" | "minutes" | "entry_date">;
       hub_time_clients: { Row: TimeClient; Insert: TimeClient; Update: Partial<TimeClient>; Relationships: [] };
       hub_time_settings: {
@@ -599,6 +611,7 @@ export type HubDatabase = {
     Functions: {
       is_hub_admin: { Args: never; Returns: boolean };
       is_hub_time_owner: { Args: never; Returns: boolean };
+      hub_achievement_totals: { Args: never; Returns: { metric: string; total: number }[] };
       hub_time_save_entry: {
         Args: { p_id: string; p_client_id: string; p_minutes: number; p_note: string; p_entry_date: string };
         Returns: string;

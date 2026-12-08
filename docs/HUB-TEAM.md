@@ -3,12 +3,14 @@
 The main hub supports Admin and Editor accounts in one shared business workspace.
 CRM organisations and client portal memberships keep their separate access rules.
 For an Editor, use **Settings → Team → Allowed Hub sections** to select Tasks,
-Clients, Onboarding, Pipeline, Documents, Reports & work log, Finance and Calendar.
+Clients, Onboarding, Pipeline, Documents, Reports & work log, Finance, Calendar
+and Achievements.
 The selection applies to navigation, direct links, database reads and writes,
 document storage, invoice parsing and calendar requests. Related forms can list
 client names to link work. Full client records, including contact details and
 agreed fees, require Clients access. Account settings are always available.
-Admins retain full access. Task contributors can update their assigned tasks.
+Admins retain full access. Task contributors can update their assigned tasks and
+see milestones for their visible assignments in Achievements.
 Existing editors keep their full work access until an administrator saves a
 section selection. Restricted editors start on their first allowed section.
 The cross-section Overview is available to admins and existing full editors.
@@ -20,7 +22,8 @@ to its specifically bound account, including against other hub administrators.
 | Read all shared clients, tasks, reports, documents and finances | Yes | Yes |
 | Create and update operational records | Yes | Yes |
 | Edit client KPI fields and report metric fields | Yes | Yes |
-| Permanently delete operational records | Yes | No |
+| Log shared wins and edit or remove your own | Yes | With Achievements access |
+| Permanently delete other team members' records | Yes | No |
 | Business funds, website analytics, business settings, client portal administration | Yes | No |
 | Invite users, change roles, disable hub access | Yes | No |
 | Update own name, job title and phone | Yes | Yes |
@@ -36,7 +39,8 @@ workspaces for unrelated organisations. Never give a client an Editor account.
    It requires the hub phases, task board and client portal migrations.
    For task assignments and section permissions, also apply
    `20261202000000_hub_task_assignments.sql`, then
-   `20261202010000_hub_section_access.sql`.
+   `20261202010000_hub_section_access.sql`. For Achievements, apply
+   `20261208000000_hub_achievements.sql` after those migrations.
    Deploy the updated `hub-invite`, `hub-read-invoice` and `google-calendar`
    functions together with the Hub frontend. The section migration's rollback
    disables restricted editors to preserve their access boundaries.

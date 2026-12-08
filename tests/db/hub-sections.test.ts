@@ -82,6 +82,7 @@ describe("allocated Hub sections", () => {
   });
 
   it("rolls back without widening restricted editors' access", async () => {
+    await db.pg.exec(migration("20261208000000_hub_achievements.rollback.sql"));
     await db.pg.exec(migration("20261202010000_hub_section_access.rollback.sql"));
     expect(await db.as(editor, "select * from public.clients")).toEqual([]);
     expect((await db.as(db.owner, "select * from public.clients where name='New client'")).length).toBe(1);

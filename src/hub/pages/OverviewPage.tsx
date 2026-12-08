@@ -30,6 +30,7 @@ import {
   FileSignature,
   SquareKanban,
   Target,
+  Trophy,
   UserPlus,
   Users,
   type LucideIcon,
@@ -374,9 +375,12 @@ export default function OverviewPage() {
             </div>
           </div>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="flex h-9 items-center gap-2 rounded-xl bg-secondary px-3 text-xs font-medium"><CalendarClock className="h-3.5 w-3.5 text-muted-foreground" />{format(new Date(), "MMMM yyyy")}</span>
               <PrivacyToggle className="h-9 px-3 text-xs" />
+              <Button asChild variant="secondary" size="sm" className="h-9 rounded-xl px-3 text-xs">
+                <Link to="/hub/achievements"><Trophy className="mr-1.5 h-3.5 w-3.5" />Achievements</Link>
+              </Button>
             </div>
             <div className="flex items-center gap-2">
               <DropdownMenu>

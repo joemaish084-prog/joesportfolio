@@ -16,6 +16,7 @@ import {
   Search,
   Settings,
   SquareKanban,
+  Trophy,
   Eye,
   EyeOff,
   Sun,
@@ -62,10 +63,12 @@ const WORK_NAV: NavItem[] = [
 const CRM_NAV = WORK_NAV.find((n) => n.to === "/hub/crm") as NavItem;
 const CRM_ONLY_NAV = [CRM_NAV];
 const TASKS_NAV = WORK_NAV.find((n) => n.to === "/hub/tasks") as NavItem;
+const ACHIEVEMENTS_NAV: NavItem = { to: "/hub/achievements", label: "Achievements", icon: Trophy };
 
 const RECORDS_NAV: NavItem[] = [
   { to: "/hub/documents", label: "Documents", icon: FileText },
   { to: "/hub/reports", label: "Reports", icon: BarChart3 },
+  ACHIEVEMENTS_NAV,
   { to: "/hub/finance", label: "Finance", icon: Wallet },
   { to: "/hub/funds", label: "Business Funds", icon: PiggyBank },
   { to: "/hub/website", label: "Website", icon: Globe },
@@ -228,7 +231,7 @@ const DOCK_SLOT = 48;
 const DOCK_FIXED = 18 + 48 + 3 * 17 + 2 * DOCK_SLOT + 20;
 const DOCK_NAV = [...WORK_NAV, ...RECORDS_NAV];
 // What stays in the dock longest when space runs out (first = last to fold into More).
-const DOCK_PRIORITY = ["/hub", "/hub/tasks", "/hub/crm", "/hub/clients", "/hub/finance", "/hub/funds", "/hub/pipeline", "/hub/onboarding", "/hub/website", "/hub/documents", "/hub/reports"];
+const DOCK_PRIORITY = ["/hub", "/hub/tasks", "/hub/crm", "/hub/achievements", "/hub/clients", "/hub/finance", "/hub/funds", "/hub/pipeline", "/hub/onboarding", "/hub/website", "/hub/documents", "/hub/reports"];
 
 /**
  * Which sections fit in the dock at the current window height (browser zoom
@@ -385,7 +388,7 @@ export function HubShell(props: ShellProps) {
   const isActive = useIsActive();
   const privacy = usePrivacy();
   const dockNav = useDockNav(isActive, crmOnly);
-  const visibleMobileNav = useVisibleNav(status === "contributor" ? [TASKS_NAV, CRM_NAV, SETTINGS_NAV] : MOBILE_NAV);
+  const visibleMobileNav = useVisibleNav(status === "contributor" ? [TASKS_NAV, ACHIEVEMENTS_NAV, CRM_NAV, SETTINGS_NAV] : MOBILE_NAV);
   const mobileNav = crmOnly ? CRM_ONLY_NAV : visibleMobileNav;
 
   return (

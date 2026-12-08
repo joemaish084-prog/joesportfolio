@@ -25,4 +25,13 @@ describe("Hub section navigation", () => {
     expect(canOpenHubPath(editor, true, false, "/hub/finance")).toBe(true);
     expect(canOpenHubPath({ ...editor, sections: [] }, false, false, "/hub/tasks")).toBe(false);
   });
+  it("opens Achievements for full editors, allocated editors and contributors", () => {
+    const route = "/hub/achievements";
+    expect(canOpenHubPath(editor, true, false, route)).toBe(true);
+    expect(canOpenHubPath({ ...editor, sections: null }, false, false, route)).toBe(true);
+    expect(canOpenHubPath({ ...editor, sections: ["achievements"] }, false, false, route)).toBe(true);
+    expect(canOpenHubPath({ ...editor, role: "contributor" }, false, false, route)).toBe(true);
+    expect(canOpenHubPath(editor, false, false, route)).toBe(false);
+    expect(canOpenHubPath(null, false, true, route)).toBe(false);
+  });
 });
