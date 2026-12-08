@@ -1,6 +1,7 @@
 import { agencyPages } from "@/data/agencyPages";
 import { homeFaqs } from "@/data/agencyHome";
 import { SITE_URL, canonicalUrl, ogCardImage, type PageHead } from "./headMeta";
+import { portfolioPerson } from "./portfolioPerson";
 
 export const websiteId = `${SITE_URL}/#website`;
 
@@ -16,13 +17,7 @@ export const agencyOrganization = {
   telephone: "+254704700160",
   address: { "@type": "PostalAddress", addressLocality: "Nairobi", addressCountry: "KE" },
   areaServed: { "@type": "Country", name: "Kenya" },
-  founder: { "@type": "Person", name: "Joseph Maina", jobTitle: "Digital Marketing Specialist", url: SITE_URL },
-  sameAs: [
-    "https://www.behance.net/joemaish",
-    "https://www.linkedin.com/in/joseph-isaac-m-33a9a611b/",
-    "https://x.com/Joemkush15",
-    "https://www.instagram.com/m_k_ush_/",
-  ],
+  founder: portfolioPerson,
 };
 
 const { title, description, path } = agencyPages.home;

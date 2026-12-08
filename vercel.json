@@ -2,10 +2,16 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "josephmaina.co.ke" }],
+      "destination": "https://www.josephmaina.co.ke/",
+      "statusCode": 301
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "josephmaina.co.ke" }],
       "destination": "https://www.josephmaina.co.ke/:path*",
-      "permanent": true
+      "statusCode": 301
     },
     { "source": "/blog", "destination": "/agency/blog", "permanent": false },
     { "source": "/contact", "destination": "/agency/contact", "permanent": false },

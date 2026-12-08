@@ -1,6 +1,18 @@
 # SEO audit — josephmaina.co.ke
 
-Latest review: **7 November 2026**, prioritizing the Services directory and its seven service pages. The live sitemap contains **124 URLs**; all passed the basic HTTP, metadata, H1, canonical and indexability checks in this review. The changes below are local and require deployment. October findings, counts and PageSpeed scores are retained as historical snapshots rather than current measurements.
+## Canonical hostname rollout — 8 December 2026
+
+Vercel has separate 301 rules for the non-www homepage and deeper URLs. Cloudflare serves traffic before it reaches Vercel. On release, set up a Cloudflare Single Redirect to send apex traffic and HTTP `www` requests directly to `https://www.josephmaina.co.ke` in one step. [Cloudflare Single Redirect settings](https://developers.cloudflare.com/rules/url-forwarding/single-redirects/settings/)
+
+Use this match expression for proxied traffic.
+
+```text
+http.host eq "josephmaina.co.ke" or (http.host eq "www.josephmaina.co.ke" and not ssl)
+```
+
+Use `concat("https://www.josephmaina.co.ke", http.request.uri.path)` as the dynamic destination. Select **301** and enable **Preserve query string**. Check the rule against existing redirects so HTTP requests go directly to the preferred host. Verify the homepage and `/agency/pricing` on both hosts and schemes, with a test `utm_source` value. Each noncanonical request should reach the matching `www` URL in one hop.
+
+Previous service-page review on **7 November 2026** covered **124 sitemap URLs**. The counts and PageSpeed scores below refer to the dates shown.
 
 
 ## Services technical SEO - 7 November 2026

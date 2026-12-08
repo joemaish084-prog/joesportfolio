@@ -114,8 +114,8 @@ function CountUp({ value, format, active }: { value: number; format: TurnaroundF
 
   return (
     <>
-      <span aria-hidden="true">{FORMATTERS[format](shown)}</span>
-      <span className="sr-only">{FORMATTERS[format](value)}</span>
+      <span className="agency-counter-animated" aria-hidden="true">{FORMATTERS[format](shown)}</span>
+      <span className="agency-counter-static">{FORMATTERS[format](value)}</span>
     </>
   );
 }
@@ -183,7 +183,7 @@ function Process({ data }: VisualProps) {
         <li
           key={step.title}
           className={`${card} p-5 transition-all duration-500 ease-out motion-reduce:transition-none ${
-            inView ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
+            inView ? "" : "[.js_&]:translate-y-3 [.js_&]:opacity-0"
           }`}
           style={{ transitionDelay: `${i * 110}ms` }}
         >
@@ -224,16 +224,18 @@ function Monthly({ data }: VisualProps) {
           {data.months.map((m, i) => (
             <div
               key={m.label}
-              className={`relative w-full rounded-t-xl transition-[height] duration-1000 ease-out motion-reduce:transition-none ${
+              className={`relative h-[var(--chart-size)] w-full rounded-t-xl transition-[height] duration-1000 ease-out motion-reduce:transition-none ${
+                inView ? "" : "[.js_&]:h-0"
+              } ${
                 m.partial ? "border-2 border-b-0 border-dashed border-[color:var(--cs-accent)]" : ""
               }`}
               style={{
-                height: inView ? `${Math.round((m.revenue / max) * 100)}%` : "0%",
+                "--chart-size": `${Math.round((m.revenue / max) * 100)}%`,
                 transitionDelay: `${i * 150}ms`,
                 background: m.partial
                   ? undefined
                   : "linear-gradient(180deg, var(--cs-accent) 0%, #FDBA74 140%)",
-              }}
+              } as CSSProperties}
             >
               <span
                 className={`absolute -top-6 left-0 right-0 text-center text-xs font-semibold tabular-nums sm:text-sm ${text}`}
@@ -299,13 +301,15 @@ function Campaigns({ data }: VisualProps) {
                 </div>
                 <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-[var(--cs-track)]">
                   <div
-                    className={`h-full rounded-full transition-[width] duration-1000 ease-out motion-reduce:transition-none ${
+                    className={`h-full w-[var(--chart-size)] rounded-full transition-[width] duration-1000 ease-out motion-reduce:transition-none ${
+                      inView ? "" : "[.js_&]:w-0"
+                    } ${
                       weak ? "bg-[var(--cs-warn)]" : "bg-[var(--cs-accent)]"
                     }`}
                     style={{
-                      width: inView ? `${Math.round((c.roas / max) * 100)}%` : "0%",
+                      "--chart-size": `${Math.round((c.roas / max) * 100)}%`,
                       transitionDelay: `${i * 70}ms`,
-                    }}
+                    } as CSSProperties}
                   />
                 </div>
                 <p className={`mt-2 text-xs leading-relaxed tabular-nums ${muted}`}>

@@ -74,7 +74,7 @@ const projects: Project[] = [
       ...detail, id: study.id, title: study.title, image: study.cover.src, alt: study.cover.alt,
       imageSrcSet: study.cover.srcSet,
       result: study.stats.slice(0, 2).map(({ value, label }) => `${value} ${label.toLowerCase()}`).join(" · "),
-      more: `/work/case-studies#${study.id}`,
+      more: `/agency/case-studies#${study.id}`,
     }];
   }),
   {

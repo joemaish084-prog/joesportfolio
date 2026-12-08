@@ -1,5 +1,7 @@
 import { faqs } from "@/data/faqs";
+import { PORTFOLIO_PATH } from "@/lib/publicViews";
 import { ogCardImage, type PageHead } from "./headMeta";
+import { portfolioPerson } from "./portfolioPerson";
 
 export * from "./headMeta";
 
@@ -10,9 +12,14 @@ export const STATIC_HEADS = {
     title: "Digital Marketing Portfolio & Case Studies | Joseph Maina",
     description:
       "Explore Joseph Maina’s digital marketing portfolio, including paid media case studies, Shopify storefronts, video production and brand identity work.",
-    path: "/portfolio",
-    ...ogCardImage("/portfolio", "JM Marketing · Selected work"),
+    path: PORTFOLIO_PATH,
+    ...ogCardImage(PORTFOLIO_PATH, "JM Marketing · Selected work"),
     jsonLd: [{
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      url: portfolioPerson.url,
+      mainEntity: portfolioPerson,
+    }, {
       "@context": "https://schema.org",
       "@type": "FAQPage",
       mainEntity: faqs.map(({ question, answer }) => ({

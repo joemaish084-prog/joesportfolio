@@ -8,8 +8,16 @@ import { freeAdsCheckup } from "@/data/freeAdsCheckup";
 import { CALCULATOR_FAQS, CALCULATOR_INTRO, CALCULATOR_PATH, CALCULATOR_TITLE } from "@/data/adCalculatorContent";
 
 import { SITE_URL, STATIC_HEADS, canonicalUrl, absoluteUrl, ogCardImage, type PageHead } from "./heads";
+import { portfolioPerson as person } from "./portfolioPerson";
 
-const person = { "@type": "Person", name: "Joseph Maina", url: SITE_URL, image: `${SITE_URL}/joseph-maina.jpg` };
+const blogPath = "/agency/blog";
+const publisher = {
+  "@type": "Organization",
+  "@id": agencyOrganization["@id"],
+  name: agencyOrganization.name,
+  url: agencyOrganization.url,
+  logo: agencyOrganization.logo,
+};
 
 const breadcrumbs = (items: { name: string; path: string }[]) => ({
   "@type": "BreadcrumbList",
@@ -104,9 +112,9 @@ export function brandingIndexHead(brands: Brand[]): PageHead {
 }
 
 export function blogIndexHead(): PageHead {
-  const path = "/agency/blog";
+  const path = blogPath;
   return {
-    title: "Digital Marketing Blog Kenya | Joseph Maina Agency",
+    title: "Digital Marketing Blog for Kenyan Businesses | JM Marketing",
     description:
       "Practical guides for Kenyan brands: Shopify stores, SEO, Meta Ads, Google Ads, TikTok strategy and campaign case studies, organised by topic.",
     ogDescription: "Shopify stores, SEO, Meta Ads, Google Ads, TikTok strategy and campaign case studies for Kenyan brands.",
@@ -116,14 +124,16 @@ export function blogIndexHead(): PageHead {
       {
         "@context": "https://schema.org",
         "@type": "Blog",
-        name: "Joseph Maina Agency Blog",
+        "@id": `${canonicalUrl(path)}#blog`,
+        name: "JM Marketing Blog",
         url: canonicalUrl(path),
+        publisher,
         blogPost: blogPosts.map((p) => ({
           "@type": "BlogPosting",
           headline: p.title,
           description: p.excerpt,
           datePublished: p.date,
-          author: { "@type": "Person", name: "Joseph Maina" },
+          author: { "@type": "Person", "@id": person["@id"], name: person.name, url: person.url },
           url: canonicalUrl(`/agency/blog/${p.slug}`),
         })),
       },
@@ -196,11 +206,11 @@ export function blogPostHead(post: BlogPost): PageHead {
         "@type": "BlogPosting",
         headline: post.title,
         description: post.metaDescription,
-        image: [absoluteUrl(post.thumbnail), absoluteUrl(`/og${path}.png`)],
+        image: absoluteUrl(post.thumbnail),
         datePublished: post.date,
-        dateModified: post.date,
         author: person,
-        publisher: { "@type": "Organization", name: "Joseph Maina Agency", url: SITE_URL },
+        publisher,
+        isPartOf: { "@id": `${canonicalUrl(blogPath)}#blog` },
         mainEntityOfPage: { "@type": "WebPage", "@id": url },
         articleSection: primaryHub?.name ?? post.category,
       },

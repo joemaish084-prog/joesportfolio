@@ -108,17 +108,10 @@ function replaceRegion(html, name, replacement) {
   return html.replace(pattern, () => `<!-- prerender:${name} -->${replacement}<!-- /prerender:${name} -->`);
 }
 
-// Homepage-only structured data and its <noscript> summary.
-const stripHomeOnly = (html) =>
-  ["home-schema", "home-body"].reduce((out, name) => replaceRegion(out, name, ""), html);
-
 function renderPage(route) {
   let html = replaceRegion(template, "head", renderHead(route.head));
   html = replaceRegion(html, "critical-media", route.criticalMedia ?? "");
   html = html.replace("</head>", () => `${routePreloads(route.path)}\n</head>`);
-  // The homepage now has regular HTML in #root, just like every public route.
-  html = replaceRegion(html, "home-body", "");
-  if (route.path !== "/portfolio") html = stripHomeOnly(html);
   if (route.body) {
     if (!html.includes('<div id="root"></div>')) throw new Error("prerender: empty #root not found");
     html = html.replace('<div id="root"></div>', () => `<div id="root">${route.body}</div>`);
@@ -173,7 +166,7 @@ const home = routes.find((r) => r.path === "/");
 fs.writeFileSync(path.join(dist, "agency.html"), renderPage({ ...home, path: "/agency" }));
 fs.writeFileSync(
   path.join(dist, "spa-shell.html"),
-  stripHomeOnly(replaceRegion(template, "head", renderHead({ ...home.head, noindex: true }))),
+  replaceRegion(template, "head", renderHead({ ...home.head, noindex: true, jsonLd: undefined })),
 );
 
 // Vercel serves this with HTTP 404 when no public file or private rewrite matches.

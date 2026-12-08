@@ -68,7 +68,7 @@ export function ServicesPricing() {
                 name={s.title}
                 description={localizePrice(s.description, market)}
                 Icon={s.icon}
-                href="/agency"
+                href="/agency/services"
                 cta={`Explore ${s.title} services`}
                 className={s.className}
                 background={
@@ -88,7 +88,7 @@ export function ServicesPricing() {
           </Button>
           <p className="mt-3 text-sm text-muted-foreground">
             See full packages on the{" "}
-            <a href="/agency" className="text-primary underline underline-offset-4">Agency page</a>.
+            <a href="/agency/pricing" className="text-primary underline underline-offset-4">pricing page</a>.
           </p>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { Check, Minus, X } from "lucide-react";
+import type { CSSProperties } from "react";
 import { useInView } from "@/components/MetaTurnaroundVisual";
 import type { BlogInfographic as Graphic } from "@/data/blogPosts";
 
@@ -67,11 +68,11 @@ export function BlogInfographic({ graphic, className = "" }: { graphic: Graphic;
                 </div>
                 <div aria-hidden="true" className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-foreground/10">
                   <div
-                    className={`h-full rounded-full transition-[width] duration-1000 ease-out motion-reduce:transition-none ${item.highlight ? "bg-primary" : "bg-foreground/45"}`}
+                    className={`h-full w-[var(--chart-size)] rounded-full transition-[width] duration-1000 ease-out motion-reduce:transition-none ${inView ? "" : "[.js_&]:w-0"} ${item.highlight ? "bg-primary" : "bg-foreground/45"}`}
                     style={{
-                      width: inView ? `${Math.max(2, Math.round((item.value / max) * 100))}%` : "0%",
+                      "--chart-size": `${Math.max(2, Math.round((item.value / max) * 100))}%`,
                       transitionDelay: `${i * 60}ms`,
-                    }}
+                    } as CSSProperties}
                   />
                 </div>
                 {item.note && <p className="mt-1.5 text-xs text-muted-foreground">{item.note}</p>}
@@ -94,8 +95,8 @@ export function BlogInfographic({ graphic, className = "" }: { graphic: Graphic;
                     <p className="mb-1.5 text-xs text-muted-foreground">{share}% of the step above</p>
                   )}
                   <div
-                    className={`flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm transition-[width] duration-1000 ease-out motion-reduce:transition-none ${i === graphic.stages.length - 1 ? "bg-primary text-white" : "bg-foreground/10 text-foreground"}`}
-                    style={{ width: inView ? `${Math.max(34, Math.round((stage.value / max) * 100))}%` : "34%" }}
+                    className={`flex w-[var(--chart-size)] items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm transition-[width] duration-1000 ease-out motion-reduce:transition-none ${inView ? "" : "[.js_&]:w-[34%]"} ${i === graphic.stages.length - 1 ? "bg-primary text-white" : "bg-foreground/10 text-foreground"}`}
+                    style={{ "--chart-size": `${Math.max(34, Math.round((stage.value / max) * 100))}%` } as CSSProperties}
                   >
                     <span className="font-semibold leading-snug">{stage.label}</span>
                     <span className="flex-shrink-0 font-bold tabular-nums">{stage.display}</span>

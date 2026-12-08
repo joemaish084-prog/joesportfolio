@@ -1,7 +1,7 @@
 import { AgencySectionLinks } from "@/components/agency/AgencyNavigation";
 import { contentImageProps } from "@/lib/responsiveImage";
 import { useEffect, useState } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { Seo } from "@/components/Seo";
 import { blogPostHead } from "@/seo/pageHeads";
 import { ArrowLeft, ArrowRight, Calculator, CalendarDays, Check, ChevronRight, Clock, Eye, User } from "lucide-react";
@@ -20,6 +20,9 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { MetaTurnaroundVisual } from "@/components/MetaTurnaroundVisual";
 import { BlogInfographic } from "@/components/blog/BlogInfographic";
 import { useBlogViews, formatViews, SHOW_BLOG_VIEWS } from "@/lib/useBlogViews";
+import { PORTFOLIO_PATH } from "@/lib/publicViews";
+import { portfolioPerson } from "@/seo/portfolioPerson";
+import NotFound from "./NotFound";
 
 const CALENDLY_URL = "https://calendly.com/joemaish084/30min";
 
@@ -30,7 +33,9 @@ const AgencyBlogPost = () => {
   const views = useBlogViews();
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    const section = document.getElementById(window.location.hash.slice(1));
+    if (section) section.scrollIntoView({ block: "start", behavior: "instant" });
+    else window.scrollTo({ top: 0, behavior: "instant" });
   }, [slug]);
 
   useEffect(() => {
@@ -43,7 +48,7 @@ const AgencyBlogPost = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  if (!post) return <Navigate to="/agency/blog" replace />;
+  if (!post) return <NotFound />;
 
   const related = getRelatedByHub(post.slug);
   const hubs = getHubsForPost(post.slug);
@@ -63,7 +68,7 @@ const AgencyBlogPost = () => {
 
       <SiteHeader />
       <div className="min-h-screen bg-background text-foreground">
-        <div className="mx-auto max-w-6xl px-5 pb-24 pt-28 sm:px-8 sm:pt-32">
+        <main className="mx-auto max-w-6xl px-5 pb-24 pt-28 sm:px-8 sm:pt-32">
           <AgencySectionLinks className="mb-6 text-muted-foreground" />
           <nav
             aria-label="Breadcrumb"
@@ -90,7 +95,7 @@ const AgencyBlogPost = () => {
           </nav>
 
           <div className="mt-10 lg:flex lg:gap-14">
-            <article className="mx-auto w-full max-w-[800px]">
+            <article className="mx-auto w-full min-w-0 max-w-[800px]">
               <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
                 {post.category}
               </p>
@@ -99,11 +104,11 @@ const AgencyBlogPost = () => {
               </h1>
 
               <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-border py-4 text-sm text-muted-foreground">
+                <Link to={PORTFOLIO_PATH} rel="author" className="inline-flex items-center gap-1.5 hover:text-primary">
+                  <User className="h-4 w-4" aria-hidden="true" /> {portfolioPerson.name}
+                </Link>
                 <span className="inline-flex items-center gap-1.5">
-                  <User className="h-4 w-4" aria-hidden="true" /> Joseph Maina
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CalendarDays className="h-4 w-4" aria-hidden="true" /> {post.dateLabel}
+                  <CalendarDays className="h-4 w-4" aria-hidden="true" /> <time dateTime={post.date}>{post.dateLabel}</time>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Clock className="h-4 w-4" aria-hidden="true" /> {post.readTime}
@@ -400,7 +405,7 @@ const AgencyBlogPost = () => {
               </div>
             </section>
           )}
-        </div>
+        </main>
         <Footer />
       </div>
     </>

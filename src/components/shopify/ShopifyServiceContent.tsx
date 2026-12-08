@@ -40,7 +40,7 @@ export function ShopifyServiceContent({ page }: { page: ServicePage }) {
       <AgencyNavigation />
       <main className="container mx-auto max-w-7xl px-5 pb-20 pt-5 sm:px-8 lg:px-12">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <Link to="/agency" className="inline-flex min-h-9 items-center gap-1.5 hover:text-primary"><ArrowLeft className="h-3 w-3" aria-hidden="true" />Agency</Link>
+          <Link to="/" className="inline-flex min-h-9 items-center gap-1.5 hover:text-primary"><ArrowLeft className="h-3 w-3" aria-hidden="true" />Agency</Link>
           <ChevronRight className="h-3 w-3" aria-hidden="true" />
           <Link to="/agency/services" className="inline-flex min-h-9 items-center hover:text-primary">Services</Link>
           <ChevronRight className="h-3 w-3" aria-hidden="true" /><span>Shopify</span>

@@ -10,6 +10,7 @@ import type { BlogSummary } from "@/data/blogSummaries";
 import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
 import { useBlogViews, formatViews, SHOW_BLOG_VIEWS } from "@/lib/useBlogViews";
+import NotFound from "./NotFound";
 
 const cardInteraction = "group overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-foreground/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-safe:transition-[border-color,transform] motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0";
 const coverInteraction = "absolute inset-0 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.03]";
@@ -43,7 +44,7 @@ const AgencyBlogHub = () => {
     }
   }, [hubSlug]);
 
-  if (!hub) return <Navigate to="/agency/blog" replace />;
+  if (!hub) return <NotFound />;
   // Old topic addresses (for example /topics/google-ads) move to the current one.
   if (hub.slug !== hubSlug) return <Navigate to={`/agency/blog/topics/${hub.slug}`} replace />;
 

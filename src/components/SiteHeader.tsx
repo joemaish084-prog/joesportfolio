@@ -59,9 +59,9 @@ const navLinks: NavLink[] = [
     children: caseStudies.map((cs) => ({
       label: cs.title,
       eyebrow: cs.tag,
-      href: `/work/case-studies#${cs.id}`,
+      href: `/agency/case-studies#${cs.id}`,
     })),
-    footer: { label: "All case studies", href: "/work/case-studies" },
+    footer: { label: "All case studies", href: "/agency/case-studies" },
   },
   // Topic hubs are listed by hand rather than imported from the blog data, which
   // is too large to load with the header on every page.

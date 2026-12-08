@@ -18,9 +18,10 @@ const portfolioLinks = [
 ];
 
 const agencyServices = [
-  { name: "Agency Home", href: "/agency" },
+  { name: "Agency Home", href: "/" },
   { name: "All Services", href: "/agency/services" },
-  { name: "Results & Case Studies", href: "/agency/results" },
+  { name: "Campaign Results", href: "/agency/results" },
+  { name: "Digital Marketing Case Studies", href: "/agency/case-studies" },
   { name: "Pricing & Packages", href: "/agency/pricing" },
   { name: "Meta Ads Management", href: "/agency/meta-ads-management" },
   { name: "Google Ads Management", href: "/agency/google-ads-management" },

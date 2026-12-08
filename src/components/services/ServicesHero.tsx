@@ -52,7 +52,7 @@ export function ServicesHero() {
         <div className="mx-auto max-w-7xl">
           <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
             <ol className="flex flex-wrap items-center gap-1.5">
-              <li><Link to="/agency" className="inline-flex min-h-11 items-center transition-colors hover:text-primary focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Agency</Link></li>
+              <li><Link to="/" className="inline-flex min-h-11 items-center transition-colors hover:text-primary focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Agency</Link></li>
               <li aria-hidden="true"><ChevronRight className="h-3.5 w-3.5" /></li>
               <li><span aria-current="page" className="text-foreground">Services</span></li>
             </ol>

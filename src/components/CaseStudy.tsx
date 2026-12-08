@@ -17,7 +17,7 @@ const filters: { value: "latest" | CaseStudyChannel; label: string }[] = [
 const getStudies = (filter: (typeof filters)[number]["value"]) =>
   filter === "latest" ? caseStudies.slice(0, 3) : caseStudies.filter((study) => study.channels.includes(filter));
 
-// The homepage shows a short preview; the full breakdowns live at /work/case-studies.
+// The portfolio shows a preview of the full agency case studies.
 export function CaseStudy() {
   const [activeFilter, setActiveFilter] = useState<(typeof filters)[number]["value"]>("latest");
   const preview = getStudies(activeFilter);
@@ -69,7 +69,7 @@ export function CaseStudy() {
           {preview.map((cs, i) => (
             <ScrollReveal key={cs.id} direction="up" delay={i * 0.12} className="h-full">
               <Link
-                to={`/work/case-studies#${cs.id}`}
+                to={`/agency/case-studies#${cs.id}`}
                 className="group flex h-full flex-col overflow-hidden rounded-2xl border transition-all duration-300 hover:-translate-y-1 hover:shadow-elegant"
                 style={{ background: "hsl(var(--case-study-card))", borderColor: "hsl(var(--case-study-card-border))" }}
               >
@@ -143,7 +143,7 @@ export function CaseStudy() {
         <ScrollReveal direction="up">
           <div className="mt-10 sm:mt-12 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Button variant="gradient" size="lg" asChild>
-              <Link to="/work/case-studies" className="gap-2">
+              <Link to="/agency/case-studies" className="gap-2">
                 View all {caseStudies.length} case studies
                 <ArrowRight className="h-5 w-5" />
               </Link>

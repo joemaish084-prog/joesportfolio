@@ -7,6 +7,7 @@ import { StaticRouter } from "react-router-dom/server.js";
 import { shopifyProject } from "@/data/shopify";
 import { caseStudies } from "@/data/caseStudies";
 import AgencyBlog from "@/pages/AgencyBlog";
+import AgencyBlogPost from "@/pages/AgencyBlogPost";
 import AgencyBlogHub from "@/pages/AgencyBlogHub";
 import Agency from "@/pages/Agency";
 import AgencyHome from "@/pages/AgencyHome";
@@ -19,11 +20,10 @@ import { agencyPages, type AgencyPageKey } from "@/data/agencyPages";
 import { agencyCaseStudiesHead, agencyHead, agencyOverviewHead, agencySocialCards } from "@/seo/agencyHeads";
 import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "next-themes";
-import { blogPosts, AUTHOR, type BlogPost } from "@/data/blogPosts";
+import { blogPosts, type BlogPost } from "@/data/blogPosts";
 import type { BlogSummary } from "@/data/blogSummaries";
-import { blogHubs, getHubPosts, getRelatedByHub, getPrimaryHubForPost } from "@/data/blogHubs";
+import { blogHubs, getHubPosts, getPrimaryHubForPost } from "@/data/blogHubs";
 import { getLiveServicePages, servicePages } from "@/data/servicePages";
-import { getServiceForPost, serviceLinkLabel } from "@/data/postServices";
 import { brands, type Brand } from "@/data/brands";
 import { designs } from "@/data/designs";
 import { mockups } from "@/data/mockups";
@@ -55,7 +55,6 @@ import {
  * loads it: the React app replaces #root as soon as it mounts.
  */
 
-import { InfographicStatic } from "@/components/blog/InfographicStatic";
 import type { OgCard } from "@/prerender/ogCard";
 
 export { SITE_URL, headTags, ogCardPath } from "@/seo/heads";
@@ -75,6 +74,14 @@ export interface PrerenderRoute {
 
 // ------------------------------------------------------------------- markup
 
+const WORK_NAV = [
+  { href: "/agency/case-studies", label: "Case Studies" },
+  { href: "/work/videos", label: "Videos" },
+  { href: "/work/design", label: "Design" },
+  { href: "/work/branding", label: "Branding" },
+  { href: "/work/mockups", label: "Mockups" },
+];
+
 const NAV = [
   { href: "/", label: "Home" },
   { href: "/portfolio", label: "Portfolio" },
@@ -83,11 +90,7 @@ const NAV = [
   { href: "/agency/pricing", label: "Agency Pricing" },
   { href: "/agency/contact", label: "Contact the Agency" },
   { href: "/agency/blog", label: "Blog" },
-  { href: "/work/case-studies", label: "Case Studies" },
-  { href: "/work/videos", label: "Videos" },
-  { href: "/work/design", label: "Design" },
-  { href: "/work/branding", label: "Branding" },
-  { href: "/work/mockups", label: "Mockups" },
+  ...WORK_NAV,
 ];
 
 function Shell({ children, contentTag: Content = "main" }: { children: ReactNode; contentTag?: "main" | "div" }) {
@@ -146,114 +149,6 @@ function SimplePage({ head, children }: { head: PageHead; children?: ReactNode }
     </Shell>
   );
 }
-
-function PostPage({ post }: { post: BlogPost }) {
-  const hub = getPrimaryHubForPost(post.slug);
-  const service = getServiceForPost(post.slug, hub?.service.pageSlug);
-  return (
-    <Shell>
-      <article>
-        <p>
-          <a href="/agency/blog">Blog</a>
-          {hub && (
-            <>
-              {" › "}
-              <a href={`/agency/blog/topics/${hub.slug}`}>{hub.name}</a>
-            </>
-          )}
-        </p>
-        <h1>{post.title}</h1>
-        <p>
-          By {AUTHOR} · <time dateTime={post.date}>{post.dateLabel}</time> · {post.readTime}
-        </p>
-        <img src={post.thumbnail} alt={post.thumbnailAlt} width={800} />
-        <p>{post.intro}</p>
-        {post.sections.map((section) => (
-          <section key={section.id} id={section.id}>
-            <h2>{section.heading}</h2>
-            {section.paragraphs.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-            {section.infographic && <InfographicStatic graphic={section.infographic} />}
-            {section.list && (
-              <ul>
-                {section.list.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            )}
-            {section.table && (
-              <table>
-                <thead>
-                  <tr>
-                    {section.table.headers.map((header) => (
-                      <th key={header}>{header}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {section.table.rows.map((row) => (
-                    <tr key={row.join("|")}>
-                      {row.map((cell, i) => (
-                        <td key={i}>{cell}</td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-            {section.callout && <p>{section.callout}</p>}
-            {section.sources && (
-              <>
-                <p>Sources and further reading</p>
-                <ul>
-                  {section.sources.map((source) => (
-                    <li key={source.href}>
-                      <a href={source.href} target="_blank" rel="noopener noreferrer">
-                        {source.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-            {section.image && (
-              <figure>
-                <img src={section.image.src} alt={section.image.alt} width={section.image.width ?? 800} height={section.image.height} loading="lazy" />
-                {section.image.caption && <figcaption>{section.image.caption}</figcaption>}
-              </figure>
-            )}
-          </section>
-        ))}
-      </article>
-      {service && (
-        <aside>
-          <h2>Related service: {service.name}</h2>
-          <p>{service.standfirst}</p>
-          <p>
-            <a href={`/agency/${service.slug}`}>{serviceLinkLabel(service)}</a>
-          </p>
-        </aside>
-      )}
-      {hub && (
-        <aside>
-          <h2>{hub.cta.heading}</h2>
-          <p>{hub.cta.body}</p>
-          <p>
-            <a href={hub.cta.href}>{hub.cta.label}</a>
-          </p>
-        </aside>
-      )}
-      <h2>Related articles</h2>
-      <ul>
-        {getRelatedByHub(post.slug).map((p) => (
-          <PostLink key={p.slug} post={p} />
-        ))}
-      </ul>
-    </Shell>
-  );
-}
-
 
 function BrandPageBody({ brand }: { brand: Brand }) {
   return (
@@ -369,7 +264,7 @@ export function getPrerenderRoutes(): PrerenderRoute[] {
           <h2>Services</h2>
           <ul>{servicePages.map((page) => <li key={page.slug}><a href={page.draft ? "/agency/services" : `/agency/${page.slug}`}>{page.name}</a> — {page.standfirst}</li>)}</ul>
           <h2>Portfolio</h2>
-          <ul>{NAV.filter((item) => item.href.startsWith("/work/")).map((item) => <li key={item.href}><a href={item.href}>{item.label}</a></li>)}</ul>
+          <ul>{WORK_NAV.map((item) => <li key={item.href}><a href={item.href}>{item.label}</a></li>)}</ul>
           <h2>Recent case studies and insights</h2>
           <ul>{blogPosts.slice(0, 6).map((post) => <PostLink key={post.slug} post={post} />)}</ul>
           <h2>Frequently asked questions</h2>
@@ -439,7 +334,12 @@ export function getPrerenderRoutes(): PrerenderRoute[] {
     routes.push({
       path: head.path,
       head,
-      body: html(<PostPage post={post} />),
+      body: renderPrimary(
+        head.path,
+        <Routes>
+          <Route path="/agency/blog/:slug" element={<AgencyBlogPost />} />
+        </Routes>,
+      ),
       card: {
         eyebrow: getPrimaryHubForPost(post.slug)?.name ?? post.category,
         title: post.title,

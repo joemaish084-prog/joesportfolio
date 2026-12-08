@@ -89,8 +89,6 @@ export interface BlogPost {
   heroVisual?: MetaTurnaroundVisualKind;
 }
 
-export const AUTHOR = "Joseph Maina";
-
 export const blogPosts: BlogPost[] = [
   {
     slug: "meta-ads-turnaround-case-study-kenya-2026",
