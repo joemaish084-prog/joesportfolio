@@ -12,6 +12,7 @@ import { shopifyGuideSlugs } from "@/data/shopify";
 const SERVICE_POSTS: Record<string, string[]> = {
   "shopify-services": shopifyGuideSlugs,
   "meta-ads-management": [
+    "black-friday-sale-day-slow-best-day-after-case-study-2026",
     "average-order-value-by-campaign-case-study-kenya",
     "meta-ads-december-costs-kenya",
     "ugc-isnt-a-strategy-media-buyer-saves-money-kenya-2026",
@@ -136,7 +137,6 @@ const SERVICE_POSTS: Record<string, string[]> = {
     "whatsapp-lead-follow-up-system-kenya-2026",
   ],
   "digital-marketing-audit": [
-    "four-return-on-ad-spend-figures-one-month-case-study-2026",
     "monthly-marketing-report-what-to-expect-kenya",
     "black-friday-kenya-should-small-business-bother-2026",
     "changing-marketing-agency-handover-kenya",

@@ -1,5 +1,5 @@
-import returnFourWaysCover from "@/assets/case-covers/return-four-ways.webp";
-import returnFourWaysSmall from "@/assets/case-covers/return-four-ways-480.webp";
+import blackFridayWeekCover from "@/assets/case-covers/black-friday-week.webp";
+import blackFridayWeekSmall from "@/assets/case-covers/black-friday-week-480.webp";
 import novemberSkincareCover from "@/assets/case-covers/november-skincare.webp";
 import novemberSkincareSmall from "@/assets/case-covers/november-skincare-480.webp";
 import propertyLeadFunnelCover from "@/assets/case-covers/property-lead-funnel.webp";
@@ -45,38 +45,38 @@ export interface CaseStudySummary {
  */
 export const caseStudies: CaseStudySummary[] = [
   {
-    id: "return-four-ways",
-    channels: ["meta", "google"],
-    tag: "Measurement",
+    id: "black-friday-week",
+    channels: ["meta"],
+    tag: "Black Friday",
     period: "Nov 2026",
-    title: "One Month, Four Return Figures: Why 6.2x and 2.7x Are Both True",
+    title: "On Black Friday the Store Took 7 Orders. The Best Day Came Three Days Later.",
     summary:
-      "A Kenyan skincare retailer spent KES 177,370 on Meta and Google ads in November. Count every order and the return is 6.2x. Count only orders traced to ads and it is 2.7x. Here is what each figure includes and which one to use. The client is not named, the numbers are real.",
+      "A Kenyan skincare retailer ran a Black Friday offer on Meta in November 2026. The offer was cheap to show, but Meta's daily spend had already slowed 37%, 24 to 27 November was the quietest stretch of the sale week, and the best day of the month came after it. The client is not named, the numbers are real.",
     stats: [
-      { value: "2.7x to 6.2x", label: "Return on the same spend" },
-      { value: "KES 177,370", label: "Ad spend" },
-      { value: "4", label: "Ways to count a sale" },
+      { value: "7", label: "Orders on Black Friday" },
+      { value: "−37%", label: "Meta daily spend from 20 Nov" },
+      { value: "KES 91,125", label: "Best day, 30 Nov" },
     ],
     cover: {
-      src: returnFourWaysCover,
-      srcSet: `${returnFourWaysSmall} 480w, ${returnFourWaysCover} 1200w`,
-      alt: "Calculator and a mechanical pencil resting on a sheet of handwritten calculations",
+      src: blackFridayWeekCover,
+      srcSet: `${blackFridayWeekSmall} 480w, ${blackFridayWeekCover} 1200w`,
+      alt: "Grey paper sale tags above the words Black Friday on a red background",
     },
     gallery: [
       {
-        src: unsplash("1460925895917-afdab827c52f", 1200),
-        alt: "Laptop showing an analytics dashboard with charts and traffic figures",
-        caption: "The same month read four ways",
+        src: unsplash("1700190827495-f9d8eec1a08c", 1200),
+        alt: "Smiling woman on a phone call with her fist raised, stacked parcel boxes and a laptop on a desk",
+        caption: "28 to 30 Nov: 24 orders in three days",
       },
       {
-        src: unsplash("1607083206325-caf1edba7a0f", 800),
-        alt: "Grey paper sale tags above the words Black Friday on a red background",
-        caption: "198 orders placed, 182 real sales",
+        src: unsplash("1758351507026-71ad3645cb43", 800),
+        alt: "Cardboard parcel sealed with red fragile tape on a dark table",
+        caption: "24 to 27 Nov: 14 orders in four days",
       },
       {
-        src: unsplash("1563013544-824ae1b704d3", 800),
-        alt: "Person holding a bank card while shopping on a laptop",
-        caption: "12 failed payments, 79 cash on delivery still open",
+        src: unsplash("1583209814683-c023dd293cc6", 800),
+        alt: "Flat lay of unbranded pink skincare tubes, jars, a dropper bottle and a brush on a pale background",
+        caption: "Offer cost KES 9.51 a page view",
       },
     ],
   },

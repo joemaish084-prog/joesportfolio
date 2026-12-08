@@ -385,8 +385,8 @@ export const blogHubs: BlogHub[] = [
       "If you want to know how I actually work before you hire me, read these rather than the services page.",
     ],
     postSlugs: [
+      "black-friday-sale-day-slow-best-day-after-case-study-2026",
       "black-friday-182-orders-skincare-retailer-case-study-2026",
-      "four-return-on-ad-spend-figures-one-month-case-study-2026",
       "average-order-value-by-campaign-case-study-kenya",
       "google-ads-case-study-weakest-campaign-kenya",
       "meta-ads-turnaround-case-study-kenya-2026",
@@ -538,7 +538,7 @@ export const blogHubs: BlogHub[] = [
       "google-shopping-ads-merchant-center-kenya-2026",
       "seven-lessons-two-platforms-one-retailer-case-study-2026",
       "black-friday-182-orders-skincare-retailer-case-study-2026",
-      "four-return-on-ad-spend-figures-one-month-case-study-2026",
+      "black-friday-sale-day-slow-best-day-after-case-study-2026",
     ],
     service: {
       name: "Meta Ads Management",
