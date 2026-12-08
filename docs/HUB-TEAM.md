@@ -40,7 +40,8 @@ workspaces for unrelated organisations. Never give a client an Editor account.
    For task assignments and section permissions, also apply
    `20261202000000_hub_task_assignments.sql`, then
    `20261202010000_hub_section_access.sql`. For Achievements, apply
-   `20261208000000_hub_achievements.sql` after those migrations.
+   `20261208000000_hub_achievements.sql` and then
+   `20261208010000_hub_achievement_targets.sql`.
    Deploy the updated `hub-invite`, `hub-read-invoice` and `google-calendar`
    functions together with the Hub frontend. The section migration's rollback
    disables restricted editors to preserve their access boundaries.

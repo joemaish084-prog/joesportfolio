@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { Ellipsis, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -13,7 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useHubAuth } from "../../auth/HubAuthProvider";
-import { useTeamWins, WIN_PAGE_SIZE } from "../../lib/achievements";
+import { MONTHLY_TARGETS_KEY, useTeamWins, WIN_PAGE_SIZE } from "../../lib/achievements";
 import { useDeleteRow, useSaveRow } from "../../lib/data";
 import { formatDate } from "../../lib/format";
 import type { HubWin } from "../../lib/types";
@@ -79,6 +80,7 @@ export function TeamWins({ editor, onEditorChange }: {
   onEditorChange: (editor: { win: HubWin | null } | null) => void;
 }) {
   const { status, session } = useHubAuth();
+  const client = useQueryClient();
   const [page, setPage] = useState(0);
   const [toRemove, setToRemove] = useState<HubWin | null>(null);
   const wins = useTeamWins(page);
@@ -91,6 +93,7 @@ export function TeamWins({ editor, onEditorChange }: {
       onSuccess: () => {
         setToRemove(null);
         if (page > 0 && rows.length === 1) setPage(page - 1);
+        void client.invalidateQueries({ queryKey: MONTHLY_TARGETS_KEY });
         toast.success("Win removed");
       },
       onError: () => toast.error("Couldn’t remove this win. Try again."),
@@ -163,6 +166,7 @@ export function TeamWins({ editor, onEditorChange }: {
 
       {editor && <WinDialog win={editor.win} onClose={() => onEditorChange(null)} onSaved={() => {
         if (!editor.win) setPage(0);
+        void client.invalidateQueries({ queryKey: MONTHLY_TARGETS_KEY });
         onEditorChange(null);
       }} />}
       <AlertDialog open={!!toRemove} onOpenChange={(open) => { if (!open && !remove.isPending) setToRemove(null); }}>

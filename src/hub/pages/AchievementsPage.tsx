@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Banknote, BarChart3, Check, ChevronRight, FileCheck2, ListChecks, Plus, SquareKanban, Target, Trophy, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { useHubAuth } from "../auth/HubAuthProvider";
+import { AchievementProgress } from "../components/achievements/AchievementProgress";
+import { MonthlyTargets } from "../components/achievements/MonthlyTargets";
 import { TeamWins } from "../components/achievements/TeamWins";
 import { EmptyState, PageHeader, SkeletonBlock } from "../components/ui";
 import { useAchievementTotals } from "../lib/achievements";
@@ -50,7 +51,7 @@ function MilestoneCard({ metric, total }: { metric: Metric; total: number }) {
         {nextTarget ? (
           <>
             <p className="mb-2 mt-3 text-xs text-muted-foreground">{total} of {nextTarget} toward the next milestone</p>
-            <Progress value={Math.round(total * 100 / nextTarget)} className="h-1.5" aria-label={`${label} toward the next milestone`} />
+            <AchievementProgress total={total} target={nextTarget} label={`${label} toward the next milestone`} />
           </>
         ) : (
           <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-on-tint"><Check className="h-3.5 w-3.5" aria-hidden="true" />All milestones reached</p>
@@ -84,6 +85,7 @@ export default function AchievementsPage() {
           </Button>
         )}
       />
+      {!contributor && <MonthlyTargets />}
       <div className={cn("grid items-start gap-6", !contributor && "xl:grid-cols-[minmax(0,2fr)_minmax(19rem,1fr)]")}>
         <section className="min-w-0 space-y-4" aria-labelledby="milestones-title">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-tint p-4 text-on-tint md:p-5">

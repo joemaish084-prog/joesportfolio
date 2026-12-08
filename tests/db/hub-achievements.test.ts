@@ -89,6 +89,7 @@ describe("Hub achievements", () => {
   });
 
   it("rolls back the section without widening existing permissions", async () => {
+    await db.pg.exec(migration("20261208010000_hub_achievement_targets.rollback.sql"));
     await db.pg.exec(migration("20261208000000_hub_achievements.rollback.sql"));
     expect(await db.as(limited, "select public.hub_my_access()->'sections' as sections")).toEqual([{ sections: ["tasks"] }]);
     expect(await db.as(contributor, "select public.hub_has_section('achievements') as allowed")).toEqual([{ allowed: false }]);

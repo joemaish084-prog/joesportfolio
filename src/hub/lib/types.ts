@@ -612,6 +612,14 @@ export type HubDatabase = {
       is_hub_admin: { Args: never; Returns: boolean };
       is_hub_time_owner: { Args: never; Returns: boolean };
       hub_achievement_totals: { Args: never; Returns: { metric: string; total: number }[] };
+      hub_monthly_achievement_progress: {
+        Args: { _month: string };
+        Returns: { metric: string; total: number; target: number | null }[];
+      };
+      hub_set_achievement_target: {
+        Args: { _month: string; _metric: string; _target: number | null };
+        Returns: undefined;
+      };
       hub_time_save_entry: {
         Args: { p_id: string; p_client_id: string; p_minutes: number; p_note: string; p_entry_date: string };
         Returns: string;
