@@ -46,6 +46,7 @@ const initialRouteModules = {
   "/agency/services": "src/pages/Agency.tsx",
   "/agency/results": "src/pages/AgencyResults.tsx",
   "/agency/pricing": "src/pages/Agency.tsx",
+  "/agency/case-studies": "src/pages/AgencyCaseStudies.tsx",
   "/agency/contact": "src/pages/Agency.tsx",
   "/work/case-studies": "src/pages/WorkCaseStudies.tsx",
   "/free-ads-check-up": "src/pages/FreeAdsCheckup.tsx",

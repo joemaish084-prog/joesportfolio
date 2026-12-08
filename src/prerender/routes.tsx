@@ -11,11 +11,12 @@ import AgencyBlogHub from "@/pages/AgencyBlogHub";
 import Agency from "@/pages/Agency";
 import AgencyHome from "@/pages/AgencyHome";
 import AgencyResults from "@/pages/AgencyResults";
+import AgencyCaseStudies from "@/pages/AgencyCaseStudies";
 import Index from "@/pages/Index";
 import { AgencyServiceContent } from "@/pages/AgencyService";
 import { getServiceVisuals } from "@/data/serviceVisuals";
 import { agencyPages, type AgencyPageKey } from "@/data/agencyPages";
-import { agencyHead, agencyOverviewHead, agencySocialCards } from "@/seo/agencyHeads";
+import { agencyCaseStudiesHead, agencyHead, agencyOverviewHead, agencySocialCards } from "@/seo/agencyHeads";
 import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "next-themes";
 import { blogPosts, AUTHOR, type BlogPost } from "@/data/blogPosts";
@@ -393,6 +394,13 @@ export function getPrerenderRoutes(): PrerenderRoute[] {
       sitemap: { priority: 0.8, changefreq: "monthly" as const },
     })),
     {
+      path: agencyCaseStudiesHead.path,
+      head: agencyCaseStudiesHead,
+      body: html(<HelmetProvider><StaticRouter location={agencyCaseStudiesHead.path}><AgencyCaseStudies /></StaticRouter></HelmetProvider>),
+      card: { eyebrow: "Case studies", title: "Campaigns, in full", meta: "Revenue, return on ad spend and lead quality" },
+      sitemap: { priority: 0.8, changefreq: "monthly" },
+    },
+    {
       path: "/agency/blog",
       head: blogIndexHead(),
       body: html(
@@ -479,7 +487,6 @@ export function getPrerenderRoutes(): PrerenderRoute[] {
           )}
         </SimplePage>,
       ),
-      sitemap: { priority: 0.8, changefreq: "monthly" },
     },
     {
       path: STATIC_HEADS.workVideos.path,

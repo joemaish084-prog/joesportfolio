@@ -49,7 +49,7 @@ export default function AgencyHome() {
                 aside={<Link className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary hover:underline" to="/agency/results">All campaign results <ArrowRight className="h-4 w-4" aria-hidden /></Link>} />
               <div className="grid gap-4 md:grid-cols-3">
                 {homeResults.map(project => (
-                  <Link key={project.id} to={`/work/case-studies#${project.id}`} onMouseMove={trackSpotlight}
+                  <Link key={project.id} to={`/agency/case-studies#${project.id}`} onMouseMove={trackSpotlight}
                     className="spotlight surface-card group flex h-full flex-col gap-2 p-6 transition-colors hover:border-primary/40">
                     <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">{project.tag} · {project.period}</p>
                     <h3 className="font-display text-lg font-semibold">{project.title}</h3>

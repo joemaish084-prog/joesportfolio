@@ -45,6 +45,7 @@ export const STATIC_HEADS = {
     description:
       "Meta Ads, Google Ads and social media case studies for Nairobi and Kenyan brands. Explore tracked revenue, ROAS, conversion tracking and campaign strategy.",
     path: "/work/case-studies",
+    canonicalPath: "/agency/case-studies",
   },
   workBranding: {
     title: "Brand Identity & Media Kit Design Portfolio | Joseph Maina, Nairobi",

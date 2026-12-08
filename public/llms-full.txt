@@ -33,7 +33,7 @@ Serves Nairobi (Westlands, CBD, Kilimani, Karen) and remote clients in Mombasa, 
 - Location: Nairobi, Kenya
 - Website: https://www.josephmaina.co.ke
 - Agency home: https://www.josephmaina.co.ke/
-- Digital marketing case studies in Kenya: https://www.josephmaina.co.ke/work/case-studies
+- Digital marketing case studies in Kenya: https://www.josephmaina.co.ke/agency/case-studies
 - Blog: https://www.josephmaina.co.ke/agency/blog
 
 Social profiles:
@@ -115,19 +115,19 @@ The latest paid media case studies describe work for an anonymous beauty retaile
 - Results: KES 5,427,357 in combined platform-attributed revenue, KES 205,601 in ad spend, 26.4x blended return on ad spend (ROAS), and 938 platform-tracked orders.
 - Strategy: Meta Ads creates demand; Google Search and Shopping capture purchase intent. Both platforms are compared in one monthly report in KES.
 - Attribution: Meta uses a 7-day click and 1-day view window; Google figures come from the weekly log at KES 129.89 per US dollar. Both platforms can claim the same order, so combined revenue and order totals may overstate actual sales.
-- Full case study: https://www.josephmaina.co.ke/work/case-studies#meta-google-combined
+- Full case study: https://www.josephmaina.co.ke/agency/case-studies#meta-google-combined
 
 **Google Ads Case Study in Kenya: From Zero to KES 1.94M** — 1 August to 8 October 2026.
 - Results: KES 1,942,243 in tracked revenue, KES 125,422 in ad spend, 15.5x ROAS, and 339 tracked orders in the first ten weeks.
 - Strategy: launched Google Search ads first, then added Shopping ads, with conversion tracking and ongoing campaign optimization.
 - Attribution: orders and revenue are recorded in Google Ads reports and converted from US dollars at KES 129.89. Ads were paused in early October.
-- Full case study: https://www.josephmaina.co.ke/work/case-studies#google-ads-launch
+- Full case study: https://www.josephmaina.co.ke/agency/case-studies#google-ads-launch
 
 **Meta Ads Case Study: KES 5.33M in Attributed Revenue for a Nairobi Beauty Retailer** — 3 July to 8 October 2026.
 - Results: KES 5,328,094 in revenue attributed by Meta, KES 129,150 in ad spend, 41.3x ROAS, and 953 tracked purchases.
 - Strategy: verified Meta Pixel conversion tracking, replaced boosted posts with structured sales campaigns, tested specific offers, and reviewed performance weekly to shift budget toward stronger campaigns.
 - Attribution: Meta reports revenue on a 7-day click and 1-day view window. These are platform-attributed figures, not audited or banked sales.
-- Full case study: https://www.josephmaina.co.ke/work/case-studies#meta-ads-turnaround
+- Full case study: https://www.josephmaina.co.ke/agency/case-studies#meta-ads-turnaround
 
 ### Social media and other campaign results
 

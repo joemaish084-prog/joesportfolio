@@ -288,7 +288,7 @@ const Agency = ({ pageKey = "home" }: { pageKey?: AgencyPageKey }) => {
               aside={<Link to="/agency/results" className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary hover:underline">See all results <ArrowRight className="h-4 w-4" aria-hidden /></Link>} />
             <div className="grid gap-4 md:grid-cols-3">
               {caseStudies.slice(0, 3).map((cs) => (
-                <Link key={cs.id} to={`/work/case-studies#${cs.id}`} onMouseMove={trackSpotlight} className="spotlight surface-card group flex flex-col p-6 hover:border-primary/40 transition-colors">
+                <Link key={cs.id} to={`/agency/case-studies#${cs.id}`} onMouseMove={trackSpotlight} className="spotlight surface-card group flex flex-col p-6 hover:border-primary/40 transition-colors">
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">{cs.tag} · {cs.period}</p>
                   <p className="mt-4 font-display text-3xl font-bold text-gradient tabular-nums">{cs.stats[0].value}</p>
                   <p className="mt-1 text-sm text-muted-foreground">{cs.stats[0].label}</p>

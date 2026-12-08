@@ -344,7 +344,7 @@ export const servicePages: ServicePage[] = [
       name: "Google Ads launch for a Kenyan beauty retailer",
       challenge: "The business had never run Google Ads. I launched Search campaigns, then added Shopping ads.",
       results: "KSh 1.94M in revenue attributed by Google Ads, 339 tracked orders and 15.5x return on ad spend from 1 August to 8 October 2026. The client is not named.",
-      href: "/work/case-studies#google-ads-launch",
+      href: "/agency/case-studies#google-ads-launch",
     },
     faqs: [
       ...SHARED_FAQS,

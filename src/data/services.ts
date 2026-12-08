@@ -493,7 +493,7 @@ export const proofItems: ProofItem[] = [
       { value: "339", label: "Tracked orders" },
     ],
     source: "src/data/caseStudies.ts#google-ads-launch",
-    readMore: "/work/case-studies#google-ads-launch",
+    readMore: "/agency/case-studies#google-ads-launch",
     imageSlot: null,
   },
   {
@@ -509,7 +509,7 @@ export const proofItems: ProofItem[] = [
       { value: "953", label: "Tracked purchases" },
     ],
     source: "src/data/caseStudies.ts#meta-ads-turnaround",
-    readMore: "/work/case-studies#meta-ads-turnaround",
+    readMore: "/agency/case-studies#meta-ads-turnaround",
     imageSlot: "proof-case-3",
   },
   {

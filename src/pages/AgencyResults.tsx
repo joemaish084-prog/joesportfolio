@@ -45,12 +45,12 @@ export default function AgencyResults() {
         <section id="results" className="container mx-auto px-4 py-20 scroll-mt-20">
           <div className="max-w-6xl mx-auto">
           <SubHeading eyebrow="Case studies" title="Real Results for Real Brands"
-            aside={<Link to="/work/case-studies" className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary hover:underline">All case studies in full <ArrowRight className="h-4 w-4" aria-hidden /></Link>}>
+            aside={<Link to="/agency/case-studies" className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary hover:underline">All case studies in full <ArrowRight className="h-4 w-4" aria-hidden /></Link>}>
             Tracked campaigns with the numbers, strategy and attribution behind them. Clients in these case studies are not named; the figures are real.
           </SubHeading>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {caseStudies.map((cs, i) => (
-              <Link key={cs.id} to={`/work/case-studies#${cs.id}`} onMouseMove={trackSpotlight}
+              <Link key={cs.id} to={`/agency/case-studies#${cs.id}`} onMouseMove={trackSpotlight}
                 className="spotlight surface-card group flex h-full flex-col overflow-hidden hover:border-primary/40 hover:-translate-y-1 transition-all duration-300">
                 <CardCover
                   src={cs.cover.src}
@@ -102,7 +102,7 @@ export default function AgencyResults() {
           </div>
           <div className="text-center mt-8">
             <Button variant="outline" className="rounded-full" asChild>
-              <Link to="/work/case-studies">See All Case Studies <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+              <Link to="/agency/case-studies">See All Case Studies <ArrowRight className="h-4 w-4" aria-hidden /></Link>
             </Button>
           </div>
         </section>

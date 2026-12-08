@@ -141,7 +141,7 @@ for (const intent of ["create", "migrate", "manage"]) assert(shopify.includes(`i
 assert(links(pricing).includes("/agency/shopify-services"), "Pricing links to the quoted Shopify scope");
 assert(links(portfolio).includes("/"), "Portfolio must link to agency home");
 assert(home.includes("founder-led digital marketing agency in Nairobi"), "Agency home states the positioning");
-assert(new Set(links(home).filter(path => path.startsWith("/work/case-studies#"))).size === 3, "Agency home links to three case study results");
+assert(new Set(links(home).filter(path => path.startsWith("/agency/case-studies#"))).size === 3, "Agency home links to three case study results");
 for (const pack of ["starter", "growth", "scale"]) assert(links(pricing).includes(`/agency/contact?service=${pack}#brief`), `Pricing passes the ${pack} package to Contact`);
 const contactMain = contact.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? "";
 assert(!/<form\b/.test(contactMain), "Contact directs project enquiries to WhatsApp");
@@ -159,4 +159,21 @@ for (const [label, html] of [["portfolio", portfolio], ["contact", contact]]) {
   assert(!html.includes("facebook.com/tr?"), `${label}: no-script pixel cannot ask for consent`);
 }
 assert(!/^Disallow:\s*\/(?:agency(?:\/|\s|$)|\s*$)/mi.test(fs.readFileSync("dist/robots.txt", "utf8")), "Robots must allow agency crawling");
+// The full case study library lives on the agency side; the portfolio copy defers to it.
+const library = read("/agency/case-studies");
+const libraryMain = library.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? "";
+assert(library.includes('<nav aria-label="Agency pages"'), "Case studies keep the agency navigation");
+const studyIds = links(results).flatMap(path => path.match(/^\/agency\/case-studies#(.+)$/)?.[1] ?? []);
+assert(new Set(studyIds).size >= 9, "Results links to every case study on the agency side");
+for (const id of studyIds) assert(libraryMain.includes(`<section id="${id}"`), `Case studies page is missing the full study: ${id}`);
+assert(libraryMain.includes("Read the full write-up") && libraryMain.includes("More campaign breakdowns"), "Case studies page carries the full detail and written breakdowns");
+assert(links(libraryMain).includes("/agency/contact"), "Case studies page asks for the enquiry on the agency side");
+assert(!links(libraryMain).some(url => url.startsWith("/portfolio")), "Case studies page must not send readers to the portfolio");
+assert(sitemap.includes(`<loc>${origin}/agency/case-studies</loc>`), "Agency case studies must be in the sitemap");
+assert(!sitemap.includes(`<loc>${origin}/work/case-studies</loc>`), "The portfolio copy is not a second sitemap entry");
+assert(read("/work/case-studies").includes(`rel="canonical" href="${origin}/agency/case-studies"`), "The portfolio copy canonicalizes to the agency page");
+for (const [label, html] of [["home", home], ["services", services], ["results", results], ["overview", read("/agency/overview")], ["google ads", read("/agency/google-ads-management")]]) {
+  const main = html.match(/<main\b[^>]*>([\s\S]*)<\/main>/)?.[1] ?? "";
+  assert(!links(main).some(url => url.startsWith("/work/case-studies")), `${label}: case study links stay on the agency side`);
+}
 console.log("Agency checks passed: five distinct prerendered pages, seven existing services, navigation, schemas, sitemap and contact channels.");

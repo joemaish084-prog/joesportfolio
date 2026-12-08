@@ -4,6 +4,7 @@ import { preloadPrimaryView } from "./primaryViews";
 
 const pages = preloadableView(() => import("./Agency"));
 const results = preloadableView(() => import("./AgencyResults"));
+const caseStudies = preloadableView(() => import("./AgencyCaseStudies"));
 const blog = preloadableView(() => import("./AgencyBlog"));
 const blogHub = preloadableView(() => import("./AgencyBlogHub"));
 const blogPost = preloadableView(() => import("./AgencyBlogPost"));
@@ -12,6 +13,7 @@ const calculator = preloadableView(() => import("./AgencyCalculator"));
 
 export const Agency = pages.View;
 export const AgencyResults = results.View;
+export const AgencyCaseStudies = caseStudies.View;
 export const AgencyBlog = blog.View;
 export const AgencyBlogHub = blogHub.View;
 export const AgencyBlogPost = blogPost.View;
@@ -22,6 +24,7 @@ const loaders: Record<AgencyRoute, () => Promise<unknown>> = {
   home: () => preloadPrimaryView("/"),
   pages: pages.preload,
   results: results.preload,
+  caseStudies: caseStudies.preload,
   blog: blog.preload,
   blogHub: blogHub.preload,
   blogPost: blogPost.preload,

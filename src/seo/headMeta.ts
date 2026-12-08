@@ -15,6 +15,8 @@ export interface PageHead {
   description: string;
   /** Route path, e.g. "/agency". Trailing slashes are stripped (except "/"). */
   path: string;
+  /** Set when another page is the main copy of this content, for search engines. */
+  canonicalPath?: string;
   /** Social card title when it should differ from <title> (usually no suffix). */
   ogTitle?: string;
   ogDescription?: string;
@@ -54,7 +56,7 @@ export const ogCardImage = (path: string, alt: string) => ({
 
 /** The meta and link tags for a page, shared by <Seo> and the prerender script. */
 export function headTags(head: PageHead): HeadTag[] {
-  const url = canonicalUrl(head.path);
+  const url = canonicalUrl(head.canonicalPath ?? head.path);
   const image = head.image ? absoluteUrl(head.image) : DEFAULT_OG_IMAGE;
   const ogTitle = head.ogTitle ?? head.title;
   const ogDescription = head.ogDescription ?? head.description;

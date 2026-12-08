@@ -10,7 +10,7 @@ import { ConversionTracker } from "@/components/ConversionTracker";
 import { PulseTracker } from "@/components/PulseTracker";
 import { preloadHomeSections } from "./pages/homeSections";
 import { AgencyHomeView, PortfolioView } from "./pages/primaryViews";
-import { Agency, AgencyBlog, AgencyBlogHub, AgencyBlogPost, AgencyCalculator, AgencyResults, AgencyService } from "./pages/agencyViews";
+import { Agency, AgencyBlog, AgencyBlogHub, AgencyBlogPost, AgencyCalculator, AgencyCaseStudies, AgencyResults, AgencyService } from "./pages/agencyViews";
 import { AgencyPageTransition } from "@/components/agency/AgencyPageTransition";
 import { PORTFOLIO_PATH, isLegacyPortfolioAnchor, legacyAgencyTarget } from "@/lib/publicViews";
 const FreeAdsCheckup = lazy(() => import("./pages/FreeAdsCheckup"));
@@ -129,6 +129,7 @@ const App = ({ hydratePrimary = false }: { hydratePrimary?: boolean }) => {
             <Route path="/agency/overview" element={<Agency />} />
             <Route path="/agency/services" element={<Agency pageKey="services" />} />
             <Route path="/agency/results" element={<AgencyResults />} />
+            <Route path="/agency/case-studies" element={<AgencyCaseStudies />} />
             <Route path="/agency/pricing" element={<Agency pageKey="pricing" />} />
             <Route path="/agency/contact" element={<Agency pageKey="contact" />} />
             <Route path="/agency/blog" element={<AgencyBlog />} />

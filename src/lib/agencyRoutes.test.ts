@@ -9,6 +9,7 @@ describe("agencyRoute", () => {
     ["/agency/pricing", "pages"],
     ["/agency/contact", "pages"],
     ["/agency/results", "results"],
+    ["/agency/case-studies", "caseStudies"],
     ["/agency/blog", "blog"],
     ["/agency/blog/", "blog"],
     ["/agency/blog/topics/meta-ads", "blogHub"],

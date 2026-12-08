@@ -19,13 +19,13 @@ import logoDuara from "@/assets/marquee/duara-240.webp";
  * logos stay on a different card from the revenue figure.
  */
 const HERO_STUDY = {
-  href: "/work/case-studies#meta-google-combined",
+  href: "/agency/case-studies#meta-google-combined",
   period: "Aug to Oct 2026",
   revenue: "KES 5.43M",
   roas: "26.4x",
 };
 /** TikTok 4M + Instagram 2.5M + Facebook 4.8M, from the social-media-2025 study. */
-const VIDEO_VIEWS = { value: "11M+", href: "/work/case-studies#social-media-2025" };
+const VIDEO_VIEWS = { value: "11M+", href: "/agency/case-studies#social-media-2025" };
 const CLIENT_COUNT = "10+";
 
 const clientLogos = [
@@ -123,7 +123,7 @@ export function ServicesHero() {
 
             <li>
               <Link
-                to="/work/case-studies"
+                to="/agency/case-studies"
                 className={`group relative flex h-full flex-col items-center justify-center rounded-3xl bg-primary p-5 text-center text-primary-foreground transition-transform motion-safe:hover:-translate-y-0.5 sm:p-7 ${cardFocus}`}
               >
                 <Sparkles className="absolute left-4 top-4 h-5 w-5" aria-hidden />

@@ -26,7 +26,7 @@ for (const route of routes) {
   const label = route.path;
   const metas = tags(html, "meta");
   const meta = (name) => metas.filter((tag) => tag.name === name || tag.property === name);
-  const canonical = `${SITE_URL}${route.path}`;
+  const canonical = `${SITE_URL}${route.head.canonicalPath ?? route.path}`;
   const title = [...html.matchAll(/<title[^>]*>(.*?)<\/title>/gs)];
   assert.equal(title.length, 1, `${label}: exactly one title`);
   assert.equal(decode(title[0][1]), route.head.title, `${label}: generated title matches source`);

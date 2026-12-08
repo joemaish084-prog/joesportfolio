@@ -100,3 +100,27 @@ export const agencyOverviewHead: PageHead = {
   description: "Meet JM Marketing, see the team’s campaign work, and explore services, pricing, and ways to get in touch.",
   path: "/agency/overview",
 };
+
+const caseStudiesPath = "/agency/case-studies";
+const caseStudiesTitle = "Marketing Case Studies in Kenya | JM Marketing";
+const caseStudiesDescription = "Full Meta Ads, Google Ads and social media case studies from JM Marketing: tracked revenue, return on ad spend, lead quality and campaign strategy.";
+
+export const agencyCaseStudiesHead: PageHead = {
+  title: caseStudiesTitle,
+  description: caseStudiesDescription,
+  path: caseStudiesPath,
+  ...ogCardImage(caseStudiesPath, "JM Marketing \u00b7 Case studies"),
+  jsonLd: [agencyOrganization, {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${canonicalUrl(caseStudiesPath)}#webpage`,
+    name: caseStudiesTitle, description: caseStudiesDescription, url: canonicalUrl(caseStudiesPath),
+    about: { "@id": agencyOrganization["@id"] },
+    isPartOf: { "@id": websiteId },
+  }, {
+    "@context": "https://schema.org", "@type": "BreadcrumbList",
+    itemListElement: [{ name: "Agency", path: "/" }, { name: "Case studies", path: caseStudiesPath }].map((crumb, index) => ({
+      "@type": "ListItem", position: index + 1, name: crumb.name, item: canonicalUrl(crumb.path),
+    })),
+  }],
+};
