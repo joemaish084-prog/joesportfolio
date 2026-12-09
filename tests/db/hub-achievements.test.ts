@@ -49,7 +49,8 @@ describe("Hub achievements", () => {
       { metric: "deals", total: 1 }, { metric: "documents", total: 1 }, { metric: "onboarding", total: 1 },
       { metric: "payments", total: 1 }, { metric: "reports", total: 1 }, { metric: "tasks", total: 2 },
     ]);
-    expect(await db.as(editor, totals)).toEqual(await db.as(db.owner, totals));
+    // Finance is admin-only, so even an all-sections editor does not see the payments count.
+    expect(await db.as(editor, totals)).toEqual((await db.as<{ metric: string }>(db.owner, totals)).filter(row => row.metric !== "payments"));
     expect(await db.as(limited, totals)).toEqual([{ metric: "tasks", total: 2 }]);
     expect(await db.as(contributor, totals)).toEqual([{ metric: "tasks", total: 1 }]);
     expect(await db.as(withoutAchievements, totals)).toEqual([]);
@@ -70,8 +71,10 @@ describe("Hub achievements", () => {
     expect(await db.as(limited, "select title, credit from public.hub_wins")).toEqual([
       { title: "Campaign launched", credit: "Delivery team" },
     ]);
+    // Contributors read the shared feed but cannot log wins.
+    expect(await db.as(contributor, "select title from public.hub_wins")).toEqual([{ title: "Campaign launched" }]);
+    for (const denied of [crmOnly, withoutAchievements]) expect(await db.as(denied, "select id from public.hub_wins")).toEqual([]);
     for (const denied of [contributor, crmOnly, withoutAchievements]) {
-      expect(await db.as(denied, "select id from public.hub_wins")).toEqual([]);
       await expect(db.as(denied, addWin, ["Forbidden"])).rejects.toThrow(/row-level security/);
     }
     await expect(db.as("anon", "select id from public.hub_wins")).rejects.toThrow(/permission denied/);
@@ -89,6 +92,7 @@ describe("Hub achievements", () => {
   });
 
   it("rolls back the section without widening existing permissions", async () => {
+    await db.pg.exec(migration("20261209000000_hub_finance_admin_only.rollback.sql"));
     await db.pg.exec(migration("20261208010000_hub_achievement_targets.rollback.sql"));
     await db.pg.exec(migration("20261208000000_hub_achievements.rollback.sql"));
     expect(await db.as(limited, "select public.hub_my_access()->'sections' as sections")).toEqual([{ sections: ["tasks"] }]);

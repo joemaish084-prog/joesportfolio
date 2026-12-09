@@ -38,13 +38,10 @@ describe("shared hub permissions", () => {
     await expect(db.as("anon", "select public.hub_my_access()")).rejects.toThrow(/permission denied/);
   });
 
-  it("lets editors enter and update shared clients, tasks and finance with unforgeable attribution", async () => {
+  it("lets editors enter and update shared clients and tasks with unforgeable attribution, but not finance", async () => {
     for (const [table, values] of [
       ["clients", "(name) values ('New shared client')"],
       ["tasks", "(title) values ('Prepare report')"],
-      ["invoices", `(client_id,number,amount) values ('${client}','TEAM-1',5000)`],
-      ["payments", `(client_id,amount) values ('${client}',1000)`],
-      ["expenses", "(description,amount) values ('Team purchase',100)"],
     ]) {
       const [created] = await db.as<{ id: string; created_by: string; updated_by: string }>(editor,
         `insert into public.${table} ${values} returning id,created_by,updated_by`);
@@ -56,6 +53,13 @@ describe("shared hub permissions", () => {
       expect(await db.as(editor, `delete from public.${table} where id = $1 returning id`, [created.id])).toEqual([]);
     }
     expect((await db.as(editor, "select * from public.clients where id=$1", [client])).length).toBe(1);
+    for (const [table, values] of [
+      ["invoices", `(client_id,number,amount) values ('${client}','TEAM-1',5000)`],
+      ["payments", `(client_id,amount) values ('${client}',1000)`],
+      ["expenses", "(description,amount) values ('Team purchase',100)"],
+    ]) {
+      await expect(db.as(editor, `insert into public.${table} ${values}`)).rejects.toThrow(/row-level security/);
+    }
     await expect(db.as(stranger, "insert into public.tasks(title) values('forbidden')")).rejects.toThrow(/row-level security/);
   });
 

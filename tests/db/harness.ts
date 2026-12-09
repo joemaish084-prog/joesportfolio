@@ -36,31 +36,34 @@ export const migration = (name: string) => readFileSync(new URL(`../../supabase/
 export type Db = Awaited<ReturnType<typeof createDb>>;
 export type Role = "owner" | "manager" | "viewer";
 
-export async function createDb() {
+export async function createDb(options: { skip?: string[] } = {}) {
+  const skip = new Set(options.skip ?? []);
+  const apply = async (name: string) => { if (!skip.has(name)) await pg.exec(migration(name)); };
   const pg = new PGlite();
   await pg.exec(SUPABASE_STUB);
-  await pg.exec(migration("20261016000000_client_hub_phase1.sql"));
+  await apply("20261016000000_client_hub_phase1.sql");
 
   // The hub admin exists before the CRM migration, so the seed makes them the owner.
   const owner = randomUUID();
   await pg.query("insert into auth.users (id, email) values ($1, 'owner@example.com')", [owner]);
   await pg.query("insert into public.user_roles (user_id, role) values ($1, 'admin')", [owner]);
 
-  await pg.exec(migration("20261024000000_crm_core.sql"));
-  await pg.exec(migration("20261027000000_crm_brevo.sql"));
+  await apply("20261024000000_crm_core.sql");
+  await apply("20261027000000_crm_brevo.sql");
   // Client portal: needs the hub's reports, work log, invoices and documents.
-  await pg.exec(migration("20261016010000_client_hub_phase2.sql"));
-  await pg.exec(migration("20261017000000_client_hub_phase3.sql"));
-  await pg.exec(migration("20261021000000_hub_engagements.sql"));
-  await pg.exec(migration("20261113000000_hub_trial_engagement.sql"));
-  await pg.exec(migration("20261028000000_client_portal.sql"));
-  await pg.exec(migration("20261020000000_hub_tasks.sql"));
-  await pg.exec(migration("20261104000000_hub_team.sql"));
-  await pg.exec(migration("20261104010000_hub_time.sql"));
-  await pg.exec(migration("20261202000000_hub_task_assignments.sql"));
-  await pg.exec(migration("20261202010000_hub_section_access.sql"));
-  await pg.exec(migration("20261208000000_hub_achievements.sql"));
-  await pg.exec(migration("20261208010000_hub_achievement_targets.sql"));
+  await apply("20261016010000_client_hub_phase2.sql");
+  await apply("20261017000000_client_hub_phase3.sql");
+  await apply("20261021000000_hub_engagements.sql");
+  await apply("20261113000000_hub_trial_engagement.sql");
+  await apply("20261028000000_client_portal.sql");
+  await apply("20261020000000_hub_tasks.sql");
+  await apply("20261104000000_hub_team.sql");
+  await apply("20261104010000_hub_time.sql");
+  await apply("20261202000000_hub_task_assignments.sql");
+  await apply("20261202010000_hub_section_access.sql");
+  await apply("20261208000000_hub_achievements.sql");
+  await apply("20261208010000_hub_achievement_targets.sql");
+  await apply("20261209000000_hub_finance_admin_only.sql");
   for (const t of ["crm_organisations", "crm_memberships", "crm_leads"]) {
     await pg.exec(`grant all on public.${t} to service_role`);
   }

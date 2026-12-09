@@ -53,9 +53,10 @@ describe("monthly achievement targets", () => {
     await db.as(db.owner, "insert into public.payments(client_id,amount,paid_on) values ($1,100,'2025-12-31'), ($1,100,'2026-01-01')", [client]);
     await db.as(db.owner, "insert into public.hub_wins(title,achieved_on) values ('A win','2025-12-08')");
 
+    // Finance is admin-only, so the all-sections editor sees no finance metric.
     expect(await db.as(editor, progress, [month])).toEqual([
       { metric: "achievements", total: 1, target: null }, { metric: "documents", total: 0, target: null },
-      { metric: "finance", total: 1, target: null }, { metric: "onboarding", total: 1, target: null },
+      { metric: "onboarding", total: 1, target: null },
       { metric: "pipeline", total: 0, target: null }, { metric: "reports", total: 1, target: null },
       { metric: "tasks", total: 1, target: null },
     ]);
@@ -72,8 +73,10 @@ describe("monthly achievement targets", () => {
     await db.as(db.owner, save, [month, "finance", 10]);
     expect(await db.as(limited, "select metric, target from public.hub_achievement_targets")).toEqual([{ metric: "tasks", target: 4 }]);
     expect(await db.as(editor, "select metric, target from public.hub_achievement_targets order by metric")).toEqual([
-      { metric: "finance", target: 10 }, { metric: "tasks", target: 4 },
+      { metric: "tasks", target: 4 },
     ]);
+    expect(await db.as(db.owner, "select target from public.hub_achievement_targets where metric = 'finance'")).toEqual([{ target: 10 }]);
+    await expect(db.as(editor, save, [month, "finance", 5])).rejects.toThrow(/row-level security/);
     const data = await db.as<ProgressRow>(limited, progress, [month]);
     expect(data.find(({ metric }) => metric === "tasks")).toEqual({ metric: "tasks", total: 1, target: 4 });
     await expect(db.as(limited, save, [month, "finance", 5])).rejects.toThrow(/row-level security/);

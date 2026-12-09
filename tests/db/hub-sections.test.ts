@@ -54,13 +54,15 @@ describe("allocated Hub sections", () => {
   });
 
   it("changes access immediately and keeps admins fully authorized", async () => {
-    await db.as(db.owner, save, [["finance"]]);
+    await expect(db.as(db.owner, save, [["finance"]])).rejects.toThrow(/Invalid hub sections/);
+    await db.as(db.owner, save, [["reports"]]);
     expect(await db.as(editor, "select * from public.tasks")).toEqual([]);
-    expect(await db.as(editor, "select number from public.invoices")).toEqual([{ number: "PERM-1" }]);
-    await db.as(editor, "insert into public.payments(client_id,amount) values($1,20)", [client]);
+    expect(await db.as(editor, "select * from public.invoices")).toEqual([]);
+    await expect(db.as(editor, "insert into public.payments(client_id,amount) values($1,20)", [client])).rejects.toThrow(/row-level security/);
     expect(await db.as(editor, "select * from public.clients")).toEqual([]);
     const [member] = await db.as<{ sections: string[] }>(db.owner, "select sections from public.hub_team_list() where user_id=$1", [editor]);
-    expect(member.sections).toEqual(["finance"]);
+    expect(member.sections).toEqual(["reports"]);
+    expect((await db.as(db.owner, "select * from public.invoices")).length).toBe(1);
     expect((await db.as(db.owner, "select * from public.clients where id=$1", [client])).length).toBe(1);
     await db.as(db.owner, save, [[]]);
     expect(await db.as(editor, "select * from public.hub_client_directory()")).toEqual([]);
@@ -82,6 +84,7 @@ describe("allocated Hub sections", () => {
   });
 
   it("rolls back without widening restricted editors' access", async () => {
+    await db.pg.exec(migration("20261209000000_hub_finance_admin_only.rollback.sql"));
     await db.pg.exec(migration("20261208010000_hub_achievement_targets.rollback.sql"));
     await db.pg.exec(migration("20261208000000_hub_achievements.rollback.sql"));
     await db.pg.exec(migration("20261202010000_hub_section_access.rollback.sql"));
