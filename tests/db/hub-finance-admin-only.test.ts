@@ -113,14 +113,36 @@ describe("applying and reverting the migration", () => {
     const [adminAccess] = await db.as<{ allowed: boolean }>(admin, "select public.hub_has_section('finance') as allowed");
     expect(adminAccess.allowed).toBe(true);
   });
+});
+
+describe("rolling the migration back", () => {
+  let db: Db;
+  let nullEditor: string;
+  let postMigrationNull: string;
+  let financeEditor: string;
+
+  beforeAll(async () => {
+    db = await createDb({ skip: [FINANCE] });
+    await addClient(db);
+    nullEditor = await addMember(db, "old-null", "editor", null);
+    financeEditor = await addMember(db, "old-finance", "editor", ["finance", "tasks"]);
+    await db.pg.exec(migration(FINANCE));
+    // After the migration a null editor still means "every section except finance".
+    postMigrationNull = await addMember(db, "new-null", "editor", null);
+  });
+  afterAll(() => db?.close());
 
   it("rolls back prior code without widening access", async () => {
     await db.pg.exec(migration(FINANCE_ROLLBACK));
-    for (const id of [nullEditor, financeEditor]) {
-      expect(await db.as(id, "select * from public.invoices")).toEqual([]);
+    for (const table of ["invoices", "payments"]) {
+      for (const id of [nullEditor, financeEditor, postMigrationNull]) {
+        expect(await db.as(id, `select * from public.${table}`)).toEqual([]);
+      }
     }
-    const [{ sections }] = await db.as<{ sections: string[] }>(db.owner, "select sections from public.hub_team_list() where user_id = $1", [nullEditor]);
-    expect(sections).toEqual(converted);
+    for (const id of [nullEditor, postMigrationNull]) {
+      const [{ sections }] = await db.as<{ sections: string[] }>(db.owner, "select sections from public.hub_team_list() where user_id = $1", [id]);
+      expect(sections).toEqual(converted);
+    }
     await expect(db.as(nullEditor, "select public.hub_save_member('old-null@example.test','Teammate','','','editor',true,'{finance}'::text[])"))
       .rejects.toThrow(/Only admins/);
     await db.as(db.owner, save, ["old-null@example.test", "editor", ["finance"]]);

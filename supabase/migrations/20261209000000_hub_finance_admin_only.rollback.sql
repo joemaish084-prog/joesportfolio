@@ -1,7 +1,12 @@
 drop policy "Contributors read wins" on public.hub_wins;
 
--- Converted member sections are intentionally left as-is: restoring null or
--- finance grants would widen access, so rollback never does.
+-- Member sections are intentionally left as they are, so rollback never restores
+-- finance grants. Under the old hub_has_section a null list meant every section,
+-- finance included, so editors saved with null since the migration (where null
+-- meant every section except finance) get the explicit list before it returns.
+update public.hub_team_members
+set sections = array['tasks','clients','onboarding','pipeline','documents','reports','calendar','achievements']
+where role = 'editor' and sections is null;
 
 alter table public.hub_team_members drop constraint hub_sections_valid;
 alter table public.hub_team_members add constraint hub_sections_valid check (
