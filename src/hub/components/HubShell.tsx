@@ -16,6 +16,7 @@ import {
   Search,
   Settings,
   SquareKanban,
+  Sunrise,
   Trophy,
   Eye,
   EyeOff,
@@ -49,8 +50,11 @@ const CommandPalette = lazy(() => import("./CommandPalette"));
 
 type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean };
 
+const MY_DAY_NAV: NavItem = { to: "/hub/my-day", label: "My Day", icon: Sunrise };
+
 const WORK_NAV: NavItem[] = [
   { to: "/hub", label: "Overview", icon: LayoutGrid, end: true },
+  MY_DAY_NAV,
   { to: "/hub/tasks", label: "Tasks", icon: SquareKanban },
   { to: "/hub/calendar", label: "Calendar", icon: CalendarDays },
   { to: "/hub/clients", label: "Clients", icon: Users },
@@ -231,7 +235,7 @@ const DOCK_SLOT = 48;
 const DOCK_FIXED = 18 + 48 + 3 * 17 + 2 * DOCK_SLOT + 20;
 const DOCK_NAV = [...WORK_NAV, ...RECORDS_NAV];
 // What stays in the dock longest when space runs out (first = last to fold into More).
-const DOCK_PRIORITY = ["/hub", "/hub/tasks", "/hub/crm", "/hub/achievements", "/hub/clients", "/hub/finance", "/hub/funds", "/hub/pipeline", "/hub/onboarding", "/hub/website", "/hub/documents", "/hub/reports"];
+const DOCK_PRIORITY = ["/hub/my-day", "/hub","/hub/tasks", "/hub/crm", "/hub/achievements", "/hub/clients", "/hub/finance", "/hub/funds", "/hub/pipeline", "/hub/onboarding", "/hub/website", "/hub/documents", "/hub/reports"];
 
 /**
  * Which sections fit in the dock at the current window height (browser zoom
@@ -388,7 +392,11 @@ export function HubShell(props: ShellProps) {
   const isActive = useIsActive();
   const privacy = usePrivacy();
   const dockNav = useDockNav(isActive, crmOnly);
-  const visibleMobileNav = useVisibleNav(status === "contributor" ? [TASKS_NAV, ACHIEVEMENTS_NAV, CRM_NAV, SETTINGS_NAV] : MOBILE_NAV);
+  // Admins reach My Day from the sidebar; everyone else lands there, so it leads their dock.
+  const visibleMobileNav = useVisibleNav(
+    status === "contributor" ? [MY_DAY_NAV, TASKS_NAV, ACHIEVEMENTS_NAV, CRM_NAV, SETTINGS_NAV]
+      : status === "admin" ? MOBILE_NAV : [MY_DAY_NAV, ...MOBILE_NAV],
+  );
   const mobileNav = crmOnly ? CRM_ONLY_NAV : visibleMobileNav;
 
   return (

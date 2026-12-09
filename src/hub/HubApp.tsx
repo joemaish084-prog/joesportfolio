@@ -30,6 +30,7 @@ const PipelinePage = lazy(() => import("./pages/PipelinePage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const WebsitePage = lazy(() => import("./pages/WebsitePage"));
 const TasksPage = lazy(() => import("./pages/TasksPage"));
+const MyDayPage = lazy(() => import("./pages/MyDayPage"));
 const CalendarPage = lazy(() => import("./pages/CalendarPage"));
 const TimePage = lazy(() => import("./pages/TimePage"));
 const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
@@ -110,6 +111,7 @@ export default function HubApp() {
               }
             >
               <Route index element={hub(<OverviewPage />)} />
+              <Route path="my-day" element={<HubOnly allowContributor>{section(<MyDayPage />)}</HubOnly>} />
               <Route path="clients" element={hub(<ClientsPage />)} />
               <Route path="clients/new" element={hub(<ClientFormPage />)} />
               <Route path="clients/:id" element={hub(<ClientDetailPage />)} />
