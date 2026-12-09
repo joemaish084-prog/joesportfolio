@@ -14,13 +14,25 @@ describe("Hub section navigation", () => {
     }
   });
   it("preserves existing full editors and separate CRM memberships", () => {
-    expect(canOpenHubPath({ ...editor, sections: null }, false, false, "/hub")).toBe(true);
-    expect(canOpenHubPath({ ...editor, sections: null }, false, false, "/hub/finance")).toBe(true);
+    expect(canOpenHubPath({ ...editor, sections: null }, false, false, "/hub/tasks")).toBe(true);
     expect(canOpenHubPath(editor, false, true, "/hub/crm/leads")).toBe(true);
     expect(canOpenHubPath(null, false, true, "/hub/tasks")).toBe(false);
   });
+  it("keeps the business overview and finance admin-only", () => {
+    const fullEditor = { ...editor, sections: null };
+    for (const route of ["/hub", "/hub/finance", "/hub/finance/invoices/id"]) {
+      expect(canOpenHubPath(fullEditor, false, false, route)).toBe(false);
+      expect(canOpenHubPath({ ...editor, role: "contributor" }, false, false, route)).toBe(false);
+      expect(canOpenHubPath(editor, true, false, route)).toBe(true);
+    }
+  });
+  it("opens My Day for any Hub profile but not for no profile", () => {
+    expect(canOpenHubPath(editor, false, false, "/hub/my-day")).toBe(true);
+    expect(canOpenHubPath({ ...editor, sections: null }, false, false, "/hub/my-day")).toBe(true);
+    expect(canOpenHubPath({ ...editor, role: "contributor" }, false, false, "/hub/my-day")).toBe(true);
+    expect(canOpenHubPath(null, false, false, "/hub/my-day")).toBe(false);
+  });
   it("keeps contributors on assigned tasks and admins fully authorized", () => {
-    expect(hasHubSection({ ...editor, role: "contributor", sections: ["finance"] }, "finance")).toBe(false);
     expect(hasHubSection({ ...editor, role: "contributor", sections: [] }, "tasks")).toBe(true);
     expect(canOpenHubPath(editor, true, false, "/hub/finance")).toBe(true);
     expect(canOpenHubPath({ ...editor, sections: [] }, false, false, "/hub/tasks")).toBe(false);

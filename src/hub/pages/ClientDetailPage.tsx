@@ -282,12 +282,11 @@ function OverviewTab({ client }: { client: Client }) {
 }
 
 export default function ClientDetailPage() {
-  const { status, profile, canAccess } = useHubAuth();
+  const { status, canAccess } = useHubAuth();
   const tabs = TABS.filter(tab => {
-    if (tab.value === "portal") return status === "admin";
-    if (tab.value === "dashboard") return status === "admin" || profile?.sections == null;
+    if (tab.value === "portal" || tab.value === "finance" || tab.value === "dashboard") return status === "admin";
     if (tab.value === "progress" || tab.value === "worklog") return canAccess("reports");
-    if (tab.value === "finance" || tab.value === "documents" || tab.value === "onboarding") return canAccess(tab.value);
+    if (tab.value === "documents" || tab.value === "onboarding") return canAccess(tab.value);
     return true;
   });
   const { id } = useParams();

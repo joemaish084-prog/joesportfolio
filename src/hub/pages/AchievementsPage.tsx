@@ -24,17 +24,27 @@ const METRICS: Metric[] = [
 ];
 
 function MilestoneCard({ metric, total }: { metric: Metric; total: number }) {
+  const { canOpen } = useHubAuth();
   const { label, to, icon: Icon, targets } = metric;
   const nextTarget = targets.find((target) => target > total);
+  const heading = (
+    <>
+      <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+      <h3 className="flex-1 text-sm font-semibold">
+        {label}
+      </h3>
+    </>
+  );
   return (
     <article className="hub-card flex min-w-0 flex-col p-4 md:p-5">
-      <Link to={to} className="group flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-        <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-        <h3 className="flex-1 text-sm font-semibold">
-          {label}
-        </h3>
-        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-foreground" aria-hidden="true" />
-      </Link>
+      {canOpen(to) ? (
+        <Link to={to} className="group flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          {heading}
+          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-foreground" aria-hidden="true" />
+        </Link>
+      ) : (
+        <div className="flex items-center gap-2.5">{heading}</div>
+      )}
       <p className="hub-tabular my-4 text-3xl font-bold tracking-tight">{total.toLocaleString()}</p>
       <div className="mt-auto">
         <ul className="flex flex-wrap gap-1.5" aria-label={`${label} milestones`}>

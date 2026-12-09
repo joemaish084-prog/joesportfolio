@@ -14,8 +14,8 @@ import { ALL_HUB_SECTIONS, HUB_SECTIONS } from "../../lib/sections";
 const NEW_MEMBER: MemberDraft = { email: "", full_name: "", job_title: "", phone: "", role: "contributor", active: true, sections: ["tasks"] };
 const ROLE_DESCRIPTION: Record<HubRole, string> = {
   contributor: "Can update status, check off steps and view achievements for their assigned tasks. Use the Assignee field to give them access to a task.",
-  editor: "Can view and update records in the sections you select below.",
-  admin: "Full hub access, including business funds, settings and team management.",
+  editor: "Can view and update records in the sections you select below. Finance is admin-only.",
+  admin: "Full hub access, including Finance, business funds, settings and team management.",
 };
 
 export function TeamSettings() {
@@ -115,7 +115,7 @@ function MemberForm({ member, onDone }: { member: TeamMember | null; onDone: () 
         </div>
         {draft.role === "editor" && <fieldset className="space-y-3 rounded-xl border border-border p-4" disabled={save.isPending}>
           <legend className="px-1 text-sm font-medium">Allowed Hub sections</legend>
-          <p className="text-xs text-muted-foreground">Choose the areas this person can open and work in. Related forms can show client names for linking work. Clients access includes contact details and agreed fees.</p>
+          <p className="text-xs text-muted-foreground">Choose the areas this person can open and work in. Related forms can show client names for linking work. Clients access includes contact details and agreed fees. Finance is admin-only and cannot be allocated.</p>
           <div className="grid gap-3 sm:grid-cols-2">
             {HUB_SECTIONS.map(section => <div key={section.id} className="flex items-center gap-2">
               <Checkbox id={`member-section-${section.id}`} checked={draft.sections == null || draft.sections.includes(section.id)} onCheckedChange={checked => {

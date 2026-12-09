@@ -8,7 +8,7 @@ import type { CrmAccess } from "../crm/lib/types";
 import { markActive } from "./useIdleSignOut";
 import { readHubProfile, type HubProfile } from "../lib/team";
 import type { HubStatus } from "./access";
-import { ALL_HUB_SECTIONS, canOpenHubPath, hasHubSection, type HubSection } from "../lib/sections";
+import { canOpenHubPath, hasHubSection, type HubSection } from "../lib/sections";
 
 export type SignOutReason = "idle" | "denied" | "manual";
 
@@ -197,8 +197,8 @@ export function HubAuthProvider({ children }: { children: ReactNode }) {
   const canAccess = useCallback((section: HubSection) => isAdmin === true || hasHubSection(profile, section), [isAdmin, profile]);
   const canOpen = useCallback((path: string) => canOpenHubPath(profile, isAdmin === true, !!crm, path), [profile, isAdmin, crm]);
   const home = status === "crm" ? "/hub/crm"
-    : canOpen("/hub") ? "/hub"
-    : ALL_HUB_SECTIONS.find(canAccess) ? `/hub/${ALL_HUB_SECTIONS.find(canAccess)}`
+    : isAdmin === true ? "/hub"
+    : profile ? "/hub/my-day"
     : crm ? "/hub/crm" : "/hub/settings";
   const value = useMemo(
     () => ({ status, session, profile, displayName, canAccess, canOpen, home, refreshProfile, crm, reason, signIn, verifyMfa, signOut }),

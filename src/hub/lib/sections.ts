@@ -7,7 +7,6 @@ export const HUB_SECTIONS = [
   { id: "pipeline", label: "Pipeline" },
   { id: "documents", label: "Documents" },
   { id: "reports", label: "Reports & work log" },
-  { id: "finance", label: "Finance" },
   { id: "calendar", label: "Calendar" },
   { id: "achievements", label: "Achievements" },
 ] as const;
@@ -26,7 +25,8 @@ export function canOpenHubPath(profile: HubProfile | null, admin: boolean, crm: 
   const route = path.split("?")[0].replace(/\/$/, "");
   if (route === "/hub/settings") return !!profile && !path.includes("tab=cleanup");
   if (route === "/hub/crm" || route.startsWith("/hub/crm/")) return crm;
-  if (route === "/hub") return profile?.role === "editor" && profile.sections == null;
+  if (route === "/hub/my-day") return !!profile;
+  if (route === "/hub") return false;
   const section = route.split("/")[2];
   return ALL_HUB_SECTIONS.includes(section as HubSection) && hasHubSection(profile, section as HubSection);
 }
