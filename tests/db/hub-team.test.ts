@@ -167,6 +167,7 @@ describe("shared hub permissions", () => {
   });
 
   it("rolls back team permissions while preserving original admins and operational records", async () => {
+    await db.pg.exec(migration("20261209010000_hub_finance_documents_admin_only.rollback.sql"));
     await db.pg.exec(migration("20261208010000_hub_achievement_targets.rollback.sql"));
     await db.pg.exec(migration("20261208000000_hub_achievements.rollback.sql"));
     await db.pg.exec(migration("20261202010000_hub_section_access.rollback.sql"));
