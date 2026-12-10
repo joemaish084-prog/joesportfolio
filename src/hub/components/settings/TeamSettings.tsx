@@ -60,7 +60,7 @@ export function TeamSettings() {
 function MemberForm({ member, onDone }: { member: TeamMember | null; onDone: () => void }) {
   const { session, refreshProfile } = useHubAuth();
   const save = useSaveMember();
-  const [draft, setDraft] = useState<MemberDraft>(member ?? NEW_MEMBER);
+  const [draft, setDraft] = useState<MemberDraft>(member ? { ...member, sections: member.sections?.filter(id => ALL_HUB_SECTIONS.some(section => section === id)) ?? null } : NEW_MEMBER);
   const [accountMode, setAccountMode] = useState<"create" | "link">("create");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);

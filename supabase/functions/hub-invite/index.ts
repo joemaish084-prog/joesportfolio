@@ -33,7 +33,7 @@ serve(async (req) => {
     const mode = body?.mode ?? "invite";
     const password = body?.password;
     const sections = body?.sections;
-    const allowedSections = ["tasks", "clients", "onboarding", "pipeline", "documents", "reports", "finance", "calendar", "achievements"];
+    const allowedSections = ["tasks", "clients", "onboarding", "pipeline", "documents", "reports", "calendar", "achievements"];
     if (sections != null && (!Array.isArray(sections) || !sections.every(section => allowedSections.includes(section)))) {
       return json({ error: "Invalid Hub sections" }, 400);
     }

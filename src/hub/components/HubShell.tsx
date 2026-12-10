@@ -235,7 +235,7 @@ const DOCK_SLOT = 48;
 const DOCK_FIXED = 18 + 48 + 3 * 17 + 2 * DOCK_SLOT + 20;
 const DOCK_NAV = [...WORK_NAV, ...RECORDS_NAV];
 // What stays in the dock longest when space runs out (first = last to fold into More).
-const DOCK_PRIORITY = ["/hub/my-day", "/hub","/hub/tasks", "/hub/crm", "/hub/achievements", "/hub/clients", "/hub/finance", "/hub/funds", "/hub/pipeline", "/hub/onboarding", "/hub/website", "/hub/documents", "/hub/reports"];
+const DOCK_PRIORITY = ["/hub/my-day", "/hub", "/hub/tasks", "/hub/crm", "/hub/achievements", "/hub/clients", "/hub/finance", "/hub/funds", "/hub/pipeline", "/hub/onboarding", "/hub/website", "/hub/documents", "/hub/reports"];
 
 /**
  * Which sections fit in the dock at the current window height (browser zoom
