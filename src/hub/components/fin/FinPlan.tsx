@@ -8,7 +8,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { Money } from "../privacy";
+import { Money, PrivateBlur } from "../privacy";
 import { EmptyState, Pill } from "../ui";
 import { VIEW_LABEL, type View } from "../../lib/finCentre";
 import {
@@ -17,6 +17,7 @@ import {
 } from "../../lib/finPlan";
 import { useFinPlanAction, type FinData, type FinPlanData } from "../../lib/finQueries";
 import { fromMinor } from "../../lib/money";
+import { usePrivacy } from "../../lib/privacy";
 import { BudgetDialog, GoalDialog, type GoalTemplate } from "./FinPlanDialogs";
 
 const GOAL_ICON: Record<GoalKind, LucideIcon> = { emergency: ShieldCheck, savings: PiggyBank, investment: TrendingUp, purchase: ShoppingBag };
@@ -31,11 +32,13 @@ const tidy = (cents: number) => {
 function Bar({ pct, tone, label }: { pct: number; tone: "ok" | "warn" | "over" | "done"; label: string }) {
   const width = Math.max(0, Math.min(1, pct)) * 100;
   return (
-    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(width)} className="h-2.5 overflow-hidden rounded-full bg-secondary">
-      <div className={cn("h-full rounded-full transition-[width] duration-500",
-        tone === "over" ? "bg-warning" : tone === "warn" ? "bg-amber-500" : tone === "done" ? "bg-emerald-600 dark:bg-emerald-500" : "bg-primary")}
-        style={{ width: `${width}%` }} />
-    </div>
+    <PrivateBlur quiet>
+      <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(width)} className="h-2 overflow-hidden rounded-full bg-secondary">
+        <div className={cn("h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none",
+          tone === "over" ? "bg-warning" : tone === "warn" ? "bg-amber-600 dark:bg-amber-400" : tone === "done" ? "bg-emerald-700 dark:bg-emerald-400" : "bg-on-tint")}
+          style={{ width: `${width}%` }} />
+      </div>
+    </PrivateBlur>
   );
 }
 
@@ -107,67 +110,66 @@ export function FinPlan({ data, plan, view, onAddToGoal }: {
   const needsEmergency = avgSpend > 0 && !plan.goals.some(g => g.kind === "emergency" && !g.archived_at);
 
   return (
-    <div className="space-y-6">
+    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       {/* ------------------------------------------------------------ budgets */}
-      <section className="hub-card p-5 sm:p-6" aria-labelledby="fp-budgets">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 id="fp-budgets" className="font-semibold">Budgets</h2>
-            <p className="mt-1 text-xs text-muted-foreground">Monthly limits on what you spend. Counts {VIEW_LABEL[view].toLowerCase()} spending; transfers never count.</p>
+      <section className="hub-card min-w-0 !shadow-none p-4 sm:p-6" aria-labelledby="fp-budgets">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 id="fp-budgets" className="text-xl font-semibold tracking-tight">Monthly budgets</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{view === "all" ? "All spending" : `${VIEW_LABEL[view]} spending`}, excluding internal transfers.</p>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="flex items-center rounded-full bg-secondary p-0.5">
-              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" aria-label="Previous month" onClick={() => setMonth(format(addMonths(monthDate, -1), "yyyy-MM"))}><ChevronLeft className="h-4 w-4" /></Button>
-              <span className="min-w-28 text-center text-sm font-medium">{format(monthDate, "MMMM yyyy")}</span>
-              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" aria-label="Next month" disabled={month >= thisMonth} onClick={() => setMonth(format(addMonths(monthDate, 1), "yyyy-MM"))}><ChevronRight className="h-4 w-4" /></Button>
-            </div>
-            <Button className="rounded-full" onClick={() => setBudgetDialog({})}><Plus className="mr-1.5 h-4 w-4" />Set a budget</Button>
-          </div>
+          {!!progress.rows.length && <Button className="fin-primary rounded-xl" onClick={() => setBudgetDialog({})}><Plus />Set a budget</Button>}
+        </div>
+        <div className="mt-4 inline-flex max-w-full items-center rounded-xl border border-border">
+          <Button variant="ghost" size="icon" className="size-9 shrink-0 rounded-l-xl rounded-r-none" aria-label="Previous month" onClick={() => setMonth(format(addMonths(monthDate, -1), "yyyy-MM"))}><ChevronLeft /></Button>
+          <span className="hub-tabular px-2 text-center text-sm font-medium" aria-live="polite">{format(monthDate, "MMMM yyyy")}</span>
+          <Button variant="ghost" size="icon" className="size-9 shrink-0 rounded-l-none rounded-r-xl" aria-label="Next month" disabled={month >= thisMonth} onClick={() => setMonth(format(addMonths(monthDate, 1), "yyyy-MM"))}><ChevronRight /></Button>
         </div>
 
         {!progress.rows.length ? (
-          <div className="mt-5">
+          <div className="mt-4 rounded-xl border border-dashed border-border">
             <EmptyState icon={Target} title="No budgets yet"
-              description="Pick the categories that eat your money, like food, transport and entertainment, and give each a monthly limit. You'll see how much is left as the month goes."
+              description="Give a spending category a monthly limit to see how much you have left."
               action={<div className="flex flex-wrap justify-center gap-2">
-                <Button className="rounded-full" onClick={() => setBudgetDialog({})}><Plus className="mr-1.5 h-4 w-4" />Set a budget</Button>
-                {suggestions.length > 0 && <Button variant="secondary" className="rounded-full" onClick={applySuggestions} disabled={action.isPending}>Start from my top {suggestions.length} categories</Button>}
+                <Button className="fin-primary rounded-xl" onClick={() => setBudgetDialog({})}><Plus />Set a budget</Button>
+                {suggestions.length > 0 && <Button variant="secondary" className="h-auto min-h-10 whitespace-normal rounded-xl" onClick={applySuggestions} disabled={action.isPending}>Start from my top {suggestions.length} categories</Button>}
               </div>} />
           </div>
         ) : (
           <>
-            <div className="mt-5 rounded-2xl bg-secondary/60 p-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="text-sm text-muted-foreground">Spent so far</p>
-                <p className="hub-tabular text-lg font-semibold"><Money value={fromMinor(progress.totalSpent)} /><span className="text-sm font-normal text-muted-foreground"> of <Money value={fromMinor(progress.totalLimit)} /></span></p>
-              </div>
-              <div className="mt-2.5"><Bar pct={totalPct} tone={totalPct > 1 ? "over" : "ok"} label="All budgets combined" /></div>
-              <p className="mt-2.5 text-xs text-muted-foreground">
+            <div className="mt-4 rounded-2xl border border-border/80 bg-background/60 p-4">
+              <p className="text-sm font-medium text-muted-foreground">Spent from budgets</p>
+              <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                <Money className="fin-amount text-2xl font-semibold tracking-tight" value={fromMinor(progress.totalSpent)} />
+                <span className="text-sm text-muted-foreground">of <Money className="fin-amount" value={fromMinor(progress.totalLimit)} /></span>
+              </p>
+              <div className="mt-3"><Bar pct={totalPct} tone={totalPct > 1 ? "over" : "ok"} label="All budgets combined" /></div>
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
                 {over > 0 ? <span className="font-medium text-warning">{over} over budget. </span> : null}
-                {warn > 0 ? <span className="font-medium text-amber-600 dark:text-amber-400">{warn} on pace to go over. </span> : null}
+                {warn > 0 ? <span className="font-medium text-amber-800 dark:text-amber-300">{warn} on pace to go over. </span> : null}
                 {over === 0 && warn === 0 ? "Everything is within its limit. " : null}
                 {progress.unbudgeted > 0 ? <>Spending outside any budget: <Money value={fromMinor(progress.unbudgeted)} />.</> : null}
               </p>
             </div>
 
-            <ul className="mt-5 space-y-5">
+            <ul className="mt-3 divide-y divide-border/70">
               {progress.rows.map(r => {
                 const budget = plan.budgets.find(b => b.id === r.budgetId)!;
                 const closed = month < thisMonth;
                 return (
-                  <li key={r.budgetId}>
+                  <li key={r.budgetId} className="py-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="flex flex-wrap items-center gap-2 font-medium">
-                          <span className="truncate">{r.name}</span>
-                          {r.status === "over" && <Pill tone="warning"><span>Over by <Money value={fromMinor(-r.remaining)} /></span></Pill>}
-                          {r.status === "warn" && <span className="inline-flex items-center whitespace-nowrap rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">On pace to go over</span>}
+                          <span className="break-words [overflow-wrap:anywhere]">{r.name}</span>
+                          {r.status === "over" && <Pill tone="warning" className="whitespace-normal"><span>Over by <Money className="fin-amount" value={fromMinor(-r.remaining)} /></span></Pill>}
+                          {r.status === "warn" && <Pill className="whitespace-normal bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200">On pace to go over</Pill>}
                         </p>
-                        <p className="hub-tabular mt-0.5 text-sm text-muted-foreground"><Money value={fromMinor(r.spent)} /> of <Money value={fromMinor(r.limit)} /></p>
+                        <p className="mt-1 text-sm text-muted-foreground"><Money className="fin-amount font-semibold text-foreground" value={fromMinor(r.spent)} /> of <Money className="fin-amount" value={fromMinor(r.limit)} /></p>
                       </div>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="-mr-2 h-8 w-8 shrink-0 rounded-lg" aria-label={`Actions for ${r.name} budget`}><MoreHorizontal className="h-4 w-4" /></Button>
+                          <Button variant="ghost" size="icon" className="-mr-1 size-9 shrink-0 rounded-lg" aria-label={`Actions for ${r.name} budget`}><MoreHorizontal /></Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="rounded-xl">
                           <DropdownMenuItem onSelect={() => setBudgetDialog({ budget })}><Pencil className="mr-2 h-4 w-4" />Change limit</DropdownMenuItem>
@@ -177,8 +179,8 @@ export function FinPlan({ data, plan, view, onAddToGoal }: {
                       </DropdownMenu>
                     </div>
                     <div className="mt-2"><Bar pct={r.pct} tone={r.status} label={`${r.name} budget used`} /></div>
-                    <p className="mt-1.5 text-xs text-muted-foreground">
-                      {r.status === "over" ? "Limit passed." : <><Money value={fromMinor(r.remaining)} /> left</>}
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      {r.status !== "over" && <><Money className="fin-amount" value={fromMinor(r.remaining)} /> left</>}
                       {!closed && r.status === "warn" && <> · at this pace you'll spend about <Money value={fromMinor(r.projected)} /> by month end</>}
                     </p>
                   </li>
@@ -186,9 +188,9 @@ export function FinPlan({ data, plan, view, onAddToGoal }: {
               })}
             </ul>
             {suggestions.length > 0 && (
-              <p className="mt-5 text-xs text-muted-foreground">
+              <p className="border-t border-border/70 pt-3 text-xs text-muted-foreground">
                 You also spend in {suggestions.length} {suggestions.length === 1 ? "category" : "categories"} with no budget.{" "}
-                <button type="button" className="font-medium text-foreground underline underline-offset-2" onClick={() => setBudgetDialog({})}>Add another</button>
+                <button type="button" className="rounded font-medium text-foreground underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => setBudgetDialog({})}>Add another</button>
               </p>
             )}
           </>
@@ -196,33 +198,35 @@ export function FinPlan({ data, plan, view, onAddToGoal }: {
       </section>
 
       {/* ------------------------------------------------------------ goals */}
-      <section className="hub-card p-5 sm:p-6" aria-labelledby="fp-goals">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 id="fp-goals" className="font-semibold">Savings and investment goals</h2>
-            <p className="mt-1 text-xs text-muted-foreground">Each goal follows the real balance of one account. Move money in with a transfer and it fills.</p>
+      <section className="hub-card min-w-0 !shadow-none p-4 sm:p-6" aria-labelledby="fp-goals">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 id="fp-goals" className="text-xl font-semibold tracking-tight">Savings and investment goals</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Progress follows the balance of the linked account.</p>
           </div>
-          <Button className="rounded-full" onClick={() => setGoalDialog({})}><Plus className="mr-1.5 h-4 w-4" />Add a goal</Button>
+          {(liveGoals.length > 0 || needsEmergency) && <Button className="fin-primary rounded-xl" onClick={() => setGoalDialog({})}><Plus />Add a goal</Button>}
         </div>
 
         {needsEmergency && (
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 p-4">
-            <div className="flex min-w-0 items-start gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tint text-on-tint"><ShieldCheck className="h-4 w-4" /></span>
-              <p className="text-sm">
-                <span className="font-medium">Start with an emergency fund.</span>{" "}
-                <span className="text-muted-foreground">You spend about <Money value={fromMinor(avgSpend)} /> a month. Three months of that is <Money value={tidy(avgSpend * 3)} />, six months is <Money value={tidy(avgSpend * 6)} />.</span>
-              </p>
+          <div className="mt-4 flex items-start gap-3 rounded-2xl border border-on-tint/25 bg-tint/65 p-4">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-card text-on-tint"><ShieldCheck className="size-5" aria-hidden /></span>
+            <div className="min-w-0">
+              <h3 className="font-semibold">Build an emergency fund</h3>
+              <p className="mt-1 text-sm text-muted-foreground">You spend about <Money className="fin-amount" value={fromMinor(avgSpend)} /> a month.</p>
+              <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                <div><dt className="text-xs text-muted-foreground">3 months</dt><dd><Money className="fin-amount font-semibold" value={tidy(avgSpend * 3)} /></dd></div>
+                <div><dt className="text-xs text-muted-foreground">6 months</dt><dd><Money className="fin-amount font-semibold" value={tidy(avgSpend * 6)} /></dd></div>
+              </dl>
+              <Button variant="outline" className="mt-3 h-auto min-h-9 whitespace-normal rounded-xl" onClick={() => setGoalDialog({ template: { name: "Emergency fund", kind: "emergency", target: tidy(avgSpend * 3) } })}>Set a 3-month target</Button>
             </div>
-            <Button variant="secondary" className="rounded-full" onClick={() => setGoalDialog({ template: { name: "Emergency fund", kind: "emergency", target: tidy(avgSpend * 3) } })}>Create it</Button>
           </div>
         )}
 
         {!liveGoals.length && !needsEmergency ? (
-          <div className="mt-5"><EmptyState icon={PiggyBank} title="No goals yet" description="Name something you're saving for, pick the account it lives in, and set a target."
-            action={<Button className="rounded-full" onClick={() => setGoalDialog({})}><Plus className="mr-1.5 h-4 w-4" />Add a goal</Button>} /></div>
+          <div className="mt-4 rounded-xl border border-dashed border-border"><EmptyState icon={PiggyBank} title="No goals yet" description="Name something you're saving for, pick the account it lives in, and set a target."
+            action={<Button className="fin-primary rounded-xl" onClick={() => setGoalDialog({})}><Plus />Add a goal</Button>} /></div>
         ) : (
-          <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
             {liveGoals.map(({ goal, p }) => <GoalCard key={goal.id} goal={goal} p={p} account={names.get(goal.account_id) ?? "Account"} shared={sharedAccounts.has(goal.account_id)}
               onAdd={() => onAddToGoal(goal)} onEdit={() => setGoalDialog({ goal })} onArchive={() => toggleArchive(goal)} onDelete={() => removeGoal(goal)} />)}
           </ul>
@@ -230,11 +234,11 @@ export function FinPlan({ data, plan, view, onAddToGoal }: {
 
         {archivedGoals.length > 0 && (
           <div className="mt-5">
-            <button type="button" className="text-xs font-medium text-muted-foreground underline underline-offset-2" onClick={() => setShowArchived(s => !s)}>
+            <button type="button" aria-expanded={showArchived} className="rounded text-xs font-medium text-muted-foreground underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => setShowArchived(s => !s)}>
               {showArchived ? "Hide" : "Show"} {archivedGoals.length} archived
             </button>
             {showArchived && (
-              <ul className="mt-3 grid gap-4 opacity-70 sm:grid-cols-2">
+              <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
                 {archivedGoals.map(({ goal, p }) => <GoalCard key={goal.id} goal={goal} p={p} account={names.get(goal.account_id) ?? "Account"} shared={false}
                   onAdd={() => onAddToGoal(goal)} onEdit={() => setGoalDialog({ goal })} onArchive={() => toggleArchive(goal)} onDelete={() => removeGoal(goal)} />)}
               </ul>
@@ -253,22 +257,23 @@ export function FinPlan({ data, plan, view, onAddToGoal }: {
 function GoalCard({ goal, p, account, shared, onAdd, onEdit, onArchive, onDelete }: {
   goal: Goal; p: GoalProgress; account: string; shared: boolean; onAdd: () => void; onEdit: () => void; onArchive: () => void; onDelete: () => void;
 }) {
+  const { hidden } = usePrivacy();
   const Icon = GOAL_ICON[goal.kind];
   const eta = p.etaDate ? format(parseISO(p.etaDate), "MMM yyyy") : null;
   const due = goal.target_date ? format(parseISO(goal.target_date), "d MMM yyyy") : null;
   return (
-    <li className="rounded-2xl border border-border/70 p-4 sm:p-5">
+    <li className="flex min-w-0 flex-col rounded-2xl border border-border/80 bg-background/60 p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tint text-on-tint"><Icon className="h-4 w-4" /></span>
           <div className="min-w-0">
-            <p className="truncate font-medium">{goal.name}</p>
-            <p className="truncate text-xs text-muted-foreground">{GOAL_KINDS[goal.kind]} · in {account}</p>
+            <h3 className="break-words font-semibold leading-snug [overflow-wrap:anywhere]">{goal.name}</h3>
+            <p className="mt-1 break-words text-xs text-muted-foreground [overflow-wrap:anywhere]">{GOAL_KINDS[goal.kind]} · {account}</p>
           </div>
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="-mr-2 -mt-1 h-8 w-8 shrink-0 rounded-lg" aria-label={`Actions for ${goal.name}`}><MoreHorizontal className="h-4 w-4" /></Button>
+            <Button variant="ghost" size="icon" className="-mr-1 -mt-1 size-9 shrink-0 rounded-lg" aria-label={`Actions for ${goal.name}`}><MoreHorizontal /></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="rounded-xl">
             <DropdownMenuItem onSelect={onEdit}><Pencil className="mr-2 h-4 w-4" />Edit goal</DropdownMenuItem>
@@ -279,21 +284,23 @@ function GoalCard({ goal, p, account, shared, onAdd, onEdit, onArchive, onDelete
         </DropdownMenu>
       </div>
 
-      <p className="hub-tabular mt-4 flex flex-wrap items-baseline justify-between gap-x-2">
-        <span className="text-xl font-bold tracking-tight"><Money value={fromMinor(p.saved)} /></span>
-        <span className="text-sm text-muted-foreground">of <Money value={fromMinor(p.target)} /> · {Math.round(p.pct * 100)}%</span>
-      </p>
-      <div className="mt-2.5"><Bar pct={p.pct} tone={p.status === "done" ? "done" : p.status === "behind" ? "warn" : "ok"} label={`${goal.name} progress`} /></div>
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+        <p className="flex flex-wrap items-baseline gap-x-2">
+          <Money className="fin-amount text-2xl font-semibold tracking-tight" value={fromMinor(p.saved)} />
+          <span className="text-xs text-muted-foreground">of <Money className="fin-amount" value={fromMinor(p.target)} /></span>
+        </p>
+        {!hidden && <span className="hub-tabular pb-0.5 text-xs font-semibold text-muted-foreground">{Math.round(p.pct * 100)}%</span>}
+      </div>
+      <div className="mt-3"><Bar pct={p.pct} tone={p.status === "done" ? "done" : p.status === "behind" ? "warn" : "ok"} label={`${goal.name} progress`} /></div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        {p.status === "done" && <Pill tone="accent">Goal reached</Pill>}
-        {p.status === "on_track" && <Pill tone="accent">On track</Pill>}
-        {p.status === "behind" && <Pill tone="warning">{goal.target_date ? "Behind" : "Not growing"}</Pill>}
+        {p.status === "done" && <Pill className="bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">Goal reached</Pill>}
+        {p.status === "on_track" && <Pill className="bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">On track</Pill>}
+        {p.status === "behind" && <Pill className="bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200">{goal.target_date ? "Behind" : "Not growing"}</Pill>}
         {p.status === "no_data" && <Pill tone="muted">Not enough history yet</Pill>}
         {due && p.status !== "done" && <span className="text-xs text-muted-foreground">Aim: {due}</span>}
       </div>
-      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-        {p.status === "done" && <>You've saved <Money value={fromMinor(p.saved)} />.</>}
+      {p.status !== "done" && <p className="mt-2 flex-1 text-xs leading-relaxed text-muted-foreground">
         {p.status === "on_track" && p.monthlyRate !== null && <>You're adding about <Money value={fromMinor(p.monthlyRate)} /> a month{eta ? <>, which gets you there around {eta}</> : null}.</>}
         {p.status === "behind" && (
           <>
@@ -306,12 +313,12 @@ function GoalCard({ goal, p, account, shared, onAdd, onEdit, onArchive, onDelete
         {p.status === "no_data" && (p.requiredPerMonth !== null && due
           ? <>To hit {due} you'd need about <Money value={fromMinor(p.requiredPerMonth)} /> a month. A pace appears after two weeks of activity.</>
           : <>A pace appears after two weeks of activity in {account}.</>)}
-      </p>
+      </p>}
 
       {shared && <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">Another goal is saved in {account} too, so each counts the whole balance. Give each goal its own account for an honest picture.</p>}
 
       {p.status !== "done" && !goal.archived_at && (
-        <Button variant="secondary" size="sm" className="mt-4 rounded-full" onClick={onAdd}><ArrowLeftRight className="mr-1.5 h-3.5 w-3.5" />Add money</Button>
+        <Button variant="outline" size="sm" className="mt-4 self-start rounded-xl" onClick={onAdd}><ArrowLeftRight />Add money</Button>
       )}
     </li>
   );

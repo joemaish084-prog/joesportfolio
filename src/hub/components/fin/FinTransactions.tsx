@@ -17,8 +17,9 @@ import { downloadCsv, toCsv } from "../../lib/csv";
 import { POCKETS, filterTransactions, toBase, type Account, type DateRange, type FinTx, type TxKind, type View } from "../../lib/finCentre";
 import { useFinAction, type FinData } from "../../lib/finQueries";
 import { fromMinor, toMinor } from "../../lib/money";
+import { usePrivacy } from "../../lib/privacy";
 
-const selectClass = `${inputClass} border border-input px-3 text-sm`;
+const selectClass = `${inputClass} min-w-0 border border-input bg-card px-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`;
 const PAGE = 100;
 type KindFilter = "all" | "income" | "expense" | "transfer" | "adjustment";
 
@@ -30,6 +31,7 @@ export function FinTransactions({ data, view, range, onAddTx, onTransfer, onEdit
   data: FinData; view: View; range: DateRange; onAddTx: () => void; onTransfer: () => void; onEdit: (t: FinTx) => void;
 }) {
   const { accounts, categories, transactions, transfers } = data;
+  const { hidden } = usePrivacy();
   const action = useFinAction();
   const [q, setQ] = useState("");
   const [account, setAccount] = useState("");
@@ -83,68 +85,86 @@ export function FinTransactions({ data, view, range, onAddTx, onTransfer, onEdit
   }
 
   const filtered = q || account || category || kind !== "all";
+  const clearFilters = () => {
+    setQ("");
+    setAccount("");
+    setKind("all");
+    setCategory("");
+    setLimit(PAGE);
+  };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-[12rem] flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input aria-label="Search transactions" value={q} onChange={e => { setQ(e.target.value); setLimit(PAGE); }} placeholder="Search description or person" className={cn(inputClass, "pl-10")} />
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-xl font-semibold tracking-tight">Activity</h2>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" className="rounded-xl" onClick={onTransfer}><ArrowLeftRight />Transfer</Button>
+          <Button size="sm" className="fin-primary rounded-xl" onClick={onAddTx}><Plus />Add transaction</Button>
         </div>
-        <select aria-label="Type" className={selectClass} value={kind} onChange={e => { setKind(e.target.value as KindFilter); setLimit(PAGE); }}>
-          <option value="all">All types</option><option value="income">Money in</option><option value="expense">Money out</option>
-          <option value="transfer">Transfers</option><option value="adjustment">Adjustments</option>
-        </select>
-        <select aria-label="Account" className={selectClass} value={account} onChange={e => { setAccount(e.target.value); setLimit(PAGE); }}>
-          <option value="">All accounts</option>{accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
-        </select>
-        <select aria-label="Category" className={selectClass} value={category} onChange={e => { setCategory(e.target.value); setLimit(PAGE); }}>
-          <option value="">All categories</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
+      </div>
+      <div className="hub-card !shadow-none p-3 sm:px-4">
+        <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
+          <div className="relative min-w-0">
+            <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input aria-label="Search transactions" value={q} onChange={e => { setQ(e.target.value); setLimit(PAGE); }} placeholder="Search ledger" className={cn(inputClass, "pl-10")} />
+          </div>
+          <select aria-label="Type" className={selectClass} value={kind} onChange={e => { setKind(e.target.value as KindFilter); setLimit(PAGE); }}>
+            <option value="all">All types</option><option value="income">Money in</option><option value="expense">Money out</option>
+            <option value="transfer">Transfers</option><option value="adjustment">Adjustments</option>
+          </select>
+          <select aria-label="Account" className={selectClass} value={account} onChange={e => { setAccount(e.target.value); setLimit(PAGE); }}>
+            <option value="">All accounts</option>{accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+          </select>
+          <select aria-label="Category" className={selectClass} value={category} onChange={e => { setCategory(e.target.value); setLimit(PAGE); }}>
+            <option value="">All categories</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </div>
+        {filtered && <Button variant="ghost" size="sm" className="mt-2 rounded-lg" onClick={clearFilters}>Clear filters</Button>}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground" aria-live="polite">
-          {rows.length} {rows.length === 1 ? "transaction" : "transactions"} · in <Money value={fromMinor(totals.inn)} className="font-medium text-foreground" /> · out <Money value={fromMinor(totals.out)} className="font-medium text-foreground" />
-        </p>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="rounded-full" onClick={exportCsv} disabled={!rows.length}><Download className="mr-2 h-4 w-4" />Export CSV</Button>
-          <Button variant="outline" size="sm" className="rounded-full" onClick={onTransfer}><ArrowLeftRight className="mr-2 h-4 w-4" />Transfer</Button>
-          <Button size="sm" className="rounded-full" onClick={onAddTx}><Plus className="mr-2 h-4 w-4" />Add</Button>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1 py-1 text-xs text-muted-foreground" aria-live="polite">
+          <span className="font-semibold text-foreground">{rows.length} {rows.length === 1 ? "transaction" : "transactions"}</span>
+          <span>In <Money value={fromMinor(totals.inn)} className="fin-amount font-medium text-foreground" /></span>
+          <span>Out <Money value={fromMinor(totals.out)} className="fin-amount font-medium text-foreground" /></span>
         </div>
+        <Button variant="ghost" size="sm" className="rounded-lg" onClick={exportCsv} disabled={!rows.length}><Download />Export CSV</Button>
       </div>
 
       {rows.length === 0 ? (
         <div className="hub-card"><EmptyState icon={Receipt} title={filtered ? "Nothing matches those filters" : "No transactions in this period"}
           description={filtered ? "Clear a filter or widen the dates." : "Add what came in and went out, or widen the dates at the top."} /></div>
       ) : (
-        <ul className="hub-card divide-y divide-border/60 overflow-hidden">
+        <ul className="hub-card divide-y divide-border/65 !shadow-none">
           {rows.slice(0, limit).map(t => {
             const a = byAccount.get(t.account_id) as Account | undefined;
             const isTransfer = !!t.transfer_id;
             const locked = isTransfer || t.kind === "adjustment";
             const tr = t.transfer_id ? transferById.get(t.transfer_id) : undefined;
             return (
-              <li key={t.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
-                <div className="w-12 shrink-0 text-center text-[11px] uppercase leading-tight text-muted-foreground">
-                  {format(parseISO(t.occurred_on), "MMM")}<span className="block text-lg font-semibold normal-case text-foreground">{format(parseISO(t.occurred_on), "d")}</span>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{t.description}</p>
-                  <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                    <span>{a?.name ?? "Account"}</span>
-                    {t.category_id && <Pill tone="muted">{catName.get(t.category_id) ?? "Other"}</Pill>}
-                    {isTransfer && <Pill tone="neutral">{t.kind === "transfer_fee" ? "Transfer fee" : tr?.purpose === "owner_drawing" ? "Owner drawing" : "Transfer"}</Pill>}
-                    {t.kind === "adjustment" && <Pill tone="warning">Adjustment</Pill>}
-                    {t.counterparty && <span className="truncate">· {t.counterparty}</span>}
+              <li key={t.id} className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)_2.25rem] items-start gap-x-2 px-3 py-3 sm:grid-cols-[4rem_minmax(0,1fr)_auto_2.5rem] sm:items-center sm:gap-x-4 sm:px-4">
+                <time dateTime={t.occurred_on} className="hub-tabular hidden text-xs font-medium text-muted-foreground sm:block">{format(parseISO(t.occurred_on), "d MMM")}</time>
+                <div className="min-w-0">
+                  <p className="break-words text-sm font-semibold leading-snug [overflow-wrap:anywhere]">{t.description}</p>
+                  <p className="mt-1 break-words text-xs text-muted-foreground [overflow-wrap:anywhere]">
+                    <time dateTime={t.occurred_on} className="hub-tabular sm:hidden">{format(parseISO(t.occurred_on), "d MMM")} · </time>
+                    {a?.name ?? "Account"}
+                    {t.category_id && <> · {catName.get(t.category_id) ?? "Other"}</>}
+                    {t.counterparty && <> · {t.counterparty}</>}
                   </p>
+                  {(isTransfer || t.kind === "adjustment") && <div className="mt-1.5 flex flex-wrap gap-1">
+                    {isTransfer && <Pill className="gap-1 bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200"><ArrowLeftRight className="size-3" aria-hidden />
+                      {t.kind === "transfer_fee" ? "Transfer fee" : tr?.purpose === "owner_drawing" ? "Owner drawing" : "Transfer"}
+                    </Pill>}
+                    {t.kind === "adjustment" && <Pill className="gap-1 bg-amber-100 text-amber-950 dark:bg-amber-950 dark:text-amber-200"><Lock className="size-3" aria-hidden />Adjustment<span className="sr-only"> (permanent)</span></Pill>}
+                  </div>}
                 </div>
-                <p className={cn("hub-tabular shrink-0 text-sm font-semibold", t.amount > 0 && t.kind === "income" && "text-emerald-700 dark:text-emerald-400", isTransfer && "text-muted-foreground")}>
-                  {t.amount > 0 ? "+" : ""}{a && a.currency !== "KES" ? <NativeMoney value={t.amount} currency={a.currency} cents /> : <Money value={t.amount} />}
+                <p className={cn("hub-tabular max-w-[44vw] pt-0.5 text-right text-sm font-semibold sm:max-w-none sm:pt-0", t.amount > 0 && t.kind === "income" && "text-emerald-800 dark:text-emerald-300", isTransfer && "text-muted-foreground")}>
+                  {!hidden && t.amount > 0 ? "+" : ""}{a && a.currency !== "KES" ? <NativeMoney className="fin-amount" value={t.amount} currency={a.currency} cents /> : <Money className="fin-amount" value={t.amount} />}
                 </p>
-                {t.kind === "adjustment" ? <span className="flex h-8 w-8 items-center justify-center text-muted-foreground" title="Adjustments are permanent" aria-label="Permanent adjustment"><Lock className="h-3.5 w-3.5" /></span> : (
+                {t.kind !== "adjustment" && (
                   <DropdownMenu>
-                    <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" aria-label={`Actions for ${t.description}`}><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
+                    <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="-my-1 size-9 justify-self-end rounded-lg" aria-label={`Actions for ${t.description}`}><MoreHorizontal /></Button></DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="rounded-xl">
                       {!locked && <DropdownMenuItem onSelect={() => onEdit(t)}><Pencil className="mr-2 h-4 w-4" />Edit</DropdownMenuItem>}
                       <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setConfirm({ tx: t })}>
@@ -161,7 +181,7 @@ export function FinTransactions({ data, view, range, onAddTx, onTransfer, onEdit
       {rows.length > limit && <div className="text-center"><Button variant="ghost" className="rounded-full" onClick={() => setLimit(l => l + PAGE)}>Show {Math.min(PAGE, rows.length - limit)} more</Button></div>}
 
       <AlertDialog open={!!confirm} onOpenChange={o => !o && setConfirm(null)}>
-        <AlertDialogContent className="rounded-3xl">
+        <AlertDialogContent className="fin-contrast rounded-3xl">
           <AlertDialogHeader>
             <AlertDialogTitle>{confirm?.tx.transfer_id ? "Delete this whole transfer?" : "Delete this transaction?"}</AlertDialogTitle>
             <AlertDialogDescription>

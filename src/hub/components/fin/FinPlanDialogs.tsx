@@ -3,12 +3,12 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Field, FormDialog, inputClass } from "../form";
 import { DatePicker } from "../pickers";
+import { Money } from "../privacy";
 import { AmountInput } from "./FinDialogs";
 import { ACCOUNT_KINDS, type Account, type FinCategory } from "../../lib/finCentre";
 import { GOAL_KINDS, type Budget, type Goal, type GoalKind } from "../../lib/finPlan";
 import { useFinPlanAction } from "../../lib/finQueries";
-import { formatMoney, fromMinor, parseMoney } from "../../lib/money";
-import { usePrivacy } from "../../lib/privacy";
+import { fromMinor, parseMoney } from "../../lib/money";
 
 const selectClass = `${inputClass} w-full border border-input px-3 text-sm`;
 
@@ -28,7 +28,6 @@ export function BudgetDialog({ open, onOpenChange, budget, categories, budgetedI
   averages: Map<string, number>; defaultCategoryId?: string;
 }) {
   const save = useFinPlanAction();
-  const { hidden } = usePrivacy();
   const options = categories.filter(c => c.kind === "expense" && !c.archived_at && (!budgetedIds.has(c.id) || c.id === budget?.category_id));
   const [category, setCategory] = useState("");
   const [amount, setAmount] = useState("");
@@ -72,8 +71,9 @@ export function BudgetDialog({ open, onOpenChange, budget, categories, budgetedI
         </select>
       </Field>
       <Field label="Monthly limit" htmlFor="fb-amt"
-        hint={average ? (hidden ? "Based on your last three months of spending." : `You've averaged ${formatMoney(fromMinor(average), "KES")} a month here over the last three months.`) : "No spending history in this category yet."}>
+        hint={average ? undefined : "No spending history in this category yet."}>
         <AmountInput id="fb-amt" value={amount} onChange={setAmount} placeholder="15,000" />
+        {average ? <p className="text-xs text-muted-foreground">You've averaged <Money value={fromMinor(average)} /> a month here over the last three months.</p> : null}
       </Field>
     </FormDialog>
   );

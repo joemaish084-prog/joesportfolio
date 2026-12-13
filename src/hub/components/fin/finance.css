@@ -1,0 +1,67 @@
+.fin-contrast {
+  --ring: var(--hub-on-tint);
+}
+
+html.hub-active:not(.hub-dark) .fin-contrast {
+  --hub-warning: 3 80% 39%;
+  --destructive: var(--hub-warning);
+}
+
+.fin-primary {
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+  box-shadow: none;
+}
+
+.fin-hero {
+  --ring: 25 100% 74%;
+  background: radial-gradient(ellipse at 100% 0%, #3c291f 0%, transparent 58%), #201d1a;
+  color: #f4efe6;
+}
+
+.fin-hero-action {
+  background: linear-gradient(120deg, #ffd0a3, #ffae71);
+  color: #291609;
+  box-shadow: none;
+}
+
+.hub-tabular.fin-amount {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.fin-chart {
+  --fin-flow-in: #af4b21;
+  --fin-flow-out: #4c6f94;
+  --fin-savings: #537252;
+  --fin-chart-grid: hsl(var(--foreground) / 0.15);
+  --fin-spend-low: #f5d7bc;
+  --fin-spend-medium: #e8ad83;
+  --fin-spend-high: #c7784d;
+  --fin-spend-peak: #9d3e1a;
+}
+
+html.hub-dark .fin-chart {
+  --fin-flow-in: #f39d64;
+  --fin-flow-out: #86a9d0;
+  --fin-savings: #a4bd92;
+  --fin-spend-low: #4e2d20;
+  --fin-spend-medium: #795037;
+  --fin-spend-high: #b56d44;
+  --fin-spend-peak: #f39d64;
+}
+
+.fin-category-chart {
+  container-type: inline-size;
+}
+
+@container (min-width: 26rem) {
+  .fin-category-layout {
+    grid-template-columns: 11rem minmax(0, 1fr);
+  }
+}
+
+.fin-tabs-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border)) transparent;
+}

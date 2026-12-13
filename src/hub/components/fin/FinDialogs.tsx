@@ -7,12 +7,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { Field, FormDialog, inputClass } from "../form";
 import { DatePicker } from "../pickers";
+import { NativeMoney } from "./FinMoney";
 import {
   ACCOUNT_KINDS, ACCOUNT_KIND_IDS, POCKETS, TRANSFER_PURPOSES, balances, todayIso,
   type Account, type AccountKind, type FinCategory, type FinTx, type Pocket, type TransferPurpose,
 } from "../../lib/finCentre";
 import { useFinAction } from "../../lib/finQueries";
-import { formatMoney, fromMinor, parseMoney, parseSignedMoney, toMinor } from "../../lib/money";
+import { fromMinor, parseMoney, parseSignedMoney, toMinor } from "../../lib/money";
+import { usePrivacy } from "../../lib/privacy";
 
 const selectClass = `${inputClass} w-full border border-input px-3 text-sm`;
 const today = () => format(new Date(), "yyyy-MM-dd");
@@ -21,10 +23,11 @@ const today = () => format(new Date(), "yyyy-MM-dd");
 export function AmountInput({ id, value, onChange, currency = "KES", placeholder = "0" }: {
   id?: string; value: string; onChange: (v: string) => void; currency?: string; placeholder?: string;
 }) {
+  const { hidden } = usePrivacy();
   return (
     <div className="relative">
       <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">{currency}</span>
-      <Input id={id} inputMode="decimal" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
+      <Input id={id} type={hidden ? "password" : "text"} autoComplete="off" inputMode="decimal" value={value} onChange={e => onChange(e.target.value)} placeholder={hidden ? "" : placeholder}
         className={cn(inputClass, "hub-tabular", currency.length > 3 ? "pl-16" : "pl-12")} />
     </div>
   );
@@ -327,15 +330,15 @@ export function ReconcileDialog({ open, onOpenChange, account, transactions }: {
         <Field label="Balance on" htmlFor="rc-date"><DatePicker id="rc-date" value={f.date} onChange={d => setF({ ...f, date: d ?? todayIso() })} clearable={false} /></Field>
         <Field label="Statement balance" htmlFor="rc-bal"><AmountInput id="rc-bal" value={f.statement} onChange={statement => setF({ ...f, statement })} currency={cur} /></Field>
       </div>
-      <dl className="grid grid-cols-2 gap-3 rounded-2xl bg-secondary/60 p-4 text-sm">
-        <div><dt className="text-xs text-muted-foreground">Your books say</dt><dd className="hub-tabular mt-1 font-medium">{formatMoney(book, cur, { cents: true })}</dd></div>
+      <dl className="fin-contrast grid grid-cols-2 gap-3 rounded-2xl bg-secondary/60 p-4 text-sm">
+        <div><dt className="text-xs text-muted-foreground">Your books say</dt><dd className="mt-1 font-medium"><NativeMoney className="fin-amount" value={book} currency={cur} cents /></dd></div>
         <div><dt className="text-xs text-muted-foreground">Difference</dt>
-          <dd className={cn("hub-tabular mt-1 font-medium", diff !== null && diff !== 0 && "text-warning")}>{diff === null ? "—" : diff === 0 ? "Matches" : formatMoney(diff, cur, { cents: true })}</dd></div>
+          <dd className={cn("mt-1 font-medium", diff !== null && diff !== 0 && "text-warning")}>{diff === null ? "—" : diff === 0 ? "Matches" : <NativeMoney className="fin-amount" value={diff} currency={cur} cents />}</dd></div>
       </dl>
       {diff !== null && diff !== 0 && (
         <label className="flex items-start gap-3 rounded-xl border border-border p-3 text-sm">
           <input type="checkbox" className="mt-1" checked={f.post} onChange={e => setF({ ...f, post: e.target.checked })} />
-          <span>Post an adjustment of <strong className="hub-tabular">{formatMoney(diff, cur, { cents: true })}</strong> so the books match.
+          <span>Post an adjustment of <NativeMoney className="fin-amount font-semibold" value={diff} currency={cur} cents /> so the books match.
             <span className="mt-0.5 block text-xs text-muted-foreground">Look for a missing transaction first. Adjustments are permanent and appear in the audit history.</span></span>
         </label>
       )}

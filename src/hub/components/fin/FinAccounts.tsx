@@ -3,7 +3,7 @@ import { format, parseISO } from "date-fns";
 import { toast } from "sonner";
 import {
   ArchiveRestore, ArrowLeftRight, Banknote, Briefcase, CreditCard, Landmark, LineChart, MoreHorizontal, Pencil, PiggyBank,
-  Plus, Scale, Smartphone, Users, Wallet, Archive, type LucideIcon,
+  Plus, Scale, Smartphone, Users, Wallet, Archive, ArrowUpRight, type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -16,7 +16,7 @@ import {
   ACCOUNT_KINDS, POCKETS, balanceHistory, balances, toBase, todayIso, type Account, type AccountKind, type FinTx,
 } from "../../lib/finCentre";
 import { useFinAction, useReconciliations, type FinData } from "../../lib/finQueries";
-import { formatMoney, fromMinor } from "../../lib/money";
+import { fromMinor } from "../../lib/money";
 
 const BalanceChart = lazy(() => import("./FinCharts").then(m => ({ default: m.BalanceChart })));
 
@@ -50,7 +50,7 @@ export function FinAccounts({ data, onAdd, onEdit, onReconcile, onTransfer, onAd
 
   function archive(a: Account, archivedFlag: boolean) {
     const b = fromMinor(bal.get(a.id) ?? 0);
-    if (archivedFlag && b !== 0 && !window.confirm(`${a.name} still holds ${formatMoney(b, a.currency)}. Archive it anyway? It stays in your history, but stops counting towards your totals.`)) return;
+    if (archivedFlag && b !== 0 && !window.confirm(`${a.name} still has a balance. Archive it anyway? It stays in your history, but stops counting towards your totals.`)) return;
     action.mutate({ kind: "archive", id: a.id, archived: archivedFlag }, {
       onSuccess: () => toast.success(archivedFlag ? "Account archived" : "Account restored"),
       onError: e => toast.error(e.message),
@@ -58,8 +58,8 @@ export function FinAccounts({ data, onAdd, onEdit, onReconcile, onTransfer, onAd
   }
 
   if (!live.length && !archived.length) {
-    return <EmptyState icon={Wallet} title="No accounts yet" description="Add your bank, M-Pesa, savings and investments so every shilling has a home."
-      action={<Button className="rounded-full" onClick={onAdd}><Plus className="mr-2 h-4 w-4" />Add account</Button>} />;
+    return <div className="hub-card !shadow-none"><EmptyState icon={Wallet} title="No accounts yet" description="Add a bank, M-Pesa, savings or investment account."
+      action={<Button className="fin-primary rounded-xl" onClick={onAdd}><Plus />Add account</Button>} /></div>;
   }
 
   const card = (a: Account) => {
@@ -68,23 +68,31 @@ export function FinAccounts({ data, onAdd, onEdit, onReconcile, onTransfer, onAd
     const native = fromMinor(bal.get(a.id) ?? 0);
     const kesValue = fromMinor(toBase(bal.get(a.id) ?? 0, a));
     return (
-      <li key={a.id} className={cn("hub-card hub-card-interactive relative", a.archived_at && "opacity-70")}>
-        <button type="button" onClick={() => setOpen(a)} className="block w-full rounded-[inherit] p-4 text-left sm:p-5" aria-label={`Open ${a.name}`}>
-          <div className="flex items-start justify-between gap-3 pr-8">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-tint text-on-tint"><Icon className="h-4 w-4" /></span>
-            <Pill tone="outline">{POCKETS[a.pocket]}</Pill>
+      <li key={a.id} className="hub-card hub-card-interactive relative min-w-0">
+        <button type="button" onClick={() => setOpen(a)} className="group flex h-full w-full flex-col rounded-[inherit] p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-5"
+          aria-label={`Open ${a.name}`} aria-describedby={`fin-account-kind-${a.id} fin-account-balance-${a.id}`}>
+          <div className="flex w-full items-start gap-3 pr-9">
+            <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", k.liability ? "bg-secondary text-muted-foreground" : "bg-tint text-on-tint")}><Icon className="size-5" aria-hidden /></span>
+            <div className="min-w-0">
+              <p className="break-words font-semibold leading-snug [overflow-wrap:anywhere]">{a.name}</p>
+              <p id={`fin-account-kind-${a.id}`} className="mt-0.5 break-words text-xs text-muted-foreground [overflow-wrap:anywhere]">{[a.institution, k.label].filter(Boolean).join(" · ")}</p>
+            </div>
           </div>
-          <p className="mt-3 truncate font-medium">{a.name}</p>
-          <p className="truncate text-xs text-muted-foreground">{[a.institution, k.label].filter(Boolean).join(" · ")}</p>
-          <p className={cn("hub-tabular mt-3 text-xl font-bold tracking-tight", native < 0 && !k.liability && "text-warning")}>
-            {k.liability ? <><span className="mr-1.5 text-xs font-medium text-muted-foreground">Owed</span><NativeMoney value={-native} currency={a.currency} /></> : <NativeMoney value={native} currency={a.currency} />}
-          </p>
-          {a.currency !== "KES" && <p className="mt-0.5 text-xs text-muted-foreground">{a.currency} · ≈ <Money value={kesValue} /></p>}
-          <p className="mt-2 text-[11px] text-muted-foreground">{last.get(a.id) ? `Last activity ${format(parseISO(last.get(a.id)!), "d MMM")}` : "No activity yet"}</p>
+          <div id={`fin-account-balance-${a.id}`} className="mt-4 w-full flex-1 pb-4">
+            <p className="text-xs font-medium text-muted-foreground">{k.liability ? "Owed" : native < 0 ? "Negative balance" : "Balance"}</p>
+            <p className={cn("mt-0.5 text-2xl font-semibold leading-tight tracking-tight", native < 0 && !k.liability && "text-warning")}>
+              <NativeMoney className="fin-amount" value={k.liability ? -native : native} currency={a.currency} />
+            </p>
+            {a.currency !== "KES" && <p className="mt-1 text-xs text-muted-foreground">≈ <Money className="fin-amount" value={kesValue} /></p>}
+          </div>
+          <div className="flex w-full items-center justify-between gap-2 border-t border-border/70 pt-2.5 text-xs text-muted-foreground">
+            <span>{a.archived_at ? "Archived" : last.get(a.id) ? `Last activity ${format(parseISO(last.get(a.id)!), "d MMM")}` : "No activity yet"}</span>
+            <ArrowUpRight className="size-4 shrink-0 group-hover:text-foreground" aria-hidden />
+          </div>
         </button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="absolute right-2 top-2 h-8 w-8 rounded-lg" aria-label={`Actions for ${a.name}`}><MoreHorizontal className="h-4 w-4" /></Button>
+            <Button variant="ghost" size="icon" className="absolute right-2 top-2 size-10 rounded-lg" aria-label={`Actions for ${a.name}`}><MoreHorizontal /></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="rounded-xl">
             {!a.archived_at && <>
@@ -104,17 +112,20 @@ export function FinAccounts({ data, onAdd, onEdit, onReconcile, onTransfer, onAd
   };
 
   return (
-    <div className="space-y-8">
-      <div className="flex justify-end"><Button className="rounded-full" onClick={onAdd}><Plus className="mr-2 h-4 w-4" />Add account</Button></div>
+    <div className="space-y-6">
+      <div className="flex items-center justify-between gap-3 py-1">
+        <h2 className="text-xl font-semibold tracking-tight">Your accounts</h2>
+        <Button className="fin-primary rounded-xl" onClick={onAdd}><Plus />Add account</Button>
+      </div>
       {groups.map(g => (
         <section key={g.id} aria-labelledby={`grp-${g.id}`}>
-          <h2 id={`grp-${g.id}`} className="mb-3 flex items-center gap-2 text-sm font-semibold text-muted-foreground"><g.icon className="h-4 w-4" />{g.title}</h2>
+          <h3 id={`grp-${g.id}`} className="mb-3 flex items-center gap-2 text-sm font-semibold"><g.icon className="size-4 text-muted-foreground" aria-hidden />{g.title}<span className="hub-tabular font-normal text-muted-foreground">{g.items.length}</span></h3>
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{g.items.map(card)}</ul>
         </section>
       ))}
       {archived.length > 0 && (
         <section>
-          <button type="button" onClick={() => setShowArchived(s => !s)} className="text-sm text-muted-foreground underline-offset-4 hover:underline" aria-expanded={showArchived}>
+          <button type="button" onClick={() => setShowArchived(s => !s)} className="rounded text-sm text-muted-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-expanded={showArchived}>
             {showArchived ? "Hide" : "Show"} {archived.length} archived {archived.length === 1 ? "account" : "accounts"}
           </button>
           {showArchived && <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{archived.map(card)}</ul>}
@@ -131,19 +142,29 @@ function AccountSheet({ account, data, onClose, onReconcile }: { account: Accoun
   const history = useMemo(() => account
     ? balanceHistory([{ ...account, pocket: "business" }], txs, "business", { from: account.opening_date, to: todayIso() }, "net", 80) : [], [account, txs]);
   const native = account ? fromMinor(balances([account], txs).get(account.id) ?? 0) : 0;
+  const owed = account && ACCOUNT_KINDS[account.kind].liability;
+  const Icon = account ? KIND_ICON[account.kind] : Wallet;
 
   return (
     <Sheet open={!!account} onOpenChange={o => !o && onClose()}>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
+      <SheetContent className="fin-contrast w-full overflow-y-auto p-4 pt-10 sm:max-w-xl sm:p-6 sm:pt-10">
         {account && <>
-          <SheetHeader className="text-left">
-            <SheetTitle>{account.name}</SheetTitle>
-            <SheetDescription>{[account.institution, ACCOUNT_KINDS[account.kind].label, POCKETS[account.pocket]].filter(Boolean).join(" · ")}</SheetDescription>
+          <SheetHeader className="flex-row items-start gap-3 space-y-0 pr-6 text-left">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-tint text-on-tint"><Icon className="size-5" aria-hidden /></span>
+            <div className="min-w-0">
+              <SheetTitle className="break-words text-xl [overflow-wrap:anywhere]">{account.name}</SheetTitle>
+              <SheetDescription>{[account.institution, ACCOUNT_KINDS[account.kind].label, POCKETS[account.pocket]].filter(Boolean).join(" · ")}</SheetDescription>
+            </div>
           </SheetHeader>
-          <p className="mt-5 text-3xl font-bold tracking-tight"><NativeMoney value={native} currency={account.currency} /></p>
-          <p className="mt-1 text-xs text-muted-foreground">Since {format(parseISO(account.opening_date), "d MMM yyyy")} · opened with {formatMoney(account.opening_balance, account.currency)}</p>
-          <div className="mt-5"><Suspense fallback={<SkeletonBlock className="h-48 rounded-2xl" />}><BalanceChart data={history} label="Balance" height="h-48" /></Suspense></div>
-          <Button variant="outline" className="mt-4 rounded-full" onClick={() => onReconcile(account)}><Scale className="mr-2 h-4 w-4" />Reconcile with statement</Button>
+          <section className="hub-card mt-5 !shadow-none p-4 sm:p-5" aria-labelledby="fin-account-balance">
+            <h3 id="fin-account-balance" className="text-sm font-medium text-muted-foreground">{owed ? "Owed" : "Current balance"}</h3>
+            <p className="mt-1 text-3xl font-semibold tracking-tight"><NativeMoney className="fin-amount" value={owed ? -native : native} currency={account.currency} /></p>
+            <p className="mt-2 text-xs text-muted-foreground">Opened {format(parseISO(account.opening_date), "d MMM yyyy")} with <NativeMoney value={account.opening_balance} currency={account.currency} /></p>
+            <div className="mt-4 border-t border-border/70 pt-3">
+              <Suspense fallback={<SkeletonBlock className="h-48 motion-reduce:animate-none" />}><BalanceChart data={history} label="Balance" height="h-48" /></Suspense>
+            </div>
+          </section>
+          <Button variant="outline" className="mt-4 rounded-xl" onClick={() => onReconcile(account)}><Scale />Reconcile with statement</Button>
 
           {!!recon.data?.length && (
             <section className="mt-6">
@@ -151,8 +172,10 @@ function AccountSheet({ account, data, onClose, onReconcile }: { account: Accoun
               <ul className="divide-y divide-border/60 rounded-2xl border border-border/60">
                 {recon.data.map(r => (
                   <li key={r.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                    <span>{format(parseISO(r.as_of), "d MMM yyyy")}<span className="block text-xs text-muted-foreground">{r.note ?? "Statement check"}</span></span>
-                    <span className="text-right">{r.difference === 0 ? <Pill tone="accent">Matched</Pill> : <Pill tone="warning">{r.adjustment_tx_id ? "Adjusted" : "Off"} {formatMoney(r.difference, account.currency, { cents: true })}</Pill>}</span>
+                    <span className="min-w-0">{format(parseISO(r.as_of), "d MMM yyyy")}<span className="block break-words text-xs text-muted-foreground">{r.note ?? "Statement check"}</span></span>
+                    <span className="text-right">{r.difference === 0 ? <Pill tone="neutral">Matched</Pill> : <Pill tone={r.adjustment_tx_id ? "neutral" : "warning"} className="inline-flex flex-wrap justify-end gap-1">
+                      {r.adjustment_tx_id ? "Adjusted" : "Off"} <NativeMoney value={r.difference} currency={account.currency} cents />
+                    </Pill>}</span>
                   </li>
                 ))}
               </ul>
