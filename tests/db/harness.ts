@@ -66,6 +66,7 @@ export async function createDb(options: { skip?: string[] } = {}) {
   await apply("20261209000000_hub_finance_admin_only.sql");
   await apply("20261209010000_hub_finance_documents_admin_only.sql");
   await apply("20261213000000_finance_centre_phase1.sql");
+  await apply("20261213010000_finance_centre_budgets_goals.sql");
   for (const t of ["crm_organisations", "crm_memberships", "crm_leads"]) {
     await pg.exec(`grant all on public.${t} to service_role`);
   }

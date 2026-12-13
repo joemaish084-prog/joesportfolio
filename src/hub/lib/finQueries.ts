@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "./queries";
 import type { Account, FinCategory, FinTransfer, FinTx, TransferPurpose } from "./finCentre";
+import type { Budget, Goal, GoalKind } from "./finPlan";
 
 // Finance Centre data. The fin_* tables are newer than the generated hub types,
 // so this talks to them through an untyped client and normalises every row.
@@ -151,5 +152,68 @@ export function useReconciliations(accountId: string | null) {
     enabled: !!accountId,
     queryFn: async () => (unwrap(await raw.from("fin_reconciliations").select("*").eq("account_id", accountId!).order("created_at", { ascending: false }).limit(20)) as Record<string, unknown>[])
       .map(r => ({ ...r, statement_balance: num(r.statement_balance), book_balance: num(r.book_balance), difference: num(r.difference) }) as Reconciliation),
+  });
+}
+
+// ---------------------------------------------------------------- budgets and goals
+
+export type FinPlanData = {
+  /** True when the budgets and goals migration hasn't been applied to this database yet. */
+  missing: boolean;
+  budgets: Budget[];
+  goals: Goal[];
+};
+
+/** Separate from useFinData so a database with only phase 1 applied keeps working. */
+export function useFinPlan() {
+  return useQuery({
+    queryKey: [...KEY, "plan"],
+    queryFn: async (): Promise<FinPlanData> => {
+      const [budgets, goals] = await Promise.all([
+        fetchAll("fin_budgets", "created_at", r => ({ ...(r as unknown as Budget), monthly_amount: num(r.monthly_amount) })),
+        fetchAll("fin_goals", "created_at", r => ({ ...(r as unknown as Goal), target_amount: num(r.target_amount) })),
+      ]);
+      for (const r of [budgets, goals]) {
+        if (r.error) {
+          if (missingTable(r.error.code)) return { missing: true, budgets: [], goals: [] };
+          throw new Error(r.error.message);
+        }
+      }
+      return { missing: false, budgets: budgets.rows as Budget[], goals: goals.rows as Goal[] };
+    },
+  });
+}
+
+export type GoalValues = { name: string; kind: GoalKind; target_amount: number; account_id: string; target_date: string | null };
+
+type PlanAction =
+  | { kind: "budget"; id?: string; categoryId: string; amount: number }
+  | { kind: "delete-budget"; id: string }
+  | { kind: "goal"; id?: string; values: GoalValues }
+  | { kind: "archive-goal"; id: string; archived: boolean }
+  | { kind: "delete-goal"; id: string };
+
+export function useFinPlanAction() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (a: PlanAction) => {
+      switch (a.kind) {
+        case "budget":
+          return unwrap(await (a.id
+            ? raw.from("fin_budgets").update({ monthly_amount: a.amount }).eq("id", a.id)
+            : raw.from("fin_budgets").insert({ category_id: a.categoryId, monthly_amount: a.amount })).select().single());
+        case "delete-budget":
+          return unwrap(await raw.from("fin_budgets").delete().eq("id", a.id).select().single());
+        case "goal":
+          return unwrap(await (a.id
+            ? raw.from("fin_goals").update(a.values).eq("id", a.id)
+            : raw.from("fin_goals").insert(a.values)).select().single());
+        case "archive-goal":
+          return unwrap(await raw.from("fin_goals").update({ archived_at: a.archived ? new Date().toISOString() : null }).eq("id", a.id).select().single());
+        case "delete-goal":
+          return unwrap(await raw.from("fin_goals").delete().eq("id", a.id).select().single());
+      }
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
   });
 }

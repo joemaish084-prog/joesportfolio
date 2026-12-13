@@ -18,7 +18,7 @@ const selectClass = `${inputClass} w-full border border-input px-3 text-sm`;
 const today = () => format(new Date(), "yyyy-MM-dd");
 
 /** Amount box with the account's currency as a prefix. Raw text, so "45,000" can be typed. */
-function AmountInput({ id, value, onChange, currency = "KES", placeholder = "0" }: {
+export function AmountInput({ id, value, onChange, currency = "KES", placeholder = "0" }: {
   id?: string; value: string; onChange: (v: string) => void; currency?: string; placeholder?: string;
 }) {
   return (

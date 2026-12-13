@@ -231,6 +231,8 @@ describe("finance centre: rollback", () => {
     try {
       const [{ id }] = await db.as<{ id: string }>(db.owner, "insert into public.clients(name) values ('Keep me') returning id");
       await db.as(db.owner, "insert into public.invoices(client_id,number,amount) values ($1,'KEEP-1',500)", [id]);
+      // Newest first: budgets and goals depend on phase 1's accounts and categories.
+      await db.pg.exec(migration("20261213010000_finance_centre_budgets_goals.rollback.sql"));
       await db.pg.exec(migration("20261213000000_finance_centre_phase1.rollback.sql"));
       const left = await db.admin<{ n: string }>("select count(*) n from pg_class where relname like 'fin\\_%' and relkind in ('r','v')");
       expect(Number(left[0].n)).toBe(0);

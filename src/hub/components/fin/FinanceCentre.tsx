@@ -11,13 +11,15 @@ import { PrivacyToggle } from "../privacy";
 import { DatePicker } from "../pickers";
 import { BlurFade } from "../motion/blur-fade";
 import {
-  PRESET_LABEL, VIEW_LABEL, presetRange, type Account, type DateRange, type FinTx, type Preset, type View,
+  PRESET_LABEL, VIEW_LABEL, presetRange, type Account, type DateRange, type FinTx, type Preset, type TransferPurpose, type View,
 } from "../../lib/finCentre";
-import { useFinAudit, useFinData } from "../../lib/finQueries";
+import { useFinAudit, useFinData, useFinPlan } from "../../lib/finQueries";
 import { AccountDialog, ReconcileDialog, TransactionDialog, TransferDialog, type AccountTemplate } from "./FinDialogs";
 import { FinOverview } from "./FinOverview";
 import { FinAccounts } from "./FinAccounts";
 import { FinTransactions } from "./FinTransactions";
+import { FinPlan } from "./FinPlan";
+import type { Goal } from "../../lib/finPlan";
 
 // The existing invoices / payments / expenses screen, unchanged, as one tab.
 const FinancePanel = lazy(() => import("../finance/FinancePanel").then(m => ({ default: m.FinancePanel })));
@@ -26,14 +28,18 @@ const TABS = [
   { id: "overview", label: "Overview" },
   { id: "accounts", label: "Accounts" },
   { id: "transactions", label: "Transactions" },
+  { id: "plan", label: "Budgets & goals" },
   { id: "invoices", label: "Invoices & expenses" },
 ] as const;
 type TabId = typeof TABS[number]["id"];
+/** What a deposit into a goal's account is, so the transfer is labelled correctly in the ledger. */
+const goalPurpose = (g: Goal): TransferPurpose => (g.kind === "investment" ? "investment" : "savings");
 const PRESETS: Preset[] = ["this_month", "last_month", "30d", "90d", "this_year", "all"];
 const VIEWS: View[] = ["all", "business", "personal"];
 
 export function FinanceCentre() {
   const query = useFinData();
+  const planQuery = useFinPlan();
   const [params, setParams] = useSearchParams();
   const requested = params.get("tab");
   // Old deep links like /hub/finance?new=invoice still open the invoices screen.
@@ -45,7 +51,7 @@ export function FinanceCentre() {
 
   const [accountDialog, setAccountDialog] = useState<{ account?: Account | null; template?: AccountTemplate } | null>(null);
   const [txDialog, setTxDialog] = useState<{ tx?: FinTx | null; accountId?: string } | null>(null);
-  const [transfer, setTransfer] = useState<{ from?: string } | null>(null);
+  const [transfer, setTransfer] = useState<{ from?: string; to?: string; purpose?: TransferPurpose } | null>(null);
   const [reconcile, setReconcile] = useState<Account | null>(null);
 
   const data = query.data;
@@ -108,7 +114,7 @@ export function FinanceCentre() {
                   className={cn("rounded-full px-3.5 py-1.5 text-sm transition-colors", view === v ? "bg-card font-medium shadow-sm" : "text-muted-foreground hover:text-foreground")}>{VIEW_LABEL[v]}</button>
               ))}
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            {tab !== "plan" && <div className="flex flex-wrap items-center gap-2">
               <select aria-label="Date range" value={preset} onChange={e => setPreset(e.target.value as Preset | "custom")}
                 className="h-10 rounded-full border border-border bg-background px-4 text-sm">
                 {PRESETS.map(p => <option key={p} value={p}>{PRESET_LABEL[p]}</option>)}
@@ -121,7 +127,7 @@ export function FinanceCentre() {
               </>}
               {preset !== "custom" && <span className="hidden text-xs text-muted-foreground sm:inline">{format(parseISO(safeRange.from), "d MMM")} – {format(parseISO(safeRange.to), "d MMM yyyy")}</span>}
               {!rangeValid && <span role="alert" className="text-xs text-warning">Start date is after the end date, so the dates are swapped.</span>}
-            </div>
+            </div>}
             <span className="ml-auto hidden items-center gap-1.5 text-xs text-muted-foreground md:flex"><LockKeyhole className="h-3 w-3" />Owner only</span>
           </div>
         )}
@@ -137,6 +143,11 @@ export function FinanceCentre() {
         <TabsContent value="transactions" className="mt-0">
           <FinTransactions data={fin} view={view} range={safeRange} onAddTx={() => setTxDialog({})} onTransfer={() => setTransfer({})} onEdit={t => setTxDialog({ tx: t })} />
         </TabsContent>
+        <TabsContent value="plan" className="mt-0">
+          {planQuery.isPending ? tabFallback : planQuery.isError
+            ? <div role="alert" className="hub-card p-6 text-sm text-destructive">Couldn't load budgets and goals: {planQuery.error.message}</div>
+            : <FinPlan data={fin} plan={planQuery.data} view={view} onAddToGoal={g => setTransfer({ to: g.account_id, purpose: goalPurpose(g) })} />}
+        </TabsContent>
         <TabsContent value="invoices" className="mt-0">
           <Suspense fallback={tabFallback}><FinancePanel /></Suspense>
         </TabsContent>
@@ -145,7 +156,7 @@ export function FinanceCentre() {
       <AccountDialog open={!!accountDialog} onOpenChange={o => !o && setAccountDialog(null)} account={accountDialog?.account} template={accountDialog?.template}
         hasTransactions={!!accountDialog?.account && fin.transactions.some(t => t.account_id === accountDialog.account!.id)} />
       <TransactionDialog open={!!txDialog} onOpenChange={o => !o && setTxDialog(null)} tx={txDialog?.tx} accounts={fin.accounts} categories={fin.categories} defaultAccountId={txDialog?.accountId} />
-      <TransferDialog open={!!transfer} onOpenChange={o => !o && setTransfer(null)} accounts={fin.accounts} defaultFrom={transfer?.from} />
+      <TransferDialog open={!!transfer} onOpenChange={o => !o && setTransfer(null)} accounts={fin.accounts} defaultFrom={transfer?.from} defaultTo={transfer?.to} defaultPurpose={transfer?.purpose} />
       <ReconcileDialog open={!!reconcile} onOpenChange={o => !o && setReconcile(null)} account={reconcile} transactions={fin.transactions} />
       <AuditSheet open={history} onOpenChange={setHistory} />
     </>
@@ -154,6 +165,7 @@ export function FinanceCentre() {
 
 const TABLE_LABEL: Record<string, string> = {
   fin_accounts: "Account", fin_transactions: "Transaction", fin_transfers: "Transfer", fin_categories: "Category", fin_reconciliations: "Reconciliation",
+  fin_budgets: "Budget", fin_goals: "Goal",
 };
 
 function AuditSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
