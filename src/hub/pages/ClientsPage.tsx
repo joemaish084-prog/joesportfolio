@@ -126,7 +126,7 @@ export default function ClientsPage() {
           <div className="flex gap-2">
             <Select value={workFilter} onValueChange={(v) => setParam("work", v === "all" ? null : v)}>
               <SelectTrigger
-                className="h-10 w-full rounded-xl border-transparent bg-secondary sm:w-44"
+                className="h-11 min-w-0 flex-1 rounded-xl border-transparent bg-secondary sm:w-44 sm:flex-none"
                 aria-label="How you work together"
               >
                 <SelectValue />
@@ -142,7 +142,7 @@ export default function ClientsPage() {
             </Select>
             <Select value={typeFilter} onValueChange={(v) => setParam("type", v === "all" ? null : v)}>
               <SelectTrigger
-                className="h-10 w-full rounded-xl border-transparent bg-secondary sm:w-52"
+                className="h-11 min-w-0 flex-1 rounded-xl border-transparent bg-secondary sm:w-52 sm:flex-none"
                 aria-label="Client type"
               >
                 <SelectValue />
@@ -171,7 +171,7 @@ export default function ClientsPage() {
                   aria-label={v === "cards" ? "Cards" : "Table"}
                   onClick={() => setView(v)}
                   className={cn(
-                    "flex h-8 w-9 items-center justify-center rounded-lg transition-all duration-150",
+                    "flex h-9 w-9 items-center justify-center rounded-lg transition-all duration-150",
                     view === v ? "bg-card text-foreground shadow-hub" : "text-muted-foreground",
                   )}
                 >
@@ -304,7 +304,7 @@ export default function ClientsPage() {
           )}
         </div>
       ) : view === "cards" ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((client, index) => {
             const progress = onboarding.progressFor(client.id);
             return (
@@ -314,7 +314,7 @@ export default function ClientsPage() {
                     <div className="flex items-start gap-3">
                       <ClientAvatar name={client.name} />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate font-semibold">{client.name}</p>
+                        <p className="break-words font-semibold sm:truncate">{client.name}</p>
                         <p className="truncate text-xs text-muted-foreground">{typeLabel(client)}</p>
                         <div className="mt-2 flex flex-wrap items-center gap-1.5">
                           <StatusBadge status={client.status} />
@@ -324,7 +324,7 @@ export default function ClientsPage() {
                       <AnimatedCircularProgressBar
                         value={progress.done}
                         max={Math.max(progress.total, 1)}
-                        className="size-14 shrink-0 text-xs"
+                        className="size-10 shrink-0 text-xs sm:size-14"
                         label={progress.total ? `${Math.round((progress.done / progress.total) * 100)}%` : "–"}
                       />
                     </div>

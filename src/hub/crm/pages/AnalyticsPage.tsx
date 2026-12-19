@@ -79,7 +79,7 @@ export default function AnalyticsPage() {
       {metrics.isLoading || !m ? (
         <SkeletonBlock className="h-80 rounded-[20px]" />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <Section title="Funnel in this period">
             <div className="p-5">
               {funnel.map((f, i) => (

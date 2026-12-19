@@ -226,7 +226,7 @@ export default function TasksPage() {
                   className="h-10 rounded-xl border-border/70 bg-card pl-9 text-sm shadow-none" />
               </div>
               {canManage && <Select value={clientFilter} onValueChange={setClientFilter}>
-                <SelectTrigger className="h-10 w-auto min-w-40 gap-2 rounded-xl border-border/70 bg-card text-xs shadow-none" aria-label="Filter by client">
+                <SelectTrigger className="h-11 w-auto min-w-0 max-w-full gap-2 rounded-xl border-border/70 bg-card text-xs shadow-none sm:min-w-40" aria-label="Filter by client">
                   <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-muted-foreground" /><SelectValue />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl">
@@ -236,7 +236,7 @@ export default function TasksPage() {
                 </SelectContent>
               </Select>}
               {canManage && assignees.data && <Select value={assigneeFilter} onValueChange={setAssigneeFilter}>
-                <SelectTrigger className="h-10 w-auto min-w-40 max-w-full gap-2 rounded-xl border-border/70 bg-card text-xs shadow-none" aria-label="Filter by assignee">
+                <SelectTrigger className="h-11 w-auto min-w-0 max-w-full gap-2 rounded-xl border-border/70 bg-card text-xs shadow-none sm:min-w-40" aria-label="Filter by assignee">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl">

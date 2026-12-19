@@ -423,7 +423,7 @@ export function FinancePanel({ clientId }: { clientId?: string }) {
 
       <Tabs value={tab} onValueChange={setTab}>
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+          <div className="-mx-4 min-w-0 overflow-x-auto px-4 sm:mx-0 sm:px-0">
             <TabsList className="h-auto rounded-xl bg-secondary p-1">
               {[
                 ["dashboard", "Dashboard"],

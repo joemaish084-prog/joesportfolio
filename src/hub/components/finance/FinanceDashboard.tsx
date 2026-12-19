@@ -788,18 +788,18 @@ export default function FinanceDashboard({
       <BlurFade>
         <StatementCard dash={dash} series12={series12} periodLabel={periodLabel} />
       </BlurFade>
-      <BlurFade delay={0.04} className="grid gap-4 lg:grid-cols-3">
+      <BlurFade delay={0.04} className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <InsightsCard insights={insights} />
         <CashFlowCard series6={series6} series12={series12} />
       </BlurFade>
 
-      <BlurFade delay={0.08} className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <BlurFade delay={0.08} className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {showClients ? <GoalCard monthIn={dash.monthIn} /> : <MarginCard series={series6} />}
         <InvoiceHealthCard dash={dash} periodLabel={periodLabel} />
         <AgingCard dash={dash} />
       </BlurFade>
 
-      <BlurFade delay={0.12} className={cn("grid gap-4 md:grid-cols-2", showClients && "xl:grid-cols-4")}>
+      <BlurFade delay={0.12} className={cn("grid grid-cols-1 gap-4 md:grid-cols-2", showClients && "xl:grid-cols-4")}>
         {showClients && (
           <Card title="Top clients" hint={`Who paid you the most, ${periodLabel.toLowerCase()}.`}>
             {dash.clients.length ? (
