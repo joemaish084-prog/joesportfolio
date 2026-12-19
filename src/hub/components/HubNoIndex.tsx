@@ -16,7 +16,7 @@ export function HubNoIndex() {
 
   return (
     <Helmet>
-      <title>Client Hub</title>
+      <title>JM Hub</title>
       <meta name="robots" content="noindex, nofollow, noarchive" />
       <meta name="googlebot" content="noindex, nofollow" />
     </Helmet>

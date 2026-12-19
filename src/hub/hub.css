@@ -171,9 +171,72 @@ html.hub-active body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Bottom tab bar sits above the iPhone home indicator. */
-.hub-safe-bottom {
+.hub-mobile-header {
+  min-height: calc(3.5rem + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+.hub-mobile-dock {
+  padding: 0 max(0.375rem, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(0.375rem, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.hub-mobile-dock > div {
+  pointer-events: auto;
+}
+
+.hub-mobile-sheet {
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  padding-inline: max(1.5rem, env(safe-area-inset-left)) max(1.5rem, env(safe-area-inset-right));
+}
+
+.hub-task-sheet {
+  padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+
+.hub-workspace-content {
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  margin-inline: auto;
+}
+
+.hub-workspace {
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+
+.hub-dialog-viewport {
+  width: calc(100% - max(1rem, env(safe-area-inset-left)) - max(1rem, env(safe-area-inset-right)));
+  max-height: calc(100dvh - max(1rem, env(safe-area-inset-top)) - max(1rem, env(safe-area-inset-bottom)));
+  overflow-y: auto;
+}
+
+.hub-connection-status {
+  position: fixed;
+  right: max(0.75rem, env(safe-area-inset-right));
+  left: max(0.75rem, env(safe-area-inset-left));
+  bottom: calc(5rem + env(safe-area-inset-bottom));
+  z-index: 35;
+  border-radius: 0.875rem;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+}
+
+@media (min-width: 768px) {
+  .hub-desktop-dock { padding-left: max(1rem, env(safe-area-inset-left)); }
+  .hub-workspace { padding-left: calc(6rem + env(safe-area-inset-left)); }
+  .hub-workspace-content { padding-top: calc(2.5rem + env(safe-area-inset-top)); padding-bottom: 4rem; }
+  .hub-connection-status { left: auto; bottom: max(1rem, env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 767px) {
+  html.hub-active :is(input, textarea, select):not(.text-lg, .text-xl, .text-2xl, .text-3xl) { font-size: max(16px, 1em); }
+}
+
+@media print {
+  .hub-workspace, .hub-workspace-content { padding: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

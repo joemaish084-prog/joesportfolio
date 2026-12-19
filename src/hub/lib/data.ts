@@ -32,8 +32,21 @@ export function useRows<T extends TableName>(table: T, orderBy = "created_at", a
 export function useSaveRow<T extends TableName>(table: T, alsoInvalidate: TableName[] = []) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, values }: { id?: string; values: Insert<T> | Update<T> }) =>
-      (id
+    mutationFn: async ({ id, createId, values }: { id?: string; createId?: string; values: Insert<T> | Update<T> }) => {
+      if (!id && createId) {
+        const payload = values as Record<string, unknown>;
+        const inserted = unwrap(await raw.from(table).upsert({ ...payload, id: createId }, {
+          onConflict: "id", ignoreDuplicates: true,
+        }).select().maybeSingle());
+        if (inserted) return inserted as Row<T>;
+
+        const existing = unwrap(await raw.from(table).select().eq("id", createId).maybeSingle());
+        if (!existing || Object.entries(payload).some(([key, value]) => !Object.is(existing[key], value))) {
+          throw new Error("A previous submission may have saved. Check the saved record before trying again.");
+        }
+        return existing as Row<T>;
+      }
+      return (id
         ? unwrap(
             await raw
               .from(table)
@@ -48,7 +61,8 @@ export function useSaveRow<T extends TableName>(table: T, alsoInvalidate: TableN
               .insert(values as Record<string, unknown>)
               .select()
               .single(),
-          )) as Row<T>,
+          )) as Row<T>;
+    },
     onSuccess: () => [table, ...alsoInvalidate].forEach((t) => qc.invalidateQueries({ queryKey: tableKey(t) })),
   });
 }

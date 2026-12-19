@@ -72,7 +72,7 @@ export function LoginArt() {
       </div>
 
       <div className="hub-login-copy">
-        <p className="hub-login-kicker">JM Marketing · Client Hub</p>
+        <p className="hub-login-kicker">JM Marketing · JM Hub</p>
         <h2 className="hub-login-headline">
           Every lead, client and campaign,
           <br />

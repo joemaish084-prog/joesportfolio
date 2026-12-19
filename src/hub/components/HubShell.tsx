@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   BarChart3,
   CalendarDays,
+  Download,
   FileText,
   Filter,
   Globe,
@@ -44,6 +45,7 @@ import { usePrivacy } from "../lib/privacy";
 import type { HubTheme } from "../theme/useHubTheme";
 import { Dock, DockIcon, DockSeparator } from "./motion/dock";
 import { HubLogo } from "./HubLogo";
+import { HubInstallDialog } from "../pwa/HubInstallDialog";
 
 // The palette (and cmdk) loads the first time it's opened.
 const CommandPalette = lazy(() => import("./CommandPalette"));
@@ -103,7 +105,7 @@ function Brand() {
     <div className="flex items-center gap-2.5 px-3">
       <HubLogo className="h-9 w-9" />
       <div className="leading-tight">
-        <p className="text-[0.9375rem] font-semibold">Client Hub</p>
+        <p className="text-[0.9375rem] font-semibold">JM Hub</p>
         <p className="text-[0.6875rem] text-muted-foreground">Joseph Maina</p>
       </div>
     </div>
@@ -198,7 +200,7 @@ function DockNavItem({ item, side, active }: { item: NavItem; side: "right" | "t
             to={to}
             end={end}
             aria-label={label}
-            className="flex size-full items-center justify-center rounded-full"
+            className={cn("flex size-full items-center justify-center rounded-full", side === "top" && "absolute inset-0 p-[9px]")}
           >
             <Icon className="size-full" strokeWidth={1.75} />
           </NavLink>
@@ -267,7 +269,8 @@ function AccountMenu({
   theme,
   onThemeChange,
   settingsActive,
-}: ShellProps & { settingsActive: boolean }) {
+  onInstall,
+}: ShellProps & { settingsActive: boolean; onInstall: () => void }) {
   const { session, signOut, status, displayName } = useHubAuth();
   return (
     <DropdownMenu>
@@ -315,6 +318,9 @@ function AccountMenu({
           ))}
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={onInstall} className="rounded-lg">
+          <Download className="mr-2 h-4 w-4" /> Install JM Hub
+        </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => void signOut("manual")} className="rounded-lg">
           <LogOut className="mr-2 h-4 w-4" /> Sign out
         </DropdownMenuItem>
@@ -374,6 +380,7 @@ export function HubShell(props: ShellProps) {
   const crmOnly = status === "crm";
   const workspaceAccess = status === "admin" || status === "member";
   const [menuOpen, setMenuOpen] = useState(false);
+  const [installOpen, setInstallOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteLoaded, setPaletteLoaded] = useState(false);
   if (paletteOpen && !paletteLoaded) setPaletteLoaded(true);
@@ -402,7 +409,7 @@ export function HubShell(props: ShellProps) {
   return (
     <div className="hub-root bg-background text-foreground">
       {/* Desktop: vertical dock, sized to the window so nothing falls off when zoomed in */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden items-center pl-4 md:flex print:!hidden">
+      <aside className="hub-desktop-dock fixed inset-y-0 left-0 z-30 hidden items-center pl-4 md:flex print:!hidden">
         <Dock
           orientation="vertical"
           className="hub-glass max-h-[calc(100dvh-1.5rem)] shadow-hub-lg"
@@ -412,6 +419,7 @@ export function HubShell(props: ShellProps) {
             theme={props.theme}
             onThemeChange={props.onThemeChange}
             settingsActive={isActive(SETTINGS_NAV)}
+            onInstall={() => setInstallOpen(true)}
           />
           <DockSeparator />
           {dockNav.shown.map((item, i) => (
@@ -475,7 +483,7 @@ export function HubShell(props: ShellProps) {
       </aside>
 
       {/* Mobile top bar */}
-      <header className="hub-glass sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border/70 px-4 md:hidden print:hidden">
+      <header className="hub-mobile-header hub-glass sticky top-0 z-30 flex items-center justify-between border-b border-border/70 px-4 md:hidden print:hidden">
         <Brand />
         <div className="flex items-center gap-1">
           {status !== "contributor" && <button
@@ -484,7 +492,7 @@ export function HubShell(props: ShellProps) {
             aria-pressed={privacy.hidden}
             aria-label={privacy.hidden ? "Show amounts" : "Hide amounts"}
             className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-full",
+              "flex size-11 items-center justify-center rounded-full",
               privacy.hidden ? "bg-tint text-on-tint" : "text-muted-foreground hover:bg-secondary",
             )}
           >
@@ -499,7 +507,7 @@ export function HubShell(props: ShellProps) {
               type="button"
               onClick={() => setPaletteOpen(true)}
               aria-label="Search"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary"
+              className="flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary"
             >
               <Search className="h-5 w-5" strokeWidth={1.75} />
             </button>
@@ -507,8 +515,8 @@ export function HubShell(props: ShellProps) {
         </div>
       </header>
 
-      <main className="md:pl-24 print:p-0">
-        <div className={cn("mx-auto w-full px-4 pb-32 pt-6 sm:px-6 md:px-10 md:pb-16 md:pt-10 print:max-w-none print:p-0", pathname === "/hub/tasks" ? "max-w-[1480px]" : "max-w-6xl")}>
+      <main className="hub-workspace min-w-0 md:pl-24 print:p-0">
+        <div className={cn("hub-workspace-content mx-auto w-full min-w-0 px-4 pt-6 sm:px-6 md:px-10 md:pt-10 print:max-w-none print:p-0", pathname === "/hub/tasks" ? "max-w-[1480px]" : "max-w-6xl")}>
           <Outlet />
         </div>
       </main>
@@ -516,19 +524,18 @@ export function HubShell(props: ShellProps) {
       {/* Mobile: bottom dock */}
       <nav
         aria-label="Hub"
-        className="hub-safe-bottom fixed inset-x-0 bottom-3 z-30 flex justify-center md:hidden print:hidden"
+        className="hub-mobile-dock fixed inset-x-0 bottom-3 z-30 flex justify-center md:hidden print:hidden"
       >
-        <Dock className="hub-glass gap-2 shadow-hub-lg" iconSize={44} iconMagnification={44}>
+        <Dock className="hub-glass gap-1 p-1.5 shadow-hub-lg min-[375px]:gap-2" iconSize={44} iconMagnification={44}>
           {mobileNav.map((item) => (
             <DockNavItem key={item.to} item={item} side="top" active={isActive(item)} />
           ))}
-          <DockSeparator />
           <DockIcon className={cn(dockIconClass, "text-muted-foreground")}>
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
               aria-label="More"
-              className="flex size-full items-center justify-center"
+              className="absolute inset-0 flex size-full items-center justify-center rounded-full p-[9px]"
             >
               <MoreHorizontal className="size-full" strokeWidth={1.75} />
             </button>
@@ -543,16 +550,20 @@ export function HubShell(props: ShellProps) {
       )}
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-3xl border-border/70 bg-card">
+        <SheetContent side="bottom" className="hub-mobile-sheet max-h-[85dvh] overflow-y-auto rounded-t-3xl border-border/70 bg-card">
           <SheetHeader className="mb-4 text-left">
             <SheetTitle>Menu</SheetTitle>
           </SheetHeader>
           <div className="space-y-6">
             <NavList onNavigate={() => setMenuOpen(false)} crmOnly={crmOnly} />
+            <button type="button" onClick={() => { setMenuOpen(false); setInstallOpen(true); }} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm hover:bg-secondary">
+              <Download className="h-4 w-4" /> Install JM Hub
+            </button>
             <AccountControls {...props} />
           </div>
         </SheetContent>
       </Sheet>
+      <HubInstallDialog open={installOpen} onOpenChange={setInstallOpen} />
     </div>
   );
 }

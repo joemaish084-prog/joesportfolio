@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BlurFade } from "../components/motion/blur-fade";
@@ -12,19 +13,22 @@ import { toast } from "sonner";
 import { ProfileSettings } from "../components/settings/ProfileSettings";
 import { TeamSettings } from "../components/settings/TeamSettings";
 
+const HubNotificationSettings = lazy(() => import("../pwa/HubNotificationSettings"));
+
 const TABS = [
   { value: "business", label: "Business & invoices" },
   { value: "types", label: "Client types" },
   { value: "onboarding", label: "Onboarding steps" },
   { value: "cleanup", label: "Clean-up" },
   { value: "account", label: "Account" },
+  { value: "notifications", label: "Notifications" },
   { value: "team", label: "Team" },
 ] as const;
 
 export default function SettingsPage() {
   const [params, setParams] = useSearchParams();
   const { session, status } = useHubAuth();
-  const tabs = status === "admin" ? TABS : TABS.filter(t => t.value === "account");
+  const tabs = status === "admin" ? TABS : TABS.filter(t => t.value === "account" || t.value === "notifications");
   const tab = tabs.some((t) => t.value === params.get("tab")) ? params.get("tab")! : tabs[0].value;
 
   return (
@@ -68,6 +72,11 @@ export default function SettingsPage() {
             </p>
             <ChangePasswordForm submitLabel="Change password" onDone={() => toast.success("Password changed")} />
           </div>
+        </TabsContent>
+        <TabsContent value="notifications" className="mt-0">
+          <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading notification settings…</p>}>
+            <HubNotificationSettings />
+          </Suspense>
         </TabsContent>
       </Tabs>
     </>

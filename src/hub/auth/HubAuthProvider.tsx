@@ -3,7 +3,6 @@ import type { AuthError, Session } from "@supabase/supabase-js";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { db } from "../lib/db";
-import { hubKeys } from "../lib/queries";
 import type { CrmAccess } from "../crm/lib/types";
 import { markActive } from "./useIdleSignOut";
 import { readHubProfile, type HubProfile } from "../lib/team";
@@ -11,6 +10,11 @@ import type { HubStatus } from "./access";
 import { canOpenHubPath, hasHubSection, type HubSection } from "../lib/sections";
 
 export type SignOutReason = "idle" | "denied" | "manual";
+const HUB_SESSION_LOCK = "hub:sign-in-required";
+
+function hubSessionLocked() {
+  try { return localStorage.getItem(HUB_SESSION_LOCK) === "1"; } catch { return false; }
+}
 
 /**
  * admin: the full hub. member: operational editor. contributor: assigned tasks.
@@ -72,39 +76,61 @@ export function HubAuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<HubProfile | null>(null);
   const accessScope = useRef<string | null>(null);
   const sessionUser = useRef<string | null>(null);
+  const locallyLocked = useRef(hubSessionLocked());
+  const signingOut = useRef<Promise<void> | null>(null);
   const [reason, setReason] = useState<SignOutReason | null>(null);
 
+  const applySession = useCallback((next: Session | null) => {
+    const unlocked = locallyLocked.current || hubSessionLocked() ? null : next;
+    const nextUser = unlocked?.user.id ?? null;
+    if (sessionUser.current !== nextUser) {
+      qc.clear();
+      setIsAdmin(null);
+      setProfile(null);
+      setCrm(null);
+      sessionUser.current = nextUser;
+    }
+    setSession(unlocked);
+    setSessionLoaded(true);
+  }, [qc]);
+
   useEffect(() => {
-    const applySession = (next: Session | null) => {
-      const nextUser = next?.user.id ?? null;
-      if (sessionUser.current !== nextUser) {
-        qc.removeQueries({ queryKey: hubKeys.all });
-        setIsAdmin(null);
-        setProfile(null);
-        setCrm(null);
-        sessionUser.current = nextUser;
-      }
-      setSession(next);
-      setSessionLoaded(true);
-    };
     supabase.auth.getSession().then(({ data }) => {
       applySession(data.session);
     });
     const { data } = supabase.auth.onAuthStateChange((_event, next) => {
       applySession(next);
     });
-    return () => data.subscription.unsubscribe();
-  }, [qc]);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === HUB_SESSION_LOCK && event.newValue === "1") applySession(null);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => {
+      data.subscription.unsubscribe();
+      window.removeEventListener("storage", onStorage);
+    };
+  }, [applySession]);
 
   const signOut = useCallback(
     async (why: SignOutReason = "manual") => {
+      if (signingOut.current) return signingOut.current;
       setReason(why);
-      await supabase.auth.signOut();
-      // Drop every cached hub row so nothing lingers in memory after sign-out.
-      qc.removeQueries({ queryKey: hubKeys.all });
-      setProfile(null);
+      // The Hub closes immediately even when Supabase cannot revoke the session
+      // offline. Require a fresh sign-in before rendering it again.
+      locallyLocked.current = true;
+      try { localStorage.setItem(HUB_SESSION_LOCK, "1"); } catch { /* Memory-only lock. */ }
+      applySession(null);
+      qc.clear();
+      const revoke = async () => {
+        if (why !== "idle") {
+          await import("../pwa/pushDevice").then(({ removeHubPushDevice }) => removeHubPushDevice()).catch(() => {});
+        }
+        await supabase.auth.signOut();
+      };
+      signingOut.current = revoke().finally(() => { signingOut.current = null; });
+      return signingOut.current;
     },
-    [qc],
+    [applySession, qc],
   );
 
   // The role check runs outside onAuthStateChange: awaiting Supabase calls inside
@@ -122,37 +148,43 @@ export function HubAuthProvider({ children }: { children: ReactNode }) {
     }
     let cancelled = false;
     setIsAdmin(null);
-    const checkAccess = () => Promise.all([
-      db.rpc("is_hub_admin"),
-      // Missing until the CRM migration is applied; the hub carries on without it.
-      supabase.rpc("crm_my_access" as never),
-      supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
-      readHubProfile(),
-    ]).then(([admin, access, level, hubProfile]) => {
-      if (cancelled) return;
-      const hubAdmin = !admin.error && admin.data === true;
-      const membership = access.error ? null : ((access.data as CrmAccess | null) ?? null);
-      const scope = JSON.stringify([userId, hubAdmin, hubProfile?.role, hubProfile?.sections, membership]);
-      if (accessScope.current !== null && accessScope.current !== scope) qc.removeQueries({ queryKey: hubKeys.all });
-      accessScope.current = scope;
-      if (!hubAdmin && !hubProfile && !membership) {
-        setIsAdmin(false);
-        void signOut("denied");
-        return;
-      }
-      // Anyone who has enrolled a factor must use it, whatever the org setting.
-      setNeedsMfa(level.data?.nextLevel === "aal2" && level.data.currentLevel !== "aal2");
-      setCrm(membership);
-      setProfile(hubProfile);
-      setIsAdmin(hubAdmin);
-    }).catch(() => {
-      if (!cancelled) void signOut("denied");
-    });
+    const checkAccess = () => {
+      if (!navigator.onLine) return;
+      return Promise.all([
+        db.rpc("is_hub_admin"),
+        // Missing until the CRM migration is applied; the hub carries on without it.
+        supabase.rpc("crm_my_access" as never),
+        supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
+        readHubProfile(),
+      ]).then(([admin, access, level, hubProfile]) => {
+        if (cancelled || sessionUser.current !== userId || !navigator.onLine) return;
+        const hubAdmin = !admin.error && admin.data === true;
+        const membership = access.error ? null : ((access.data as CrmAccess | null) ?? null);
+        const scope = JSON.stringify([userId, hubAdmin, hubProfile?.role, hubProfile?.sections, membership]);
+        if (accessScope.current !== null && accessScope.current !== scope) qc.clear();
+        accessScope.current = scope;
+        if (!hubAdmin && !hubProfile && !membership) {
+          setIsAdmin(false);
+          void signOut("denied");
+          return;
+        }
+        // Anyone who has enrolled a factor must use it, whatever the org setting.
+        setNeedsMfa(level.data?.nextLevel === "aal2" && level.data.currentLevel !== "aal2");
+        setCrm(membership);
+        setProfile(hubProfile);
+        setIsAdmin(hubAdmin);
+      }).catch(() => {
+        if (!cancelled && navigator.onLine) void signOut("denied");
+      });
+    };
     void checkAccess();
-    const timer = window.setInterval(() => void checkAccess(), 60_000);
+    const recheckAccess = () => void checkAccess();
+    const timer = window.setInterval(recheckAccess, 60_000);
+    window.addEventListener("online", recheckAccess);
     return () => {
       cancelled = true;
       window.clearInterval(timer);
+      window.removeEventListener("online", recheckAccess);
     };
   }, [userId, aal, signOut, qc]);
 
@@ -171,12 +203,18 @@ export function HubAuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = useCallback(async (email: string, password: string) => {
+    await signingOut.current?.catch(() => {});
     setReason(null);
     // Before the call, so the idle check that mounts with the session sees it.
     markActive();
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    if (!error) {
+      locallyLocked.current = false;
+      try { localStorage.removeItem(HUB_SESSION_LOCK); } catch { /* Storage unavailable. */ }
+      applySession(data.session);
+    }
     return { error: error ? signInMessage(error) : null };
-  }, []);
+  }, [applySession]);
 
   const status: HubStatus = !sessionLoaded
     ? "loading"

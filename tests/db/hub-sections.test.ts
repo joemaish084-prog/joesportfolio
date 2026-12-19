@@ -84,6 +84,7 @@ describe("allocated Hub sections", () => {
   });
 
   it("rolls back without widening restricted editors' access", async () => {
+    await db.pg.exec(migration("20261216000000_hub_push.rollback.sql"));
     await db.pg.exec(migration("20261209000000_hub_finance_admin_only.rollback.sql"));
     await db.pg.exec(migration("20261208010000_hub_achievement_targets.rollback.sql"));
     await db.pg.exec(migration("20261208000000_hub_achievements.rollback.sql"));

@@ -2,7 +2,6 @@ import { Fragment, Suspense, lazy, useCallback, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { MotionConfig } from "framer-motion";
-import { PrivateQueryProvider } from "@/integrations/PrivateQueryProvider";
 import "./hub.css";
 import { HubAuthProvider, useHubAuth } from "./auth/HubAuthProvider";
 import { isHubSignedIn } from "./auth/access";
@@ -13,14 +12,16 @@ import { PrivacyProvider } from "./components/privacy";
 import { useHubTheme } from "./theme/useHubTheme";
 import LoginPage from "./pages/LoginPage";
 import OverviewPage from "./pages/OverviewPage";
-import ClientsPage from "./pages/ClientsPage";
-import ClientDetailPage from "./pages/ClientDetailPage";
-import ClientFormPage from "./pages/ClientFormPage";
-import OnboardingPage from "./pages/OnboardingPage";
 import { SkeletonBlock } from "./components/ui";
+import { HubPwaProvider } from "./pwa/HubPwaProvider";
+import { HubQueryProvider } from "./pwa/HubQueryProvider";
 
 // Heavier sections (charts, tables, dialogs) load on first visit.
 const DocumentsPage = lazy(() => import("./pages/DocumentsPage"));
+const ClientsPage = lazy(() => import("./pages/ClientsPage"));
+const ClientDetailPage = lazy(() => import("./pages/ClientDetailPage"));
+const ClientFormPage = lazy(() => import("./pages/ClientFormPage"));
+const OnboardingPage = lazy(() => import("./pages/OnboardingPage"));
 const ReportsPage = lazy(() => import("./pages/ReportsPage"));
 const AchievementsPage = lazy(() => import("./pages/AchievementsPage"));
 const FinancePage = lazy(() => import("./pages/FinancePage"));
@@ -97,7 +98,7 @@ export default function HubApp() {
     // reducedMotion="user" drops transform and layout animation app-wide for
     // people who ask the OS for less motion; components handle the rest.
     <MotionConfig reducedMotion="user">
-      <PrivateQueryProvider><HubAuthProvider>
+      <HubQueryProvider><HubPwaProvider><HubAuthProvider>
         <PrivacyProvider>
           <HubNoIndex />
           <Routes>
@@ -112,11 +113,11 @@ export default function HubApp() {
             >
               <Route index element={hub(<OverviewPage />)} />
               <Route path="my-day" element={<HubOnly allowContributor>{section(<MyDayPage />)}</HubOnly>} />
-              <Route path="clients" element={hub(<ClientsPage />)} />
-              <Route path="clients/new" element={hub(<ClientFormPage />)} />
-              <Route path="clients/:id" element={hub(<ClientDetailPage />)} />
-              <Route path="clients/:id/edit" element={hub(<ClientFormPage />)} />
-              <Route path="onboarding" element={hub(<OnboardingPage />)} />
+              <Route path="clients" element={hub(section(<ClientsPage />))} />
+              <Route path="clients/new" element={hub(section(<ClientFormPage />))} />
+              <Route path="clients/:id" element={hub(section(<ClientDetailPage />))} />
+              <Route path="clients/:id/edit" element={hub(section(<ClientFormPage />))} />
+              <Route path="onboarding" element={hub(section(<OnboardingPage />))} />
               <Route path="documents" element={hub(section(<DocumentsPage />))} />
               <Route path="reports" element={hub(section(<ReportsPage />))} />
               <Route path="achievements" element={<HubOnly allowContributor>{section(<AchievementsPage />)}</HubOnly>} />
@@ -134,7 +135,7 @@ export default function HubApp() {
             </Route>
           </Routes>
         </PrivacyProvider>
-      </HubAuthProvider></PrivateQueryProvider>
+      </HubAuthProvider></HubPwaProvider></HubQueryProvider>
     </MotionConfig>
   );
 }

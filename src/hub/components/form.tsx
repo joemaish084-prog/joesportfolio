@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { useHubConnection } from "../pwa/useHubConnection";
 
 // Form building blocks. The date and client pickers live in ./pickers so the
 // calendar and command libraries load only with the screens that use them.
@@ -98,17 +99,22 @@ export function FormDialog({
   footerExtra?: ReactNode;
   wide?: boolean;
 }) {
+  const online = useHubConnection();
+  const submitted = useRef(false);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         className={cn(
-          "max-h-[92dvh] gap-0 overflow-y-auto rounded-3xl border-border/70 bg-card p-0 sm:rounded-3xl",
+          "hub-dialog-viewport max-h-[92dvh] gap-0 overflow-y-auto rounded-3xl border-border/70 bg-card p-0 sm:rounded-3xl",
           wide ? "sm:max-w-2xl" : "sm:max-w-lg",
         )}
       >
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            if (pending || !online || !navigator.onLine || submitted.current) return;
+            submitted.current = true;
+            queueMicrotask(() => { submitted.current = false; });
             onSubmit();
           }}
           noValidate
@@ -128,7 +134,7 @@ export function FormDialog({
             <Button type="button" variant="ghost" className="rounded-full" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" className="min-w-24 rounded-full" disabled={pending}>
+            <Button type="submit" className="min-w-24 rounded-full" disabled={pending || !online}>
               {pending ? "Saving…" : submitLabel}
             </Button>
           </DialogFooter>

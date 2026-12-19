@@ -23,7 +23,7 @@ function LoginShell({ children }: { children: ReactNode }) {
 
 const REASON_MESSAGE = {
   idle: "You were signed out after 30 minutes of inactivity.",
-  denied: "This account doesn't have access to Client Hub.",
+  denied: "This account doesn't have access to JM Hub.",
   manual: null,
 } as const;
 
@@ -185,7 +185,7 @@ export default function LoginPage() {
             </div>
           )}
           <h1 className="text-2xl font-bold tracking-tight">
-            {mode === "sign-in" ? "Client Hub" : mode === "forgot" ? "Reset your password" : "Check your email"}
+            {mode === "sign-in" ? "JM Hub" : mode === "forgot" ? "Reset your password" : "Check your email"}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {mode === "sign-in"

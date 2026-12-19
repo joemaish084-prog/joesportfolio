@@ -1,0 +1,11 @@
+drop function if exists public.hub_push_claim(uuid,uuid,text,text,text);
+drop function if exists public.hub_push_candidates(timestamptz,text,integer,uuid,text);
+drop function if exists public.hub_push_set_preference(uuid,text,boolean);
+drop view if exists public.hub_push_targets;
+drop function if exists public.hub_push_is_admin(uuid);
+drop trigger if exists hub_push_task_assignment on public.tasks;
+drop function if exists public.hub_push_record_assignment();
+drop table if exists public.hub_push_deliveries;
+drop table if exists public.hub_push_assignments;
+drop table if exists public.hub_push_subscriptions;
+drop table if exists public.hub_push_preferences;

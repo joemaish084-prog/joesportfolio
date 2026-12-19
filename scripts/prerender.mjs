@@ -8,6 +8,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { build } from "vite";
 
@@ -168,6 +169,43 @@ fs.writeFileSync(
   path.join(dist, "spa-shell.html"),
   replaceRegion(template, "head", renderHead({ ...home.head, noindex: true, jsonLd: undefined })),
 );
+
+// The Hub has its own install metadata. The public pages and the client portal
+// share the React entry but retain their existing head and browser behavior.
+const hubHead = [
+  '<title>JM Hub</title>',
+  '<meta name="robots" content="noindex, nofollow, noarchive">',
+  '<meta name="theme-color" content="#0a0908" data-jm-hub>',
+  '<meta name="apple-mobile-web-app-capable" content="yes" data-jm-hub>',
+  '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" data-jm-hub>',
+  '<link rel="manifest" href="/jm-hub.webmanifest" data-jm-hub>',
+  ...[180, 167, 152, 120].map((size) => `<link rel="apple-touch-icon" sizes="${size}x${size}" href="/jm-hub-icons/apple-touch-${size}.png" data-jm-hub>`),
+].join("\n    ");
+const hubShell = replaceRegion(template, "head", hubHead)
+  .replace('content="width=device-width, initial-scale=1.0"', 'content="width=device-width, initial-scale=1.0, viewport-fit=cover"')
+  .replace(/<link rel="apple-touch-icon" href="\/apple-touch-icon\.png[^>]*>/, "")
+  .replace(/<link rel="preload" href="\/fonts\/[^>]+>/g, "");
+fs.writeFileSync(path.join(dist, "hub-shell.html"), hubShell);
+
+const worker = fs.readFileSync(path.join(root, "src/hub/pwa/worker.js"), "utf8");
+const hubAssets = new Set();
+for (const chunk of Object.values(manifest)) {
+  for (const file of [chunk.file, ...(chunk.css ?? []), ...(chunk.assets ?? [])]) {
+    if (file.startsWith("assets/")) hubAssets.add(`/${file}`);
+  }
+}
+const iconDirectory = path.join(dist, "jm-hub-icons");
+const iconNames = fs.readdirSync(iconDirectory).sort();
+for (const iconName of iconNames) hubAssets.add(`/jm-hub-icons/${iconName}`);
+for (const fontName of fs.readdirSync(path.join(dist, "fonts"))) {
+  if (/-v\d+-.+\.woff2$/.test(fontName)) hubAssets.add(`/fonts/${fontName}`);
+}
+const assetList = JSON.stringify([...hubAssets].sort());
+const version = createHash("sha256").update(worker).update(assetList)
+  .update(fs.readFileSync(path.join(dist, "jm-hub-offline.html")))
+  .update(fs.readFileSync(path.join(iconDirectory, "icon-192.png")))
+  .digest("hex").slice(0, 16);
+fs.writeFileSync(path.join(dist, "jm-hub-worker.js"), `const HUB_CACHE_VERSION = "${version}";\nconst HUB_STATIC_ASSETS = ${assetList};\n${worker}`);
 
 // Vercel serves this with HTTP 404 when no public file or private rewrite matches.
 fs.writeFileSync(path.join(dist, "404.html"), renderPage({

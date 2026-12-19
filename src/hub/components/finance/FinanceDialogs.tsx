@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { addDays, format } from "date-fns";
 import { Plus, X } from "lucide-react";
 import { toast } from "sonner";
@@ -286,6 +286,7 @@ export function PaymentDialog({
   invoice?: Invoice | null;
 }) {
   const save = useSaveRow("payments", ["invoices"]);
+  const createId = useRef<string | undefined>();
   const invoices = useRows("invoices", "issue_date");
   const payments = useRows("payments", "paid_on");
   const [client, setClient] = useState<string | null>(null);
@@ -315,6 +316,10 @@ export function PaymentDialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, payment, invoice, clientId]);
 
+  useEffect(() => {
+    if (!open) createId.current = undefined;
+  }, [open]);
+
   const openInvoices = (invoices.data ?? []).filter(
     (i) =>
       i.client_id === client &&
@@ -329,11 +334,13 @@ export function PaymentDialog({
 
   const submit = () => {
     if (!client) return setError("Choose the client who paid.");
-    const value = toNumberOrNull(amount);
+    const value = Number((toNumberOrNull(amount) ?? 0).toFixed(2));
     if (!value || value <= 0) return setError("Enter the amount received.");
+    if (!payment) createId.current ??= crypto.randomUUID();
     save.mutate(
       {
         id: payment?.id,
+        createId: createId.current,
         values: {
           client_id: client,
           invoice_id: invoiceId,

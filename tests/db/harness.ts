@@ -57,6 +57,7 @@ export async function createDb(options: { skip?: string[] } = {}) {
   await apply("20261113000000_hub_trial_engagement.sql");
   await apply("20261028000000_client_portal.sql");
   await apply("20261020000000_hub_tasks.sql");
+  await apply("20261029000000_hub_google_calendar.sql");
   await apply("20261104000000_hub_team.sql");
   await apply("20261104010000_hub_time.sql");
   await apply("20261202000000_hub_task_assignments.sql");
@@ -67,6 +68,7 @@ export async function createDb(options: { skip?: string[] } = {}) {
   await apply("20261209010000_hub_finance_documents_admin_only.sql");
   await apply("20261213000000_finance_centre_phase1.sql");
   await apply("20261213010000_finance_centre_budgets_goals.sql");
+  await apply("20261216000000_hub_push.sql");
   for (const t of ["crm_organisations", "crm_memberships", "crm_leads"]) {
     await pg.exec(`grant all on public.${t} to service_role`);
   }

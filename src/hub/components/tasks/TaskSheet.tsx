@@ -1,4 +1,5 @@
 import { useEffect, useState, type KeyboardEvent } from "react";
+import { useHubConnection } from "../../pwa/useHubConnection";
 import { format, formatDistanceToNowStrict, parseISO } from "date-fns";
 import { Check, ListChecks, Loader2, Plus, SquareKanban, Tag, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
@@ -93,6 +94,7 @@ export function TaskSheet({
   lastPosition: (status: TaskStatus) => number | undefined;
 }) {
   const canManage = useHubAuth().status !== "contributor";
+  const online = useHubConnection();
   const assignees = useTaskAssignees(open && canManage);
   const update = useUpdateTask();
   const progress = useUpdateTaskProgress();
@@ -138,7 +140,7 @@ export function TaskSheet({
   const busy = saving || archive.isPending;
   const saved = () => { toast.success("Task updated"); onOpenChange(false); };
   const save = () => {
-    if (busy) return;
+    if (busy || !online || !navigator.onLine) return;
     setError(null);
     if (!canManage) {
       if (!task) return;
@@ -208,7 +210,7 @@ export function TaskSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="flex w-full flex-col gap-0 border-border/70 bg-card p-0 sm:max-w-[34rem]"
+        className="hub-task-sheet flex w-full flex-col gap-0 border-border/70 bg-card p-0 sm:max-w-[34rem]"
       >
         <SheetHeader className="space-y-3 border-b border-border/60 bg-secondary/20 px-6 pb-6 pt-7 text-left">
           <SheetTitle className="sr-only">{task ? "Edit task" : "New task"}</SheetTitle>
@@ -426,7 +428,7 @@ export function TaskSheet({
               className="mr-auto gap-1.5 rounded-xl bg-none px-3 text-destructive hover:bg-destructive/10 hover:text-destructive"
               onClick={remove}
               aria-label="Delete task"
-              disabled={busy}
+              disabled={busy || !online}
             >
               <Trash2 className="h-4 w-4" /> <span className="hidden sm:inline">Delete</span>
             </Button>
@@ -434,7 +436,7 @@ export function TaskSheet({
           <Button type="button" variant="ghost" className={cn("rounded-xl", (!task || !canManage) && "ml-auto")} onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button type="button" className="min-w-28 rounded-xl px-3" onClick={save} disabled={busy}>
+          <Button type="button" className="min-w-28 rounded-xl px-3" onClick={save} disabled={busy || !online}>
             {saving ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Check className="mr-1.5 h-4 w-4" />}
             {saving ? "Saving…" : task ? (canManage ? "Save changes" : "Save progress") : "Create task"}
           </Button>
